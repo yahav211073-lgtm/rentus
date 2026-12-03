@@ -225,7 +225,12 @@ end $$;
 -- תג תצוגה בלבד ואינו תנאי להופעה (אלא אם הגולש סינן "מאומתות בלבד").
 -- ----------------------------------------------------------------------------
 
-create or replace function public.search_businesses(
+-- business_service_areas נוצרת ב-0018. במסד שבו 0018 לא הורצה, הפונקציה
+-- נוצרת בלי תנאי אזורי השירות (אחרת יצירתה נכשלת על טבלה חסרה).
+-- הרצה חוזרת של 0021 אחרי 0018 תוסיף את התנאי.
+do $wrap_search$
+declare
+  v_sql text := $body$create or replace function public.search_businesses(
   p_query         text    default null,
   p_category      text    default null,
   p_city          text    default null,
@@ -312,7 +317,16 @@ as $$
         and o.pos <= greatest(coalesce(p_offset, 0), 0) + greatest(coalesce(p_limit, 12), 1)
     ), '[]'::jsonb)
   );
-$$;
+$$;$body$;
+begin
+  if to_regclass('public.business_service_areas') is null then
+    v_sql := replace(v_sql, $c$
+            or exists (select 1 from public.business_service_areas sa
+                       where sa.business_id = b.id and sa.area_id = (select id from area))$c$, '');
+  end if;
+  execute v_sql;
+end
+$wrap_search$;
 
 grant execute on function public.search_businesses(text, text, text, text, text[], numeric, boolean, int[], text, int, int)
   to anon, authenticated;
@@ -333,7 +347,12 @@ grant execute on function public.search_businesses(text, text, text, text, text[
 
 drop function if exists public.search_business_facets(text, text, numeric, boolean, int[]);
 
-create or replace function public.search_business_facets(
+-- business_service_areas נוצרת ב-0018. במסד שבו 0018 לא הורצה, הפונקציה
+-- נוצרת בלי תנאי אזורי השירות (אחרת יצירתה נכשלת על טבלה חסרה).
+-- הרצה חוזרת של 0021 אחרי 0018 תוסיף את התנאי.
+do $wrap_facets$
+declare
+  v_sql text := $body$create or replace function public.search_business_facets(
   p_query         text    default null,
   p_city          text    default null,
   p_min_rating    numeric default null,
@@ -409,7 +428,16 @@ as $$
       join public.tags t on t.id = z.tag_id
     ), '[]'::jsonb)
   );
-$$;
+$$;$body$;
+begin
+  if to_regclass('public.business_service_areas') is null then
+    v_sql := replace(v_sql, $c$
+            or exists (select 1 from public.business_service_areas sa
+                       where sa.business_id = b.id and sa.area_id = (select id from area))$c$, '');
+  end if;
+  execute v_sql;
+end
+$wrap_facets$;
 
 grant execute on function public.search_business_facets(text, text, numeric, boolean, int[], text, text[])
   to anon, authenticated;
