@@ -23,13 +23,17 @@ export default async function CategoriesPage() {
 
   // שטוח: קטגוריות-אב ותתי-קטגוריות באותה רשימה, כדי שהחיפוש
   // והסליידר יתייחסו לכולן באותה מידה — לא רק לשלוש קטגוריות-האב.
-  const flat = categories.flatMap((c) => [c, ...(c.children ?? [])]).map((c) => ({
+  const flat = categories.flatMap((c) => [
+    { ...c, parentName: null as string | null },
+    ...(c.children ?? []).map((k) => ({ ...k, parentName: c.name })),
+  ]).map((c) => ({
     id: c.id,
     slug: c.slug,
     name: c.name,
     imageUrl: c.imageUrl,
     icon: c.icon,
     businessCount: c.businessCount ?? 0,
+    parentName: c.parentName,
   }));
 
   return (

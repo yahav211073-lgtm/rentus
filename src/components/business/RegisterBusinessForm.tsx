@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { DEFAULT_BUSINESS_LOGO, LOGO_UPLOAD_TIP } from "@/lib/brand-assets";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { submitBusinessRequest } from "@/app/business/register/actions";
 import { HoursFieldset } from "@/components/business/HoursFieldset";
@@ -61,15 +62,17 @@ export function RegisterBusinessForm({ categories, cities }: Props) {
       }
       className="space-y-5 rounded-lg border border-ink-200/70 bg-white p-5 sm:p-6"
     >
-      {/* לוגו חובה: הוא מזהה את החברה בכל כרטיס באתר, ואין לו
-          יותר גיבוי מיוצר. תמונה ראשית נשארת חובה גם היא — היא
+      {/* הלוגו אינו חובה: בלי לוגו מוצג הסמל של Rentus, ולוגו שיועלה
+          בהמשך מלוח הבקרה מחליף אותו. התמונה הראשית נשארת חובה — היא
           הרקע בראש עמוד החברה. */}
       <ImageUploadField
         name="logo"
-        label="לוגו החברה"
-        required
+        label="לוגו החברה (לא חובה)"
         aspect="1/1"
-        hint="הסמל שיופיע בכל כרטיס של החברה באתר. עדיף PNG עם רקע שקוף."
+        fit="contain"
+        placeholderUrl={DEFAULT_BUSINESS_LOGO}
+        hint="JPG, PNG, WebP או AVIF · עד 5MB"
+        tip={LOGO_UPLOAD_TIP}
       />
 
       <ImageUploadField

@@ -74,6 +74,9 @@ function mapCard(row: Row): BusinessCard {
     longitude: row.longitude,
     city: row.city ? { name: row.city.name, slug: row.city.slug } : null,
     primaryCategory: primaryCategoryOf(row),
+    categories: (row.business_categories ?? [])
+      .filter((c: Row) => c.categories)
+      .map((c: Row) => ({ name: c.categories.name, slug: c.categories.slug })),
     tags: (row.business_tags ?? []).map((t: Row) => ({ name: t.tags.name, slug: t.tags.slug })),
   };
 }

@@ -120,14 +120,17 @@ export function CategoryManager({
             action={(fd) => run(() => updateCategory(row.id, fd), () => setEditingId(null))}
             className="mb-3 grid gap-3 rounded-md border border-brand-200 bg-brand-50/40 p-3"
           >
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-bold text-ink-600">שם הקטגוריה</span>
-              <input
-                name="name"
-                defaultValue={row.name}
-                className="h-10 rounded-xs border border-ink-200 bg-white px-3 text-sm outline-none focus:border-brand-400"
-              />
-            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-bold text-ink-600">שם הקטגוריה</span>
+                <input
+                  name="name"
+                  defaultValue={row.name}
+                  className="h-10 rounded-xs border border-ink-200 bg-white px-3 text-base outline-none focus:border-brand-400 sm:text-sm"
+                />
+              </label>
+              <ParentSelect row={row} categories={categories} />
+            </div>
             <ImageUploadField
               name="image"
               label="תמונת הקטגוריה"
@@ -268,5 +271,35 @@ export function CategoryManager({
         </section>
       </div>
     </div>
+  );
+}
+
+/**
+ * בחירת קטגוריית אב בעריכה.
+ *
+ * מוצגות רק קטגוריות ראשיות, ולא הקטגוריה עצמה — אותם כללים שהמסד
+ * אוכף (0021). קטגוריה שיש לה תתי-קטגוריות נשארת ראשית, והבורר מסביר
+ * את זה במקום להיכשל בשמירה.
+ */
+function ParentSelect({ row, categories }: { row: CategoryRow; categories: CategoryRow[] }) {
+  const hasChildren = categories.some((c) => c.parentId === row.id);
+  const options = categories.filter((c) => !c.parentId && c.id !== row.id);
+
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-xs font-bold text-ink-600">קטגוריית אב</span>
+      <select
+        name="parentId"
+        defaultValue={row.parentId ?? ""}
+        disabled={hasChildren}
+        className="h-10 rounded-xs border border-ink-200 bg-white px-2 text-base outline-none focus:border-brand-400 disabled:bg-ink-50 disabled:text-ink-400 sm:text-sm"
+      >
+        <option value="">ללא — קטגוריה ראשית</option>
+        {options.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+      {hasChildren && (
+        <span className="text-2xs text-ink-500">יש לה תתי-קטגוריות, ולכן היא נשארת ראשית.</span>
+      )}
+    </label>
   );
 }

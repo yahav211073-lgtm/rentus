@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { SlidersHorizontal, Store } from "lucide-react";
-import { searchBusinesses } from "@/lib/repo/search";
+import { searchBusinesses, PAGE_SIZE } from "@/lib/repo/search";
+import { Pagination, pageHref } from "@/components/search/Pagination";
 import { getCategoriesWithCounts } from "@/lib/repo/categories";
 import { getAreas } from "@/lib/repo/taxonomy";
 import { CompanyListCard } from "@/components/business/CompanyListCard";
@@ -29,11 +30,19 @@ import { decodeParam, formatNumber, jsonLd } from "@/lib/utils";
  */
 
 type Params = Promise<{ slug: string }>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function findCategory(slug: string) {
   const categories = await getCategoriesWithCounts();
   const flat = categories.flatMap((c) => [c, ...(c.children ?? [])]);
   return flat.find((c) => c.slug === slug) ?? null;
+}
+
+/** קטגוריית האב, אם זו תת-קטגוריה — לפירורי הלחם ולקישור חזרה. */
+async function findParent(parentId: string | null | undefined) {
+  if (!parentId) return null;
+  const categories = await getCategoriesWithCounts();
+  return categories.find((c) => c.id === parentId) ?? null;
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -52,17 +61,32 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function CategoryPage({ params }: { params: Params }) {
+export default async function CategoryPage({
+  params, searchParams,
+}: { params: Params; searchParams: SearchParams }) {
   const { slug: rawSlug } = await params;
+  const sp = await searchParams;
   const slug = decodeParam(rawSlug);
   const category = await findCategory(slug);
   if (!category) notFound();
 
-  const [result, allCategories, areas] = await Promise.all([
-    searchBusinesses({ category: slug, sort: "rating" }),
+  const rawPage = Array.isArray(sp.page) ? sp.page[0] : sp.page;
+  const page = Math.max(1, Math.floor(Number(rawPage) || 1));
+
+  // קטגוריית אב מציגה גם את חברות תתי-הקטגוריות שלה (החיפוש במסד
+  // מרחיב לצאצאים ומונע כפילות). עמוד ילד מציג רק את החברות שלו.
+  const [result, allCategories, areas, parent] = await Promise.all([
+    searchBusinesses({ category: slug, sort: "rating", page }),
     getCategoriesWithCounts(),
     getAreas(),
+    findParent(category.parentId),
   ]);
+
+  const basePath = `/category/${category.slug}`;
+  const totalPages = Math.ceil(result.total / PAGE_SIZE);
+  if (result.total > 0 && page > totalPages) {
+    redirect(pageHref(basePath, sp, totalPages));
+  }
 
   const siblings = allCategories
     .flatMap((c) => [c, ...(c.children ?? [])])
@@ -113,6 +137,14 @@ export default async function CategoryPage({ params }: { params: Params }) {
             <span aria-hidden="true"> › </span>
             <Link href="/categories" className="transition-colors hover:text-white">קטגוריות</Link>
             <span aria-hidden="true"> › </span>
+            {parent && (
+              <>
+                <Link href={`/category/${parent.slug}`} className="transition-colors hover:text-white">
+                  {parent.name}
+                </Link>
+                <span aria-hidden="true"> › </span>
+              </>
+            )}
             <span className="text-white/85">{category.name}</span>
           </nav>
 
@@ -128,6 +160,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
               : result.total === 1
                 ? "חברה פעילה אחת בקטגוריה"
                 : `${formatNumber(result.total)} חברות פעילות בקטגוריה`}
+            {totalPages > 1 && ` · עמוד ${page} מתוך ${totalPages}`}
           </p>
         </div>
       </header>
@@ -140,9 +173,10 @@ export default async function CategoryPage({ params }: { params: Params }) {
               <Link
                 key={sub.id}
                 href={`/category/${sub.slug}`}
-                className="rounded-full border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
               >
                 {sub.name}
+                <span className="text-2xs font-bold text-ink-400 tabular-nums">{sub.businessCount ?? 0}</span>
               </Link>
             ))}
           </nav>
@@ -188,13 +222,16 @@ export default async function CategoryPage({ params }: { params: Params }) {
                 }
               />
             ) : (
-              <RevealStagger className="grid gap-5 xl:grid-cols-2">
-                {result.items.map((b) => (
-                  <RevealItem key={b.id}>
-                    <CompanyListCard business={b} />
-                  </RevealItem>
-                ))}
-              </RevealStagger>
+              <>
+                <RevealStagger key={page} className="grid gap-5 xl:grid-cols-2">
+                  {result.items.map((b) => (
+                    <RevealItem key={b.id}>
+                      <CompanyListCard business={b} />
+                    </RevealItem>
+                  ))}
+                </RevealStagger>
+                <Pagination current={page} total={totalPages} params={sp} basePath={basePath} />
+              </>
             )}
 
             {/* --- קטגוריות קשורות --- */}

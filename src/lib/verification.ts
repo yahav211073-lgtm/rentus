@@ -9,6 +9,11 @@
  * אוטומטית של בעלות — תג אמון שנשען על שלמות שדות ותו לא.
  */
 /** השדות שבלעדיהם עסק אינו נחשב מאומת. משותף לפעולה ולתצוגת החוסרים. */
+/*
+ * הלוגו כבר אינו תנאי לאימות: חברה בלי לוגו מוצגת עם הסמל של Rentus,
+ * והלוגו הפך לשדה רשות לבקשת הלקוח. התנאים שנשארו הם פרטי הקשר
+ * והפעילות שמהם הגולש באמת תלוי.
+ */
 export function missingVerificationFields(b: {
   logo_url?: string | null;
   phone?: string | null;
@@ -19,7 +24,6 @@ export function missingVerificationFields(b: {
 } | null): string[] {
   if (!b) return ["העסק לא נמצא"];
   const missing: string[] = [];
-  if (!b.logo_url) missing.push("לוגו");
   if (!b.phone) missing.push("טלפון");
   if (!b.address) missing.push("כתובת");
   if (!b.city_id) missing.push("עיר");

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
-import { uploadPublicImage } from "@/lib/uploads";
+import { hasUpload, uploadPublicImage } from "@/lib/uploads";
 import { slugify } from "@/lib/utils";
 
 /**
@@ -113,8 +113,13 @@ export async function submitBusinessRequest(formData: FormData) {
 
   const { name, category: categoryId, phone, whatsapp, hours } = parsed.data;
 
-  const logo = await uploadPublicImage(formData.get("logo"), `owner/${user.id}`);
-  if (!logo.ok) return { ok: false as const, error: `לוגו: ${logo.error}` };
+  // לוגו אינו חובה. אם הועלה קובץ לא תקין — זו כן שגיאה.
+  let logoUrl: string | null = null;
+  if (hasUpload(formData.get("logo"))) {
+    const logo = await uploadPublicImage(formData.get("logo"), `owner/${user.id}`);
+    if (!logo.ok) return { ok: false as const, error: `לוגו: ${logo.error}` };
+    logoUrl = logo.url;
+  }
 
   const cover = await uploadPublicImage(formData.get("cover"), `owner/${user.id}`);
   if (!cover.ok) return { ok: false as const, error: cover.error };
@@ -135,7 +140,7 @@ export async function submitBusinessRequest(formData: FormData) {
       phone: phone || null,
       whatsapp: whatsapp || null,
       email: parsed.data.email || null,
-      logo_url: logo.url,
+      logo_url: logoUrl,
       cover_url: cover.url,
     })
     .select("id")

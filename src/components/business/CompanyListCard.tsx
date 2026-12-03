@@ -4,6 +4,7 @@ import { ArrowLeft, Globe, Heart, MapPin, Phone, Sparkles } from "lucide-react";
 import { InstagramIcon, WazeIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { toWhatsAppNumber, formatCompact, cn } from "@/lib/utils";
 import type { BusinessCard as BusinessCardType } from "@/types/domain";
+import { BusinessLogo } from "@/components/business/BusinessLogo";
 
 /**
  * כרטיס עסק — הרכיב המשותף לכל רשימה באתר.
@@ -84,18 +85,15 @@ export function CompanyListCard({
             sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 340px"
             className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
           />
-        ) : b.logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={b.logoUrl}
-            alt={`הלוגו של ${b.name}`}
-            loading="lazy"
-            className="h-full w-full bg-white/85 object-contain p-4"
-          />
         ) : (
-          <span className="grid h-full w-full place-items-center bg-gradient-to-br from-brand-100 to-brand-300 text-3xl text-brand-800">
-            {b.name.charAt(0).toUpperCase()}
-          </span>
+          /* בלי תמונת שער: הלוגו במסגרת עם object-contain ומרווח, או
+             הסמל של Rentus כשאין לוגו. אותו רכיב בכל האתר. */
+          <BusinessLogo
+            src={b.logoUrl}
+            name={b.name}
+            className="h-full w-full"
+            imgClassName="p-3 sm:p-5"
+          />
         )}
 
         {/* מועדפים — פינה מתחילת השורה. כרגע מוביל להתחברות; שמירה

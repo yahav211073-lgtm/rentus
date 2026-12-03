@@ -171,6 +171,8 @@ export type BusinessCard = Pick<
 > & {
   city?: Pick<City, "name" | "slug"> | null;
   primaryCategory?: Pick<Category, "name" | "slug"> | null;
+  /** כל הקטגוריות של החברה (כולל הראשית). חברה אחת יכולה להופיע בכמה תחומים. */
+  categories?: Pick<Category, "name" | "slug">[];
   tags?: Pick<Tag, "name" | "slug">[];
 };
 

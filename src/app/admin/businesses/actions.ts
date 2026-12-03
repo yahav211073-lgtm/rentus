@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import { uploadPublicImage } from "@/lib/uploads";
+import { hasUpload, resolveImageField, uploadPublicImage } from "@/lib/uploads";
+import { findOrCreateCity } from "@/lib/cities";
 import { slugify } from "@/lib/utils";
 import { missingVerificationFields } from "@/lib/verification";
 
@@ -30,12 +31,88 @@ function parseHours(raw: FormDataEntryValue | null) {
   }
 }
 
+/**
+ * הודעת שגיאה שמנהל יכול לפעול לפיה, במקום הודעת Postgres גולמית.
+ * שגיאות מהטריגרים/פונקציות של 0021 כבר כתובות בעברית ועוברות כמו שהן.
+ */
+function explainDbError(error: { code?: string; message?: string } | null | undefined, fallback = "השמירה נכשלה. נסו שוב."): string {
+  if (!error) return fallback;
+  const msg = error.message ?? "";
+  if (/[\u0590-\u05FF]/.test(msg)) return msg;
+  if (error.code === "23503" && msg.includes("city")) return "העיר שנבחרה כבר לא קיימת. בחרו עיר מהרשימה או הוסיפו אותה מחדש.";
+  if (error.code === "23503") return "אחד הפריטים שנבחרו (עיר או קטגוריה) כבר לא קיים. רעננו את העמוד ונסו שוב.";
+  if (error.code === "23505") return "כבר קיים פריט עם הפרטים האלה. בדקו שהחברה לא נוספה כבר.";
+  if (error.code === "22P02") return "אחד השדות מכיל ערך לא תקין. בדקו את הטלפון, הקואורדינטות והמספרים.";
+  return `${fallback} (${msg})`;
+}
+
+/** קטגוריות מהטופס: רשימה בלי כפילויות, וראשית שחייבת להיות אחת מהן. */
+function cleanCategorySelection(ids: unknown[], primary: unknown) {
+  const unique = [...new Set(ids.map((v) => String(v ?? "").trim()).filter(Boolean))];
+  const primaryId = typeof primary === "string" && unique.includes(primary) ? primary : unique[0] ?? null;
+  return { ids: unique, primaryId };
+}
+
+/**
+ * כתיבת הקטגוריות של חברה בפעולה אטומית אחת (set_business_categories,
+ * 0021). מחיקה והכנסה בשתי קריאות השאירו חלון שבו לחברה אין קטגוריה,
+ * ואם הקריאה השנייה נכשלה — היא נשארה כך.
+ */
+async function saveCategories(
+  supabase: NonNullable<ReturnType<typeof createSupabaseAdminClient>>,
+  businessId: string,
+  selection: { ids: string[]; primaryId: string | null },
+) {
+  const { error } = await supabase.rpc("set_business_categories", {
+    p_business_id: businessId,
+    p_category_ids: selection.ids,
+    p_primary_id: selection.primaryId,
+  });
+  if (!error || (error.code !== "PGRST202" && error.code !== "42883")) return error;
+
+  // מסד בלי מיגרציה 0021: אותה כתיבה בשלושה צעדים (לא אטומית). מוחקים
+  // רק את מה שהוסר, מעדכנים ראשית ומוסיפים חדשות — כך כשל באמצע לא
+  // משאיר את החברה בלי אף קטגוריה.
+  const { error: delErr } = selection.ids.length
+    ? await supabase.from("business_categories").delete().eq("business_id", businessId)
+        .not("category_id", "in", `(${selection.ids.join(",")})`)
+    : await supabase.from("business_categories").delete().eq("business_id", businessId);
+  if (delErr) return delErr;
+  if (!selection.ids.length) return null;
+  const { error: upErr } = await supabase.from("business_categories").upsert(
+    selection.ids.map((id) => ({ business_id: businessId, category_id: id, is_primary: id === selection.primaryId })),
+    { onConflict: "business_id,category_id" },
+  );
+  return upErr;
+}
+
+/** עיר מהטופס: מזהה עיר קיימת, או שם עיר חדשה שנוצרת (או נמצאת) כאן. */
+async function resolveCity(
+  supabase: NonNullable<ReturnType<typeof createSupabaseAdminClient>>,
+  cityId: unknown,
+  newCityName: unknown,
+): Promise<{ ok: true; id: string | null } | { ok: false; error: string }> {
+  const id = String(cityId ?? "").trim();
+  if (id) return { ok: true, id };
+  const name = String(newCityName ?? "").trim();
+  if (!name) return { ok: true, id: null };
+  const city = await findOrCreateCity(supabase, name);
+  if (!city.ok) return { ok: false, error: `עיר: ${city.error}` };
+  if (city.created) {
+    revalidatePath("/admin/categories");
+    revalidatePath("/", "layout");
+  }
+  return { ok: true, id: city.id };
+}
+
 /** רענון כל מה שמושפע משינוי סטטוס של עסק — כולל העמוד הציבורי שלו. */
 function refreshBusiness(slug?: string | null) {
   revalidatePath("/admin/businesses");
   revalidatePath("/admin");
   revalidatePath("/");
   revalidatePath("/search");
+  revalidatePath("/categories");
+  revalidatePath("/category/[slug]", "page");
   revalidatePath("/business/dashboard");
   if (slug) revalidatePath(`/business/${slug}`);
 }
@@ -153,8 +230,12 @@ export interface BusinessAdminUpdate {
   isSponsored: boolean;
   isVerified: boolean;
   boostScore: number;
-  categoryId: string | null;
+  /** כל הקטגוריות שנבחרו. חברה אחת יכולה להופיע בכמה קטגוריות. */
+  categoryIds: string[];
+  primaryCategoryId: string | null;
   cityId: string | null;
+  /** שם עיר שאינה ברשימה — נוצרת בשמירה. נבדק רק כש-cityId ריק. */
+  newCityName?: string | null;
   social: Record<string, string>;
 }
 
@@ -169,6 +250,11 @@ export async function updateBusinessAdmin(businessId: string, update: BusinessAd
     Object.entries(update.social).filter(([, v]) => v.trim().length > 0),
   );
 
+  if (!update.name.trim()) return { ok: false, error: "שם העסק הוא שדה חובה." };
+
+  const city = await resolveCity(supabase, update.cityId, update.newCityName);
+  if (!city.ok) return city;
+
   const { data, error } = await supabase
     .from("businesses")
     .update({
@@ -182,7 +268,7 @@ export async function updateBusinessAdmin(businessId: string, update: BusinessAd
       whatsapp: update.whatsapp,
       email: update.email,
       website: update.website,
-      city_id: update.cityId,
+      city_id: city.id,
       social,
       status: update.status,
       tier: update.tier,
@@ -195,16 +281,12 @@ export async function updateBusinessAdmin(businessId: string, update: BusinessAd
     .select("slug")
     .maybeSingle();
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: explainDbError(error) };
 
-  if (update.categoryId) {
-    // מוודאים שיש בדיוק שיוך קטגוריה-ראשית אחד: מוחקים ומכניסים מחדש
-    // במקום upsert, כי אין מפתח ייחודי יציב שמזהה "השורה הראשית הישנה".
-    await supabase.from("business_categories").delete().eq("business_id", businessId).eq("is_primary", true);
-    await supabase.from("business_categories").insert({
-      business_id: businessId, category_id: update.categoryId, is_primary: true,
-    });
-  }
+  const catError = await saveCategories(
+    supabase, businessId, cleanCategorySelection(update.categoryIds, update.primaryCategoryId),
+  );
+  if (catError) return { ok: false, error: `הפרטים נשמרו, אבל הקטגוריות לא: ${explainDbError(catError)}` };
 
   refreshBusiness(data?.slug);
   revalidatePath(`/admin/businesses/${businessId}`);
@@ -224,15 +306,27 @@ export async function createBusinessAdmin(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return { ok: false, error: "שם העסק הוא שדה חובה." };
 
-  /* לוגו הוא שדה חובה ביצירת עסק. אין יותר אווטאר-אות כגיבוי
-     בכרטיסים, ולכן עסק בלי לוגו היה מופיע ברשת עם חור במקום
-     הסמל — מצב שנראה כתקלה ולא כפרופיל חלקי. */
-  const logo = await uploadPublicImage(formData.get("logo"), "admin");
-  if (!logo.ok) return { ok: false, error: `לוגו: ${logo.error}` };
+  /* לוגו אינו חובה. חברה בלי לוגו מוצגת עם הסמל של Rentus
+     (DEFAULT_BUSINESS_LOGO, ברינדור בלבד — logo_url נשאר null), ולוגו
+     שיועלה בהמשך מחליף אותו. אם הועלה קובץ והוא לא תקין — זו כן שגיאה. */
+  let logoUrl: string | null = null;
+  if (hasUpload(formData.get("logo"))) {
+    const logo = await uploadPublicImage(formData.get("logo"), "admin");
+    if (!logo.ok) return { ok: false, error: `לוגו: ${logo.error}` };
+    logoUrl = logo.url;
+  }
 
-  /* תמונת הרקע נשארת אופציונלית — עמוד העסק יודע להציג רקע גנרי,
-     ובניגוד ללוגו היא לא מזהה את העסק. */
-  const cover = await uploadPublicImage(formData.get("cover"), "admin");
+  let coverUrl: string | null = null;
+  if (hasUpload(formData.get("cover"))) {
+    const cover = await uploadPublicImage(formData.get("cover"), "admin");
+    if (!cover.ok) return { ok: false, error: `תמונת שער: ${cover.error}` };
+    coverUrl = cover.url;
+  }
+
+  const city = await resolveCity(supabase, formData.get("cityId"), formData.get("newCityName"));
+  if (!city.ok) return city;
+
+  const categories = cleanCategorySelection(formData.getAll("categoryIds"), formData.get("primaryCategoryId"));
 
   const slug = `${slugify(name) || "business"}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -247,26 +341,31 @@ export async function createBusinessAdmin(formData: FormData) {
       phone: String(formData.get("phone") ?? "").trim() || null,
       whatsapp: String(formData.get("whatsapp") ?? "").trim() || null,
       email: String(formData.get("email") ?? "").trim() || null,
-      city_id: String(formData.get("cityId") ?? "") || null,
-      status: "published",
-      /* עסק שנוסף ידנית מהניהול הוא בהגדרה עסק שמישהו מהצוות
-         אימת בטלפון, ולכן הוא נוצר כמאומת גם בלי שלב אישור נוסף.
-         שים לב: זה **לא** דורש owner_id. עסק שנוסף מהניהול נשאר
-         בלי חשבון בעלים, וזה מצב תקין ומכוון. */
-      is_verified: true,
-      logo_url: logo.url,
-      cover_url: cover.ok ? cover.url : null,
+      city_id: city.id,
+      /* פרסום ואימות הם שתי החלטות נפרדות. "פורסם" קובע אם החברה
+         מופיעה באתר; "מאומת" הוא תג אמון בלבד. ברירת המחדל: מפורסם
+         ולא מאומת — המנהל מסמן אימות במפורש כשבדק את הפרטים. */
+      status: formData.get("publish") === "on" ? "published" : "draft",
+      is_verified: formData.get("isVerified") === "on",
+      logo_url: logoUrl,
+      cover_url: coverUrl,
     })
     .select("id, slug")
     .single();
 
-  if (error || !business) return { ok: false, error: error?.message ?? "השמירה נכשלה." };
+  if (error || !business) return { ok: false, error: explainDbError(error) };
 
-  const categoryId = String(formData.get("categoryId") ?? "");
-  if (categoryId) {
-    await supabase.from("business_categories").insert({
-      business_id: business.id, category_id: categoryId, is_primary: true,
-    });
+  if (categories.ids.length > 0) {
+    const catError = await saveCategories(supabase, business.id as string, categories);
+    if (catError) {
+      // החברה כבר נוצרה; מחזירים למסך העריכה שלה עם הסבר במקום ליצור כפולה בניסיון חוזר
+      refreshBusiness(business.slug as string);
+      return {
+        ok: true,
+        businessId: business.id as string,
+        warning: `החברה נוצרה, אבל הקטגוריות לא נשמרו: ${explainDbError(catError)}`,
+      };
+    }
   }
 
   /* שעות פעילות. נכתבות רק כשסומן יום פתוח אחד לפחות — שבוע שכולו
@@ -366,8 +465,13 @@ export async function updateBusinessLogo(businessId: string, formData: FormData)
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
-  const logo = await uploadPublicImage(formData.get("logo"), "admin");
+  /* "הסרה" בשדה שולחת logoClear=1 → logo_url חוזר ל-null, ומיד מוצג
+     הסמל של Rentus. בלי קובץ ובלי הסרה אין מה לשמור. */
+  const logo = await resolveImageField(formData, {
+    fileKey: "logo", urlKey: "__none__", clearKey: "logoClear", folder: "admin",
+  });
   if (!logo.ok) return { ok: false, error: logo.error };
+  if (logo.url === undefined) return { ok: false, error: "בחרו קובץ לוגו או לחצו \"הסרה\" כדי לחזור לסמל של Rentus." };
 
   const { data, error } = await supabase
     .from("businesses")

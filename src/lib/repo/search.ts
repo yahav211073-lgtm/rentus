@@ -73,6 +73,12 @@ function sortItems(items: BusinessCard[], sort: SortOption, q?: string): Busines
   ];
 }
 
+function categorySlugsOf(b: BusinessCard): string[] {
+  const slugs = (b.categories ?? []).map((c) => c.slug);
+  if (b.primaryCategory && !slugs.includes(b.primaryCategory.slug)) slugs.push(b.primaryCategory.slug);
+  return slugs;
+}
+
 function applyFilters(items: BusinessCard[], f: SearchFilters): BusinessCard[] {
   return items.filter((b) => {
     if (f.q) {
@@ -89,7 +95,10 @@ function applyFilters(items: BusinessCard[], f: SearchFilters): BusinessCard[] {
       const parent = seedCategories.find((c) => c.slug === f.category);
       const childSlugs = parent?.children?.map((c) => c.slug) ?? [];
       const slugs = [f.category, ...childSlugs];
-      if (!b.primaryCategory || !slugs.includes(b.primaryCategory.slug)) return false;
+      // כל הקטגוריות של החברה ולא רק הראשית — חברה בכמה תחומים
+      // מופיעה בכל אחד מהם
+      const own = categorySlugsOf(b);
+      if (!own.some((s) => slugs.includes(s))) return false;
     }
 
     if (f.tags?.length) {
@@ -118,7 +127,15 @@ function buildFacets(items: BusinessCard[]) {
     return map;
   };
 
-  const catCounts = count((b) => b.primaryCategory?.slug);
+  // חברה נספרת פעם אחת בכל קטגוריה שלה, ופעם אחת באב — גם אם היא
+  // משויכת לשני ילדים של אותו אב
+  const catCounts = count((b) => {
+    const own = categorySlugsOf(b);
+    const parents = seedCategories
+      .filter((p) => p.children?.some((c) => own.includes(c.slug)))
+      .map((p) => p.slug);
+    return [...new Set([...own, ...parents])];
+  });
   const cityCounts = count((b) => b.city?.slug);
   const tagCounts = count((b) => b.tags?.map((t) => t.slug) ?? []);
 
@@ -188,96 +205,145 @@ function mapCard(row: Row): BusinessCard {
     primaryCategory: primaryLink
       ? { name: primaryLink.categories.name, slug: primaryLink.categories.slug }
       : null,
+    categories: (row.business_categories ?? [])
+      .filter((c: Row) => c.categories)
+      .map((c: Row) => ({ name: c.categories.name, slug: c.categories.slug })),
     tags: (row.business_tags ?? []).map((t: Row) => ({ name: t.tags.name, slug: t.tags.slug })),
   };
 }
 
+const EMPTY_FACETS = { categories: [], cities: [], tags: [] };
+
+/**
+ * חיפוש מול Supabase.
+ *
+ * הספירה והעמוד מגיעים מאותה פונקציה במסד (search_businesses, מיגרציה
+ * 0021) ולכן מאותם תנאים בדיוק. בגרסה הקודמת הסינון נבנה כאן ומיון
+ * העמוד היה is_sponsored → rating_avg → review_count בלבד; כשרוב
+ * החברות בדירוג 0, Postgres לא מתחייב לסדר זהה בין range(0,11)
+ * ל-range(12,23), כלומר עמוד 2 יכול היה לחזור על חברות מעמוד 1
+ * ולהשמיט אחרות. הפונקציה מסיימת את המיון ב-id, כך שהסדר יציב.
+ *
+ * הפונקציה מחזירה מזהים בלבד; את הכרטיסים שולפים לפי המזהים ומסדרים
+ * מחדש בסדר שהמסד החזיר (in() לא שומר סדר).
+ */
+async function searchBusinessesSupabase(filters: SearchFilters): Promise<SearchResult> {
+  const page = Math.max(1, filters.page ?? 1);
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return { items: [], total: 0, page, pageSize: PAGE_SIZE, facets: EMPTY_FACETS };
+  }
+
+  const [{ data: found, error }, { data: facetsData }] = await Promise.all([
+    supabase.rpc("search_businesses", {
+      p_query: filters.q ?? null,
+      p_category: filters.category ?? null,
+      p_city: filters.city ?? null,
+      p_area: filters.area ?? null,
+      p_tags: filters.tags?.length ? filters.tags : null,
+      p_min_rating: filters.minRating ?? null,
+      p_verified_only: filters.verifiedOnly ?? false,
+      p_price_range: filters.priceRange?.length ? filters.priceRange : null,
+      p_sort: filters.sort ?? "relevance",
+      p_limit: PAGE_SIZE,
+      p_offset: (page - 1) * PAGE_SIZE,
+    }),
+    supabase.rpc("search_business_facets", {
+      p_query: filters.q ?? null,
+      p_city: filters.city ?? null,
+      p_min_rating: filters.minRating ?? null,
+      p_verified_only: filters.verifiedOnly ?? false,
+      p_price_range: filters.priceRange?.length ? filters.priceRange : null,
+      p_area: filters.area ?? null,
+      p_tags: filters.tags?.length ? filters.tags : null,
+    }),
+  ]);
+
+  // המסד עדיין בלי מיגרציה 0021 (הפונקציה לא קיימת) → המסלול הישן,
+  // כדי שפריסה לפני המיגרציה לא תרוקן את החיפוש ואת עמודי הקטגוריות.
+  if (error && isMissingFunction(error)) {
+    return searchBusinessesLegacy(supabase, filters, page);
+  }
+
+  if (error) {
+    console.error("[searchBusinesses] search_businesses failed:", error.message);
+    return { items: [], total: 0, page, pageSize: PAGE_SIZE, facets: facetsData ?? EMPTY_FACETS };
+  }
+
+  const total = Number(found?.total ?? 0);
+  const ids: string[] = found?.ids ?? [];
+
+  let items: BusinessCard[] = [];
+  if (ids.length > 0) {
+    const { data } = await supabase.from("businesses").select(CARD_SELECT).in("id", ids);
+    const byId = new Map((data ?? []).map((row: Row) => [row.id as string, mapCard(row)]));
+    items = ids.map((id) => byId.get(id)).filter((b): b is BusinessCard => Boolean(b));
+  }
+
+  return { items, total, page, pageSize: PAGE_SIZE, facets: facetsData ?? EMPTY_FACETS };
+}
+
+/** PGRST202: PostgREST לא מצא את הפונקציה. 42883: Postgres לא מצא חתימה מתאימה. */
+function isMissingFunction(error: { code?: string } | null) {
+  return error?.code === "PGRST202" || error?.code === "42883";
+}
+
 const SORT_COLUMN: Record<SortOption, string | null> = {
-  relevance: null, // בלי q נופל ל-rating, עם q הסינון עצמו כבר עשה את העבודה
+  relevance: null,
   rating: "rating_avg",
   reviews: "review_count",
   newest: "created_at",
   name: "name",
-  distance: "name", // דורש מיקום — ממומש עם המפה, בינתיים נופל לשם
+  distance: "name",
 };
 
-async function searchBusinessesSupabase(filters: SearchFilters): Promise<SearchResult> {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) {
-    return { items: [], total: 0, page: 1, pageSize: PAGE_SIZE, facets: { categories: [], cities: [], tags: [] } };
-  }
+/**
+ * מסלול גיבוי למסד שעוד לא קיבל את מיגרציה 0021: אותה שאילתה כמו
+ * בגרסה הקודמת, עם שני תיקונים שלא דורשים מיגרציה — מיון שמסתיים ב-id
+ * (סדר יציב בין עמודים) וסינון לפי כל הקטגוריות של החברה. אחרי
+ * המיגרציה המסלול הזה לא נקרא.
+ */
+async function searchBusinessesLegacy(
+  supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
+  filters: SearchFilters,
+  page: number,
+): Promise<SearchResult> {
+  const empty = { items: [], total: 0, page, pageSize: PAGE_SIZE, facets: EMPTY_FACETS };
 
-  // עמודות ישירות על businesses (city_id) מסוננות ישירות. שיוך קטגוריה
-  // הוא רבים-לרבים דרך business_categories, בלי FK ישיר על businesses —
-  // פותרים לרשימת business_id דרך שאילתה נפרדת ולא embed-filter, כדי
-  // לא להסתבך עם !inner מול עסקים בלי עיר/קטגוריה.
   let cityId: string | null = null;
   if (filters.city) {
-    const { data: city } = await supabase
-      .from("cities").select("id").eq("slug", filters.city).maybeSingle();
-    cityId = city?.id ?? "__none__"; // עיר לא קיימת → אפס תוצאות, לא כל התוצאות
+    const { data: city } = await supabase.from("cities").select("id").eq("slug", filters.city).maybeSingle();
+    cityId = city?.id ?? "00000000-0000-0000-0000-000000000000";
   }
 
-  let matchingBusinessIds: string[] | null = null;
+  let matchingIds: string[] | null = null;
   if (filters.category) {
-    const { data: cat } = await supabase
-      .from("categories").select("id").eq("slug", filters.category).maybeSingle();
-    if (cat) {
-      const { data: children } = await supabase
-        .from("categories").select("id").eq("parent_id", cat.id);
-      const categoryIds = [cat.id, ...(children ?? []).map((c) => c.id)];
-      const { data: links } = await supabase
-        .from("business_categories").select("business_id").in("category_id", categoryIds);
-      matchingBusinessIds = [...new Set((links ?? []).map((l) => l.business_id))];
-    } else {
-      matchingBusinessIds = [];
-    }
+    const { data: cat } = await supabase.from("categories").select("id").eq("slug", filters.category).maybeSingle();
+    if (!cat) return empty;
+    const { data: children } = await supabase.from("categories").select("id").eq("parent_id", cat.id);
+    const categoryIds = [cat.id, ...(children ?? []).map((c) => c.id)];
+    const { data: links } = await supabase.from("business_categories").select("business_id").in("category_id", categoryIds);
+    matchingIds = [...new Set((links ?? []).map((l) => l.business_id as string))];
+    if (matchingIds.length === 0) return empty;
   }
 
-  if (matchingBusinessIds?.length === 0) {
-    return { items: [], total: 0, page: Math.max(1, filters.page ?? 1), pageSize: PAGE_SIZE, facets: { categories: [], cities: [], tags: [] } };
-  }
+  let query = supabase.from("businesses").select(CARD_SELECT, { count: "exact" }).eq("status", "published");
+  if (filters.q) query = query.textSearch("search_vector", filters.q, { type: "websearch", config: "simple" });
+  if (cityId) query = query.eq("city_id", cityId);
+  if (matchingIds) query = query.in("id", matchingIds);
+  if (filters.minRating) query = query.gte("rating_avg", filters.minRating);
+  if (filters.verifiedOnly) query = query.eq("is_verified", true);
+  if (filters.priceRange?.length) query = query.in("price_range", filters.priceRange);
 
-  let query = supabase
-    .from("businesses")
-    .select(CARD_SELECT, { count: "exact" })
-    .eq("status", "published");
-
-  if (filters.q) {
-    query = query.textSearch("search_vector", filters.q, { type: "websearch", config: "simple" });
-  }
-  if (cityId) {
-    query = query.eq("city_id", cityId);
-  }
-  if (matchingBusinessIds) {
-    query = query.in("id", matchingBusinessIds);
-  }
-  if (filters.minRating) {
-    query = query.gte("rating_avg", filters.minRating);
-  }
-  if (filters.verifiedOnly) {
-    query = query.eq("is_verified", true);
-  }
-  if (filters.priceRange?.length) {
-    query = query.in("price_range", filters.priceRange);
-  }
-
-  // ממומנים קודם, ותוך כך — עמודת המיון שנבחרה. תמיד אמת פוסטגרס
-  // ולא באפליקציה, כדי שהעימוד (range) יתאים לסדר בפועל.
   query = query.order("is_sponsored", { ascending: false });
   const sortCol = SORT_COLUMN[filters.sort ?? "relevance"];
-  if (sortCol) {
-    query = query.order(sortCol, { ascending: filters.sort === "name" });
-  } else {
-    query = query.order("rating_avg", { ascending: false }).order("review_count", { ascending: false });
-  }
+  if (sortCol) query = query.order(sortCol, { ascending: filters.sort === "name" });
+  else query = query.order("rating_avg", { ascending: false }).order("review_count", { ascending: false });
+  query = query.order("id", { ascending: true });
 
-  const page = Math.max(1, filters.page ?? 1);
   const start = (page - 1) * PAGE_SIZE;
-  query = query.range(start, start + PAGE_SIZE - 1);
-
   const [{ data, count }, { data: facetsData }] = await Promise.all([
-    query,
+    query.range(start, start + PAGE_SIZE - 1),
     supabase.rpc("search_business_facets", {
       p_query: filters.q ?? null,
       p_city: filters.city ?? null,
@@ -292,7 +358,7 @@ async function searchBusinessesSupabase(filters: SearchFilters): Promise<SearchR
     total: count ?? 0,
     page,
     pageSize: PAGE_SIZE,
-    facets: facetsData ?? { categories: [], cities: [], tags: [] },
+    facets: facetsData ?? EMPTY_FACETS,
   };
 }
 
@@ -344,6 +410,7 @@ export function parseSearchParams(sp: Record<string, string | string[] | undefin
     verifiedOnly: one("verified") === "1",
     openNow: one("openNow") === "1",
     sort: sort && validSorts.includes(sort) ? sort : "relevance",
-    page: one("page") ? Math.max(1, Number(one("page"))) : 1,
+    // "page=abc" או "page=0" מהכתובת לא מפילים את העמוד — נופלים לעמוד 1
+    page: Math.max(1, Math.floor(Number(one("page")) || 1)),
   };
 }

@@ -14,6 +14,8 @@ export interface CarouselCategory {
   imageUrl?: string | null;
   icon?: string | null;
   businessCount: number;
+  /** שם קטגוריית האב, כשזו תת-קטגוריה ("כלי תחבורה" מעל "משאיות"). */
+  parentName?: string | null;
 }
 
 /**

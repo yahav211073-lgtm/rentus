@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { DEFAULT_BUSINESS_LOGO, LOGO_UPLOAD_TIP } from "@/lib/brand-assets";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
@@ -16,6 +18,7 @@ import { updateBusinessLogo } from "@/app/admin/businesses/actions";
 export function BusinessLogoField({
   businessId, currentUrl,
 }: { businessId: string; currentUrl: string | null }) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +32,10 @@ export function BusinessLogoField({
           setError("");
           setSaved(false);
           const res = await updateBusinessLogo(businessId, fd);
-          if (res.ok) setSaved(true);
+          if (res.ok) {
+            setSaved(true);
+            router.refresh();
+          }
           else setError(res.error ?? "ההעלאה נכשלה.");
         });
       }}
@@ -38,8 +44,11 @@ export function BusinessLogoField({
         name="logo"
         label="לוגו"
         aspect="1/1"
+        fit="contain"
         currentUrl={currentUrl}
-        hint="מופיע בכל כרטיס של העסק באתר. עדיף PNG עם רקע שקוף. בלי לוגו העסק לא יכול להיות מאומת."
+        placeholderUrl={DEFAULT_BUSINESS_LOGO}
+        hint="לא חובה. ״הסרה״ ושמירה מחזירות את הסמל של Rentus."
+        tip={LOGO_UPLOAD_TIP}
       />
 
       <div className="mt-3 flex flex-wrap items-center gap-3">

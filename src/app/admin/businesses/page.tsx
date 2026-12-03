@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Pagination, pageHref } from "@/components/search/Pagination";
 import { Plus } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
@@ -21,6 +23,9 @@ const STATUS_LABEL: Record<BusinessStatus, { label: string; variant: "warning" |
   archived: { label: "בארכיון", variant: "neutral" },
 };
 
+/** 50 לעמוד. קודם זה היה limit(100) בלי דפדוף — עסק ה-101 פשוט לא הוצג. */
+const ADMIN_PAGE_SIZE = 50;
+
 const TABS: { key: string; label: string }[] = [
   { key: "pending", label: "ממתינים" },
   { key: "published", label: "פורסמו" },
@@ -31,8 +36,10 @@ const TABS: { key: string; label: string }[] = [
 
 export default async function AdminBusinessesPage({
   searchParams,
-}: { searchParams: Promise<{ status?: string; q?: string }> }) {
-  const { status = "pending", q } = await searchParams;
+}: { searchParams: Promise<{ status?: string; q?: string; page?: string }> }) {
+  const sp = await searchParams;
+  const { status = "pending", q } = sp;
+  const page = Math.max(1, Math.floor(Number(sp.page) || 1));
 
   const [supabase, me] = await Promise.all([createSupabaseServerClient(), getCurrentUser()]);
   const isAdmin = me?.role === "admin";
@@ -72,9 +79,12 @@ export default async function AdminBusinessesPage({
       city:cities(name),
       owner:profiles!businesses_owner_id_fkey(full_name, email, phone),
       business_hours(day_of_week)
-    `)
+    `, { count: "exact" })
+    /* id כשובר שוויון: עסקים שנוצרו באותו רגע אחרת יכולים להחליף
+       מקום בין עמודים ולהופיע פעמיים או בכלל לא. */
     .order("created_at", { ascending: false })
-    .limit(100);
+    .order("id", { ascending: false })
+    .range((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE - 1);
 
   /* "מומלצות" אינו סטטוס אלא דגל, ולכן הוא טאב שמסנן על is_featured
      ולא על status. הוא מוגבל לעסקים שפורסמו — עסק מקודם שאינו חי
@@ -90,7 +100,14 @@ export default async function AdminBusinessesPage({
     query = query.or(clauses.join(","));
   }
 
-  const { data: businesses, error: listError } = await query;
+  const { data: businesses, error: listError, count } = await query;
+  const total = count ?? 0;
+  const totalPages = Math.ceil(total / ADMIN_PAGE_SIZE);
+
+  // אחרי מחיקה או מעבר טאב העמוד הנוכחי עלול לא להתקיים יותר
+  if (total > 0 && page > totalPages) {
+    redirect(pageHref("/admin/businesses", sp, totalPages));
+  }
 
   /* אזורי השירות בשאילתה נפרדת ולא כ-embed: embed שנכשל מפיל את כל
      השאילתה, כלומר טבלה חסרה הייתה מרוקנת את רשימת העסקים כולה
@@ -118,7 +135,14 @@ export default async function AdminBusinessesPage({
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl text-ink-900">ניהול עסקים</h1>
+        <div>
+          <h1 className="font-display text-2xl text-ink-900">ניהול עסקים</h1>
+          {total > 0 && (
+            <p className="mt-0.5 text-xs text-ink-500">
+              {total} עסקים{totalPages > 1 && ` · עמוד ${page} מתוך ${totalPages}`}
+            </p>
+          )}
+        </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <form className="min-w-0 flex-1 sm:flex-none">
             <input type="hidden" name="status" value={status} />
@@ -277,6 +301,8 @@ export default async function AdminBusinessesPage({
               </tbody>
             </table>
           </div>
+
+          <Pagination current={page} total={totalPages} params={sp} basePath="/admin/businesses" />
         </>
       )}
     </div>

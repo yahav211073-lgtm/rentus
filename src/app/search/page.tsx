@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SearchX } from "lucide-react";
 import { parseSearchParams, searchBusinesses, PAGE_SIZE } from "@/lib/repo/search";
 import { SearchBar } from "@/components/search/SearchBar";
@@ -10,6 +11,7 @@ import { RevealItem, RevealStagger } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { getFlatCategories, getCities } from "@/lib/repo/taxonomy";
 import { formatNumber } from "@/lib/utils";
+import { Pagination, pageHref } from "@/components/search/Pagination";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -59,6 +61,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
   const totalPages = Math.ceil(result.total / PAGE_SIZE);
 
+  // עמוד שכבר לא קיים (מחיקה, שינוי סינון, קישור ישן) — מעבירים לעמוד
+  // האחרון שיש בו תוצאות, במקום להציג "אין תוצאות" כשיש 22 חברות.
+  if (result.total > 0 && result.page > totalPages) {
+    redirect(pageHref("/search", raw, totalPages));
+  }
+
   return (
     <div className="bg-ink-50 pb-24 sm:pb-20">
       {/* --- כותרת וחיפוש --- */}
@@ -98,7 +106,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
               <EmptyState query={filters.q} categories={categories} />
             ) : (
               <>
-                <RevealStagger className="grid gap-3 sm:gap-5 xl:grid-cols-2">
+                {/* key לפי העמוד והמסננים: כל עמוד הוא רשת חדשה שמונפשת
+                    מחדש, ולא כרטיסים חדשים בתוך מיכל שכבר "נחשף". */}
+                <RevealStagger key={pageHref("/search", raw, result.page)} className="grid gap-3 sm:gap-5 xl:grid-cols-2">
                   {result.items.map((b) => (
                     <RevealItem key={b.id}>
                       <CompanyListCard business={b} />
@@ -107,7 +117,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                 </RevealStagger>
 
                 {totalPages > 1 && (
-                  <Pagination current={result.page} total={totalPages} params={raw} />
+                  <Pagination current={result.page} total={totalPages} params={raw} basePath="/search" />
                 )}
               </>
             )}
@@ -156,80 +166,5 @@ function EmptyState({ query, categories }: { query?: string; categories: { slug:
         ניקוי החיפוש
       </ButtonLink>
     </div>
-  );
-}
-
-/**
- * דפדוף.
- *
- * קישורים אמיתיים (<a href>) ולא כפתורים — כדי שהם ייסרקו,
- * ייפתחו בטאב חדש, ויעבדו בלי JavaScript.
- */
-function Pagination({
-  current, total, params,
-}: {
-  current: number;
-  total: number;
-  params: Record<string, string | string[] | undefined>;
-}) {
-  const href = (page: number) => {
-    const next = new URLSearchParams();
-    for (const [k, v] of Object.entries(params)) {
-      if (k === "page" || v == null) continue;
-      next.set(k, Array.isArray(v) ? v[0] : v);
-    }
-    if (page > 1) next.set("page", String(page));
-    const qs = next.toString();
-    return `/search${qs ? `?${qs}` : ""}`;
-  };
-
-  // חלון של עד 5 עמודים סביב הנוכחי, תמיד עם הראשון והאחרון
-  const pages = new Set<number>([1, total]);
-  for (let p = current - 2; p <= current + 2; p++) {
-    if (p >= 1 && p <= total) pages.add(p);
-  }
-  const list = [...pages].sort((a, b) => a - b);
-
-  return (
-    <nav className="mt-10 flex items-center justify-center gap-1.5" aria-label="דפדוף בתוצאות">
-      {current > 1 && (
-        <Link
-          href={href(current - 1)}
-          rel="prev"
-          className="rounded-xs border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:text-brand-700"
-        >
-          הקודם
-        </Link>
-      )}
-
-      {list.map((p, i) => (
-        <span key={p} className="flex items-center gap-1.5">
-          {i > 0 && list[i - 1] !== p - 1 && (
-            <span className="px-1 text-ink-400" aria-hidden="true">…</span>
-          )}
-          <Link
-            href={href(p)}
-            aria-current={p === current ? "page" : undefined}
-            className={
-              p === current
-                ? "grid h-10 min-w-10 place-items-center rounded-xs bg-brand-800 px-3 text-sm font-bold text-white"
-                : "grid h-10 min-w-10 place-items-center rounded-xs border border-ink-200 bg-white px-3 text-sm font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:text-brand-700"
-            }
-          >
-            {p}
-          </Link>
-        </span>
-      ))}
-
-      {current < total && (
-        <Link
-          href={href(current + 1)}
-          rel="next"
-          className="rounded-xs border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:text-brand-700"
-        >
-          הבא
-        </Link>
-      )}
-    </nav>
   );
 }

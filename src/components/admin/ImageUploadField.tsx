@@ -18,6 +18,12 @@ interface Props {
   className?: string;
   /** יחס גובה-רוחב של התצוגה המקדימה, למשל "16/9" או "1/1". */
   aspect?: string;
+  /** "contain" ללוגו — מציג את כולו עם מרווח, כמו באתר. ברירת מחדל: cover. */
+  fit?: "cover" | "contain";
+  /** מה יוצג באתר כשאין תמונה (למשל הסמל של Rentus). מוצג בתצוגה המקדימה. */
+  placeholderUrl?: string;
+  /** טיפ קבוע שמוצג מתחת לשדה גם אחרי בחירת קובץ (למשל גודל מומלץ). */
+  tip?: string;
 }
 
 /**
@@ -33,6 +39,7 @@ interface Props {
  */
 export function ImageUploadField({
   name, label, hint, currentUrl, required, className, aspect = "16/9",
+  fit = "cover", placeholderUrl, tip,
 }: Props) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -91,7 +98,11 @@ export function ImageUploadField({
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="" className="h-full w-full object-cover" />
+            <img src={preview} alt="" className={cn("h-full w-full", fit === "contain" ? "bg-white object-contain p-2" : "object-cover")} />
+          ) : placeholderUrl ? (
+            /* מה שהגולש יראה כשאין תמונה — כדי שהסרה לא תיראה כמו "חור" */
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={placeholderUrl} alt="" className="h-full w-full bg-white object-contain p-2 opacity-90" />
           ) : (
             <span className="grid h-full w-full place-items-center text-ink-300">
               <ImageOff className="h-5 w-5" aria-hidden="true" />
@@ -124,6 +135,8 @@ export function ImageUploadField({
           <p className="truncate text-2xs text-ink-400">
             {fileName ?? hint ?? "JPG, PNG, WebP או AVIF · עד 5MB"}
           </p>
+
+          {tip && <p className="text-2xs leading-relaxed text-ink-500">{tip}</p>}
 
           {error && (
             <p role="alert" className="text-2xs font-semibold text-danger-500">{error}</p>

@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/Button";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { createBusinessAdmin } from "@/app/admin/businesses/actions";
 import type { FlatCategory, SimpleCity } from "@/lib/repo/taxonomy";
+import { CategoryMultiSelect } from "@/components/admin/CategoryMultiSelect";
+import { CityCombobox } from "@/components/admin/CityCombobox";
+import { DEFAULT_BUSINESS_LOGO, LOGO_UPLOAD_TIP } from "@/lib/brand-assets";
 
 /**
  * הוספת עסק ידנית מהניהול.
@@ -30,25 +33,29 @@ export function NewBusinessForm({
         startTransition(async () => {
           setError("");
           const result = await createBusinessAdmin(fd);
-          if (result.ok && result.businessId) router.push(`/admin/businesses/${result.businessId}`);
-          else setError(result.error ?? "השמירה נכשלה.");
+          if (result.ok && result.businessId) {
+            const warn = "warning" in result && result.warning ? `?warning=${encodeURIComponent(result.warning)}` : "";
+            router.push(`/admin/businesses/${result.businessId}${warn}`);
+          } else setError(("error" in result && result.error) || "השמירה נכשלה.");
         })
       }
       className="max-w-2xl space-y-4 rounded-lg border border-ink-200/70 bg-white p-6"
     >
       <p className="text-sm text-ink-500">
-        הטופס יוצר עסק שמפורסם באתר מיד. שימוש טיפוסי: דיברתם בטלפון עם לקוח שפנה, ואתם בונים
-        לו את הפרופיל בעצמכם.
+        שימוש טיפוסי: דיברתם בטלפון עם לקוח שפנה, ואתם בונים לו את הפרופיל בעצמכם.
+        רק שם העסק הוא שדה חובה.
       </p>
 
-      {/* הלוגו הוא שדה החובה — הוא מזהה את העסק בכל כרטיס באתר,
-          ואין לו יותר גיבוי. תמונת השער אופציונלית. */}
+      {/* הלוגו אינו חובה: בלי לוגו מוצג הסמל של Rentus, ולוגו שיועלה
+          בהמשך מחליף אותו בכל האתר. */}
       <ImageUploadField
         name="logo"
-        label="לוגו"
-        required
+        label="לוגו (לא חובה)"
         aspect="1/1"
-        hint="הסמל שיופיע בכל כרטיס של העסק באתר. עדיף PNG עם רקע שקוף."
+        fit="contain"
+        placeholderUrl={DEFAULT_BUSINESS_LOGO}
+        hint="JPG, PNG, WebP או AVIF · עד 5MB"
+        tip={LOGO_UPLOAD_TIP}
       />
 
       <ImageUploadField
@@ -57,10 +64,6 @@ export function NewBusinessForm({
         hint="התמונה הרחבה בראש עמוד העסק"
       />
 
-      <p className="rounded-xs border border-ink-200 bg-ink-50 p-3 text-xs leading-relaxed text-ink-500">
-        העסק ייווצר כ<strong>מפורסם ומאומת</strong>. פרטים נוספים אפשר להשלים
-        לאחר היצירה במסך העריכה.
-      </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field name="name" label="שם העסק" required />
@@ -79,28 +82,11 @@ export function NewBusinessForm({
         <Field name="address" label="כתובת" />
         <div>
           <label htmlFor="new-city" className="mb-1.5 block text-xs font-bold text-ink-600">עיר</label>
-          <select
-            id="new-city" name="cityId"
-            className="h-11 w-full rounded-xs border border-ink-200 bg-white px-3.5 text-base outline-none focus:border-brand-400"
-          >
-            <option value="">ללא</option>
-            {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <CityCombobox id="new-city" cities={cities} />
         </div>
       </div>
 
-      <div>
-        <label htmlFor="new-category" className="mb-1.5 block text-xs font-bold text-ink-600">קטגוריה</label>
-        <select
-          id="new-category" name="categoryId"
-          className="h-11 w-full rounded-xs border border-ink-200 bg-white px-3.5 text-base outline-none focus:border-brand-400"
-        >
-          <option value="">בחרו קטגוריה</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.parentId ? `— ${c.name}` : c.name}</option>
-          ))}
-        </select>
-      </div>
+      <CategoryMultiSelect categories={categories} />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Field name="phone" label="טלפון" type="tel" />
@@ -112,6 +98,22 @@ export function NewBusinessForm({
           התנאים לאימות, ובלעדיהן כל עסק שנוצר מהניהול היה נשאר
           לא-מאומת עד שמישהו חוזר ופותח אותו שוב. */}
       <HoursFieldset />
+
+      {/* פרסום ואימות — שתי החלטות נפרדות. חברה מפורסמת מופיעה באתר
+          גם בלי תג "מאומת"; התג מסמן רק שהפרטים נבדקו. */}
+      <fieldset className="space-y-2 rounded-xs border border-ink-200 bg-ink-50 p-3">
+        <legend className="px-1 text-xs font-bold text-ink-600">פרסום ואימות</legend>
+        <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-ink-700">
+          <input type="checkbox" name="publish" defaultChecked className="h-4 w-4 accent-brand-700" />
+          לפרסם באתר מיד
+          <span className="text-2xs font-normal text-ink-400">(בלי סימון — נשמר כטיוטה)</span>
+        </label>
+        <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-ink-700">
+          <input type="checkbox" name="isVerified" className="h-4 w-4 accent-brand-700" />
+          חברה מאומתת
+          <span className="text-2xs font-normal text-ink-400">(תג אמון — לא חובה)</span>
+        </label>
+      </fieldset>
 
       <Button type="submit" variant="primary" size="lg" loading={pending} icon={<Save className="h-4.5 w-4.5" />}>
         יצירת העסק

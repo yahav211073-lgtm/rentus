@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { BusinessLogo } from "@/components/business/BusinessLogo";
 import { notFound } from "next/navigation";
 import {
   BadgeCheck, CalendarCheck, Clock, Globe, Images, Mail, MapPin, MessageCircle,
@@ -191,31 +192,34 @@ export default async function BusinessPage({ params }: { params: Params }) {
                       ) : (
                         <span className="text-sm text-ink-400">אין עדיין ביקורות</span>
                       )}
-                      {b.primaryCategory && (
-                        <Link
-                          href={`/category/${b.primaryCategory.slug}`}
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 transition-colors hover:text-brand-500"
-                        >
-                          <TagIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                          {b.primaryCategory.name}
-                        </Link>
-                      )}
+                      {/* כל תחומי הפעילות, הראשי קודם. חברה בכמה קטגוריות
+                          היא עדיין פרופיל אחד עם כתובת אחת. */}
+                      {(b.categories.length > 0 ? b.categories : b.primaryCategory ? [b.primaryCategory] : [])
+                        .slice()
+                        .sort((x, y) => Number(y.id === b.primaryCategory?.id) - Number(x.id === b.primaryCategory?.id))
+                        .map((c) => (
+                          <Link
+                            key={c.slug}
+                            href={`/category/${c.slug}`}
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 transition-colors hover:text-brand-500"
+                          >
+                            <TagIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                            {c.name}
+                          </Link>
+                        ))}
                       {b.isSponsored && <Badge variant="sponsored">ממומן</Badge>}
                     </div>
                   </div>
 
                   {/* לוגו. יושב על גבול הכרטיס ולא בתוך הזרימה — זה מה
                       שנותן לו נוכחות של סמל מותג ולא של עוד אייקון. */}
-                  {b.logoUrl && (
-                    <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-ink-200 bg-white p-1.5 shadow-sm sm:h-20 sm:w-20">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={b.logoUrl}
-                        alt={`הלוגו של ${b.name}`}
-                        className="h-full w-full object-contain"
-                      />
-                    </span>
-                  )}
+                  {/* לוגו במסגרת ריבועית קבועה. בלי לוגו — הסמל של Rentus. */}
+                  <BusinessLogo
+                    src={b.logoUrl}
+                    name={b.name}
+                    className="h-16 w-16 shrink-0 rounded-lg border border-ink-200 shadow-sm sm:h-20 sm:w-20"
+                    imgClassName="p-2"
+                  />
                 </div>
 
                 {highlights.length > 0 && (

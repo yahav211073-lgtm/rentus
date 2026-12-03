@@ -6,6 +6,8 @@ import { CheckCircle2, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { updateBusinessAdmin } from "@/app/admin/businesses/actions";
 import type { FlatCategory, SimpleCity } from "@/lib/repo/taxonomy";
+import { CategoryMultiSelect } from "@/components/admin/CategoryMultiSelect";
+import { CityCombobox } from "@/components/admin/CityCombobox";
 
 export interface AdminBusinessDetail {
   id: string;
@@ -26,6 +28,8 @@ export interface AdminBusinessDetail {
   isVerified: boolean;
   boostScore: number;
   primaryCategoryId: string | null;
+  /** כל הקטגוריות המשויכות (כולל הראשית). */
+  categoryIds: string[];
   cityId: string | null;
   social: Record<string, string>;
 }
@@ -92,8 +96,10 @@ export function BusinessAdminForm({
         isSponsored: fd.get("isSponsored") === "on",
         isVerified: fd.get("isVerified") === "on",
         boostScore: Number(fd.get("boostScore") ?? 0),
-        categoryId: val("category"),
+        categoryIds: fd.getAll("categoryIds").map(String),
+        primaryCategoryId: val("primaryCategoryId"),
         cityId: val("cityId"),
+        newCityName: val("newCityName"),
         social,
       });
       if (result.ok) {
@@ -123,30 +129,20 @@ export function BusinessAdminForm({
           />
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <TextField name="address" label="כתובת" defaultValue={business.address ?? ""} />
           <div>
             <label htmlFor="admin-city" className="mb-1.5 block text-xs font-bold text-ink-600">עיר</label>
-            <select
-              id="admin-city" name="cityId" defaultValue={business.cityId ?? ""}
-              className="h-11 w-full rounded-xs border border-ink-200 bg-white px-3.5 text-base outline-none focus:border-brand-400"
-            >
-              <option value="">ללא</option>
-              {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            <CityCombobox id="admin-city" cities={cities} defaultCityId={business.cityId} />
           </div>
-          <div>
-            <label htmlFor="admin-category" className="mb-1.5 block text-xs font-bold text-ink-600">קטגוריה ראשית</label>
-            <select
-              id="admin-category" name="category" defaultValue={business.primaryCategoryId ?? ""}
-              className="h-11 w-full rounded-xs border border-ink-200 bg-white px-3.5 text-base outline-none focus:border-brand-400"
-            >
-              <option value="">ללא</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.parentId ? `— ${c.name}` : c.name}</option>
-              ))}
-            </select>
-          </div>
+        </div>
+
+        <div className="mt-4">
+          <CategoryMultiSelect
+            categories={categories}
+            defaultSelected={business.categoryIds}
+            defaultPrimary={business.primaryCategoryId}
+          />
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -234,6 +230,10 @@ export function BusinessAdminForm({
           <Checkbox name="isSponsored" label="ממומן" defaultChecked={business.isSponsored} />
           <Checkbox name="isVerified" label="מאומת" defaultChecked={business.isVerified} />
         </div>
+        <p className="mt-3 text-2xs leading-relaxed text-ink-500">
+          &quot;פורסם&quot; קובע אם החברה מופיעה באתר. &quot;מאומת&quot; הוא תג אמון בלבד —
+          חברה מפורסמת מופיעה גם בלעדיו.
+        </p>
       </section>
 
       <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-ink-200 bg-ink-50/95 py-3 backdrop-blur-sm">

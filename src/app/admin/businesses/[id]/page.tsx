@@ -14,8 +14,11 @@ export const metadata = { title: "עריכת עסק", robots: { index: false, fo
 
 type Params = Promise<{ id: string }>;
 
-export default async function AdminBusinessEditPage({ params }: { params: Params }) {
+export default async function AdminBusinessEditPage({
+  params, searchParams,
+}: { params: Params; searchParams: Promise<{ warning?: string }> }) {
   const { id } = await params;
+  const { warning } = await searchParams;
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
@@ -82,6 +85,7 @@ export default async function AdminBusinessEditPage({ params }: { params: Params
     isVerified: business.is_verified,
     boostScore: business.boost_score,
     primaryCategoryId: primaryLink?.category_id ?? null,
+    categoryIds: links.map((l) => l.category_id as string),
     cityId: business.city_id,
     social: (business.social ?? {}) as Record<string, string>,
   };
@@ -110,6 +114,12 @@ export default async function AdminBusinessEditPage({ params }: { params: Params
         )}
       </div>
 
+      {warning && (
+        <div role="alert" className="mb-5 rounded-lg border border-warning-500/35 bg-warning-50 p-4 text-sm text-ink-700">
+          {warning}
+        </div>
+      )}
+
       {business.status === "rejected" && business.rejection_reason && (
         <div className="mb-5 rounded-lg border border-danger-500/30 bg-danger-50 p-4">
           <p className="text-sm font-bold text-ink-900">סיבת הדחייה שנשלחה לבעל העסק</p>
@@ -132,8 +142,8 @@ export default async function AdminBusinessEditPage({ params }: { params: Params
         <div className="mb-5 rounded-lg border border-warning-500/35 bg-warning-50 p-4">
           <p className="text-sm font-bold text-ink-900">העסק אינו מאומת</p>
           <p className="mt-0.5 text-sm text-ink-700">
-            חסר כדי לאמת: {missing.join(", ")}. אחרי ההשלמה אפשר לסמן אותו כמאומת
-            מרשימת העסקים.
+            חסר כדי לאמת: {missing.join(", ")}. זה לא מונע פרסום — חברה מפורסמת
+            מופיעה באתר גם בלי תג אימות.
           </p>
         </div>
       )}

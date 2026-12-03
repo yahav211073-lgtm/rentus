@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_BUSINESS_LOGO, LOGO_UPLOAD_TIP } from "@/lib/brand-assets";
 import { useState, useTransition } from "react";
 import { CheckCircle2, ChevronDown, Clock, MapPin, Pencil, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
@@ -97,8 +98,9 @@ export function OwnerBusinessCard({
               hint="תוצג בראש עמוד החברה" aspect="16/9"
             />
             <ImageUploadField
-              name="logo" label="לוגו החברה" currentUrl={business.logoUrl}
-              hint="PNG שקוף מומלץ" aspect="1/1"
+              name="logo" label="לוגו החברה (לא חובה)" currentUrl={business.logoUrl}
+              hint="JPG, PNG, WebP או AVIF · עד 5MB" aspect="1/1"
+              fit="contain" placeholderUrl={DEFAULT_BUSINESS_LOGO} tip={LOGO_UPLOAD_TIP}
             />
           </div>
           <div className="grid gap-3.5 sm:grid-cols-2">
