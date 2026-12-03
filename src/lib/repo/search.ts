@@ -342,7 +342,7 @@ async function searchBusinessesLegacy(
   query = query.order("id", { ascending: true });
 
   const start = (page - 1) * PAGE_SIZE;
-  const [{ data, count }, { data: facetsData }] = await Promise.all([
+  const [{ data, count, error }, { data: facetsData }] = await Promise.all([
     query.range(start, start + PAGE_SIZE - 1),
     supabase.rpc("search_business_facets", {
       p_query: filters.q ?? null,
@@ -353,9 +353,23 @@ async function searchBusinessesLegacy(
     }),
   ]);
 
+  // עמוד מעבר לטווח: PostgREST מחזיר שגיאה (PGRST103) בלי ספירה. סופרים
+  // בנפרד, כדי שהעמוד יקבל את הסה"כ ויפנה לעמוד האחרון במקום "0 חברות".
+  let total = count ?? 0;
+  if (error?.code === "PGRST103") {
+    let countQuery = supabase.from("businesses").select("id", { count: "exact", head: true }).eq("status", "published");
+    if (filters.q) countQuery = countQuery.textSearch("search_vector", filters.q, { type: "websearch", config: "simple" });
+    if (cityId) countQuery = countQuery.eq("city_id", cityId);
+    if (matchingIds) countQuery = countQuery.in("id", matchingIds);
+    if (filters.minRating) countQuery = countQuery.gte("rating_avg", filters.minRating);
+    if (filters.verifiedOnly) countQuery = countQuery.eq("is_verified", true);
+    if (filters.priceRange?.length) countQuery = countQuery.in("price_range", filters.priceRange);
+    total = (await countQuery).count ?? 0;
+  }
+
   return {
     items: (data ?? []).map(mapCard),
-    total: count ?? 0,
+    total,
     page,
     pageSize: PAGE_SIZE,
     facets: facetsData ?? EMPTY_FACETS,
