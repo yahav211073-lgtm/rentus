@@ -37,7 +37,7 @@ const DETAIL_SELECT = `
   seo_title, seo_description, seo_noindex,
   published_at, created_at,
   city:cities(id, slug, name),
-  area:areas(id, slug, name),
+  area:areas!businesses_area_id_fkey(id, slug, name),
   business_categories(is_primary, categories(id, slug, name)),
   business_tags(tags(id, slug, name)),
   business_hours(day_of_week, opens_at, closes_at, is_closed, note),
@@ -176,7 +176,13 @@ export const getBusinessBySlug = cache(async (slug: string): Promise<Business | 
     .eq("slug", slug)
     .maybeSingle();
 
-  if (error || !data) return null;
+  if (error) {
+    // בלי הלוג הזה כשל בשאילתה נראה כמו "העמוד לא קיים" — ככה נראתה תקלת
+    // אזורי השירות (קשר כפול businesses↔areas) ולא היה אפשר לדעת למה.
+    console.error("[getBusinessBySlug] query failed:", error.code, error.message);
+    return null;
+  }
+  if (!data) return null;
 
   const business = mapDetail(data);
   business.serviceAreas = await getServiceAreas(data.id);
