@@ -1,0 +1,12 @@
+{
+  "name": "rentus-db-tests",
+  "private": true,
+  "type": "module",
+  "description": "בדיקות מיגרציות על Postgres מקומי (PGlite). לא חלק מהאפליקציה.",
+  "scripts": {
+    "test": "node test0021.mjs && node scenario.mjs && node no-service-areas.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  }
+}
