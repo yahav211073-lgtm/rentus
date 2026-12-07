@@ -1,9 +1,9 @@
-# Preview — שדרוג Liquid Glass
+# Preview — עיצוב נייבי וכתום (לפי ההדמיות)
 
 צילומי מסך מהבנייה המקומית (`next build` + `next start`, בלי חיבור למסד — נתוני הדגמה מ-`src/data/seed.ts`),
 ב-deviceScaleFactor 2.
 
-- מסכים: `home`, `categories`, `results`, `category`, `profile`, `guides`, `advertise`, `empty`, `privacy`
+- מסכים: `home`, `categories`, `results`, `category`, `profile`, `guides`, `advertise`, `empty` (עודכנו לעיצוב הנייבי-כתום); `privacy` ו-`state-*` מלבד מגירת הסינון — מהסבב הקודם
 - רוחבים: 320 / 390 / 430 (בית, תוצאות, פרופיל) ו-390 / 1440 (כל המסכים)
 - מצבים: `state-consent-*` (הסכמת עוגיות), `state-filter-drawer-390`, `state-menu-390`,
   `state-search-focus-390`, `state-footer-credit-390`

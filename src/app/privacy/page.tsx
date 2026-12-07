@@ -42,7 +42,7 @@ export default async function PrivacyPage() {
           <p className="mb-4">
             הבחירה נשמרת לחצי שנה. ביטול ההסכמה מפסיק את המדידה ומוחק את המזהה האקראי מהדפדפן.
           </p>
-          <CookiePreferencesButton className="aqua-capsule inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold" />
+          <CookiePreferencesButton className="cta inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold" />
         </section>
         <div>
           <h2 className="mb-2 text-ink-900">זכויותיכם</h2>

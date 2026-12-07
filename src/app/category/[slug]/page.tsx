@@ -95,15 +95,15 @@ export default async function CategoryPage({
     .slice(0, 8);
 
   return (
-    <div className="bg-white pb-20">
+    <div className="pb-20">
       <JsonLd category={category.name} slug={category.slug} count={result.total} />
       <ScrollMemory />
 
       {/* --- הירו --- */}
-      {/* במה מעוגלת על הרקע הלבן, קצרה במובייל (180px) כדי שהרשימה
-          תתחיל מוקדם. תמונת הקטגוריה בחיתוך cover, ממוקדת במרכז. */}
-      <div className="px-3 pt-3 sm:px-6 sm:pt-4 lg:px-8">
-      <header className="relative isolate mx-auto h-[180px] max-w-[1480px] overflow-hidden rounded-[1.5rem] bg-brand-950 sm:h-[280px] sm:rounded-[1.75rem]">
+      {/* במובייל מקצה לקצה מתחת לסרגל (כמו בהדמיות), מ-sm במה מעוגלת.
+          תמונת הקטגוריה בחיתוך cover, ממוקדת במרכז. */}
+      <div className="sm:px-6 sm:pt-4 lg:px-8">
+      <header className="relative isolate mx-auto h-[200px] max-w-[1480px] overflow-hidden bg-brand-950 sm:h-[280px] sm:rounded-[1.75rem]">
         {category.imageUrl ? (
           <>
             <Image
@@ -156,6 +156,7 @@ export default async function CategoryPage({
           <h1 className="font-display text-3xl text-white sm:text-4xl">
             השכרת {category.name}
           </h1>
+          <span className="mt-2.5 block h-1.5 w-14 rounded-full bg-accent-400" aria-hidden="true" />
           {category.description && (
             <p className="mt-2 max-w-xl leading-relaxed text-white/75">{category.description}</p>
           )}
@@ -232,7 +233,7 @@ export default async function CategoryPage({
                 <RevealStagger key={page} className="grid gap-5 xl:grid-cols-2">
                   {result.items.map((b) => (
                     <RevealItem key={b.id}>
-                      <CompanyListCard business={b} />
+                      <CompanyListCard business={b} variant="tile" />
                     </RevealItem>
                   ))}
                 </RevealStagger>

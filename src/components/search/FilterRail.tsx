@@ -213,7 +213,7 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
             <SlidersHorizontal className="h-4.5 w-4.5 text-brand-700" />
             <h2 className="text-sm text-ink-900">סינון תוצאות</h2>
             {activeCount > 0 && (
-              <span className="aqua-capsule ms-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-2xs font-bold">
+              <span className="capsule-navy ms-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-2xs font-bold">
                 {activeCount}
               </span>
             )}
@@ -241,7 +241,7 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
         <SlidersHorizontal className="h-4 w-4" />
         סינון
         {activeCount > 0 && (
-          <span className="aqua-capsule grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-2xs font-bold">
+          <span className="capsule-navy grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-2xs font-bold">
             {activeCount}
           </span>
         )}
@@ -443,7 +443,7 @@ function RadioRow({
       aria-pressed={checked}
       className={cn(
         "flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3.5 py-2 text-start text-sm transition-colors",
-        checked ? "bg-aqua-50 font-bold text-brand-900 ring-1 ring-aqua-200" : "text-ink-600 hover:bg-brand-50/60",
+        checked ? "bg-brand-50 font-bold text-brand-900 ring-1 ring-brand-200" : "text-ink-600 hover:bg-brand-50/60",
       )}
     >
       <span className="truncate">{label}</span>
@@ -490,7 +490,7 @@ function Chip({
       className={cn(
         "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors",
         active
-          ? "aqua-capsule border-transparent"
+          ? "capsule-navy border-transparent"
           : "border-brand-100 bg-white text-ink-700 hover:border-brand-300 hover:bg-brand-50",
       )}
     >

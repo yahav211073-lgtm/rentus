@@ -35,7 +35,7 @@ export default async function SiteReviewPage() {
   ]);
 
   return (
-    <div className="bg-white py-10 sm:py-14">
+    <div className="py-10 sm:py-14">
       <div className="mx-auto max-w-[720px] px-4 sm:px-6">
         <div className="mb-8 text-center">
           <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-700">

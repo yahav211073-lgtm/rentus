@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
  * סרגל ניווט צף — מובייל וטאבלט בלבד (Liquid Glass).
  *
  * גלולת זכוכית חלבית שמרחפת מעל התוכן, במרחק מהשוליים ומעל אזור
- * הבטיחות של האייפון — לא פס שמודבק לתחתית. הפריט הפעיל מקבל קפסולת
- * טורקיז שגולשת בין הפריטים (layoutId), כך שמעבר עמוד מרגיש כמו
+ * הבטיחות של האייפון — לא פס שמודבק לתחתית. הפריט הפעיל נצבע בכתום
+ * עם קפסולה בהירה שגולשת בין הפריטים (layoutId), כך שמעבר עמוד מרגיש כמו
  * תנועה אחת רציפה ולא כמו החלפת צבע.
  *
  * בגלילה למטה הסרגל מצטמצם בעדינות (התוויות נעלמות, הגובה יורד)
@@ -86,14 +86,14 @@ export function MobileTabBar({
                 className={cn(
                   "relative flex w-full flex-col items-center justify-center gap-0.5 rounded-full text-2xs font-bold",
                   "transition-[color,transform] duration-200 active:scale-[0.94]",
-                  active ? "text-brand-950" : "text-brand-800/75",
+                  active ? "text-accent-600" : "text-brand-800/70",
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="tabbar-capsule"
                     transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 460, damping: 36 }}
-                    className="aqua-capsule absolute inset-0 rounded-full"
+                    className="absolute inset-0 rounded-full bg-accent-50 ring-1 ring-accent-100"
                     aria-hidden="true"
                   />
                 )}

@@ -20,7 +20,7 @@ export default async function BlogIndexPage() {
   const articles = await getArticles();
 
   return (
-    <div className="bg-white pb-20">
+    <div className="pb-20">
       <InteriorHero
         eyebrow="הידע של Rentus"
         title="מדריכים מקצועיים להשכרה חכמה"

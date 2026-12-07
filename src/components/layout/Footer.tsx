@@ -52,7 +52,7 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
   const popularCities = cities.slice(0, 8);
 
   return (
-    <footer className="relative mt-12 overflow-hidden bg-gradient-to-b from-brand-900 to-brand-950 text-white/75 sm:mt-20 lg:mt-24">
+    <footer className="relative mt-12 overflow-hidden bg-gradient-to-b from-navy to-navy-deep text-white/75 sm:mt-20 lg:mt-24">
       {/* זוהר עדין בקצה העליון — מרכך את המעבר מהתוכן הבהיר */}
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-40"
@@ -91,19 +91,19 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
             <ul className="space-y-2.5 text-sm">
               {contact.phone && (
                 <li className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 shrink-0 text-aqua-300" />
+                  <Phone className="h-4 w-4 shrink-0 text-accent-300" />
                   <a href={`tel:${contact.phone}`} className="hover:text-white">{contact.phone}</a>
                 </li>
               )}
               {contact.email && (
                 <li className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 shrink-0 text-aqua-300" />
+                  <Mail className="h-4 w-4 shrink-0 text-accent-300" />
                   <a href={`mailto:${contact.email}`} className="hover:text-white">{contact.email}</a>
                 </li>
               )}
               {contact.address && (
                 <li className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 shrink-0 text-aqua-300" />
+                  <MapPin className="h-4 w-4 shrink-0 text-accent-300" />
                   <span>{contact.address}</span>
                 </li>
               )}
@@ -209,7 +209,7 @@ function MadeBy() {
         target="_blank"
         rel="noopener"
         aria-label="לאתר של מעצבי ומפתחי האתר, RIMOV Technologies (נפתח בלשונית חדשה)"
-        className="inline-flex rounded-[6px] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-aqua-300"
+        className="inline-flex rounded-[6px] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-300"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

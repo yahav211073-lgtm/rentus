@@ -45,7 +45,7 @@ export function CookieConsent() {
           >
             <div className="glass-strong rounded-[1.5rem] p-4 sm:p-5">
               <div className="flex items-start gap-3">
-                <span className="aqua-capsule grid h-10 w-10 shrink-0 place-items-center rounded-full" aria-hidden="true">
+                <span className="capsule-navy grid h-10 w-10 shrink-0 place-items-center rounded-full" aria-hidden="true">
                   <Cookie className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -166,7 +166,7 @@ function PreferencesDialog({
                   />
                   <span
                     aria-hidden="true"
-                    className="relative h-7 w-12 shrink-0 rounded-full bg-ink-300 transition-colors peer-checked:bg-aqua-500 peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-aqua-700 after:absolute after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-[inset-inline-start] after:content-[''] after:[inset-inline-start:0.25rem] peer-checked:after:[inset-inline-start:1.5rem]"
+                    className="relative h-7 w-12 shrink-0 rounded-full bg-ink-300 transition-colors peer-checked:bg-brand-700 peer-focus-visible:outline peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-500 after:absolute after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-[inset-inline-start] after:content-[''] after:[inset-inline-start:0.25rem] peer-checked:after:[inset-inline-start:1.5rem]"
                   />
                 </label>
                 <p id="consent-analytics-desc" className="mt-1.5 text-xs leading-relaxed text-ink-600">

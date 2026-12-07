@@ -59,7 +59,7 @@ export async function ReviewsSection({
   ].filter(Boolean) as { Icon: typeof Star; value: string; label: string }[];
 
   return (
-    <section className="bg-white pt-4">
+    <section className="pt-4">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
 

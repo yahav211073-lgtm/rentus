@@ -34,7 +34,7 @@ export default async function FaqPage() {
   const [faq, brand] = await Promise.all([getGlobalFaq(), getBrandSettings()]);
 
   return (
-    <div className="bg-white pb-16">
+    <div className="pb-16">
       {faq.length > 0 && (
         <script
           type="application/ld+json"

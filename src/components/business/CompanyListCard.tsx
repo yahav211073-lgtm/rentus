@@ -65,7 +65,7 @@ export function CompanyListCard({
     <article
       data-business-id={b.id}
       className={cn(
-      "surface-card group relative flex h-full flex-row overflow-hidden transition-[box-shadow,transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[var(--shadow-glass-lg)] sm:min-h-0 sm:flex-col",
+      "surface-card @container group relative flex h-full flex-row overflow-hidden transition-[box-shadow,transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[var(--shadow-glass-lg)] sm:min-h-0 sm:flex-col",
       tile ? "min-h-0 flex-col" : "min-h-[7.25rem]",
     )}>
 
@@ -77,7 +77,7 @@ export function CompanyListCard({
           נמתחת אליו. מ-sm הכרטיס אנכי ואז 2:1 חוקי לגמרי. */}
       <div className={cn(
         "relative m-1.5 shrink-0 overflow-hidden rounded-[1rem] bg-brand-50 sm:m-2 sm:mb-0 sm:aspect-[2/1] sm:w-auto sm:max-w-none sm:self-auto",
-        tile ? "mb-0 aspect-[2/1] w-auto max-w-none self-auto" : "w-[36%] max-w-[124px] self-stretch",
+        tile ? "mb-0 aspect-[16/9] w-auto max-w-none self-auto sm:aspect-[2/1]" : "w-[36%] max-w-[124px] self-stretch",
       )}>
         {b.coverUrl ? (
           <Image
@@ -129,7 +129,7 @@ export function CompanyListCard({
       {/* ---------- גוף ---------- */}
       <div className={cn(
         "flex min-w-0 flex-1 flex-col items-start px-3 pb-2 pt-2 text-start sm:items-center sm:pb-2.5 sm:pt-2.5 sm:text-center",
-        tile && "items-center pb-2.5 pt-2.5 text-center",
+        tile && "items-start pb-3 pt-2.5 text-start sm:items-start sm:text-start",
       )}>
         <h3 className="line-clamp-1 text-md font-bold leading-tight text-ink-900">
           <Link href={href} className="after:absolute after:inset-0 after:content-['']">
@@ -168,15 +168,18 @@ export function CompanyListCard({
           </p>
         )}
 
-        {/* ---------- רשתות ---------- */}
-        <div className={cn("mt-auto flex w-full items-center justify-between gap-2 pt-2 sm:justify-center sm:pt-2.5", tile && "justify-center pt-2.5")}>
-          {!tile && (
-            <span className="aqua-capsule inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold sm:hidden">
-              לפרופיל
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-          )}
-          <div className={cn("flex flex-wrap items-center justify-end gap-1.5 sm:justify-center", tile && "justify-center")}>
+        {/* ---------- פעולות ----------
+            כמו בהדמיות: כפתור כתום "לפרופיל הספק" בצד הסיום, וחיוג/וואטסאפ
+            לידו. הכפתור הוא חזותי בלבד — הקישור הוא שכבת ה-after של הכרטיס. */}
+        <div className={cn("mt-auto flex w-full items-center justify-between gap-2 pt-2 sm:justify-center sm:pt-2.5", tile && "flex-row-reverse pt-3 sm:justify-between")}>
+          <span
+            aria-hidden="true"
+            className={cn("cta inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-bold", tile ? "" : "h-8 px-3 text-xs sm:hidden")}
+          >
+            {tile ? <>לפרופיל<span className="hidden @[17rem]:inline">&nbsp;הספק</span></> : "לפרופיל"}
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+          <div className={cn("flex flex-wrap items-center justify-end gap-1.5 sm:justify-center", tile && "flex-nowrap justify-start sm:justify-start")}>
             {b.website && (
               <Social href={b.website} label="אתר החברה" bg="#1E3A5F" external secondaryOnMobile={!tile}>
                 <Globe className="h-3.5 w-3.5" strokeWidth={2} />
@@ -198,7 +201,7 @@ export function CompanyListCard({
               </Social>
             )}
             {b.phone && (
-              <Social href={`tel:${b.phone}`} label={`חיוג ל-${b.name}`} bg="linear-gradient(180deg,var(--color-aqua-300),var(--color-aqua-400) 55%,var(--color-aqua-500))" dark>
+              <Social href={`tel:${b.phone}`} label={`חיוג ל-${b.name}`} bg="var(--color-brand-800)">
                 <Phone className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={2.2} />
               </Social>
             )}
@@ -229,7 +232,7 @@ function Social({
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       style={{ background: bg }}
-      className={`relative z-10 h-11 w-11 place-items-center rounded-full ${dark ? "text-brand-950" : "text-white"} shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_3px_8px_rgba(12,29,64,0.2)] transition-transform duration-150 active:scale-95 sm:h-7 sm:w-7 ${secondaryOnMobile ? "hidden sm:grid" : "grid"}`}
+      className={`relative z-10 h-11 w-11 place-items-center rounded-full ${dark ? "text-brand-950" : "text-white"} shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_3px_8px_rgba(12,29,64,0.2)] transition-transform duration-150 active:scale-95 sm:h-9 sm:w-9 ${secondaryOnMobile ? "hidden sm:grid" : "grid"}`}
     >
       {children}
     </a>

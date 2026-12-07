@@ -56,7 +56,7 @@ function LoginPageContent() {
   }
 
   return (
-    <div className="bg-white pb-20">
+    <div className="pb-20">
       <InteriorHero eyebrow="האזור האישי" title="כניסה לחשבון" description="שמרו חברות, כתבו ביקורות ונהלו את פרטי החברה שלכם במקום אחד." compact />
     <div className="mx-auto -mt-5 max-w-md px-4 sm:px-6">
       <div className="relative surface-card p-6 sm:p-8">

@@ -92,7 +92,7 @@ function SignupPageContent() {
   }
 
   return (
-    <div className="bg-white pb-20">
+    <div className="pb-20">
       <InteriorHero eyebrow="מצטרפים ל-Rentus" title="יצירת חשבון" description="חשבון אחד לחיפוש, ביקורות וניהול חברה." compact />
     <div className="mx-auto -mt-5 max-w-md px-4 sm:px-6">
       <div className="relative surface-card p-6 sm:p-8">

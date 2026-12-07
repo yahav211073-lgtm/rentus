@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SearchX } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { parseSearchParams, searchBusinesses, PAGE_SIZE } from "@/lib/repo/search";
 import { SearchBar } from "@/components/search/SearchBar";
 import { ActiveFilterChips, FilterRail } from "@/components/search/FilterRail";
@@ -71,7 +71,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   }
 
   return (
-    <div className="bg-white pb-24 sm:pb-20">
+    <div className="pb-24 sm:pb-20">
       <ScrollMemory />
       {/* מדידה: חיפוש נספר פעם בסשן לכל צירוף; חיפוש ללא תוצאות נספר
           בנפרד — זו רשימת המשימות של צוות התוכן. */}
@@ -83,20 +83,19 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         />
       )}
       {/* --- כותרת וחיפוש ---
-          רקע לבן עם הילת טורקיז עדינה ושורת חיפוש מזכוכית — העמוד
-          הפנימי לא חוזר על הבמה הכהה של הבית, כדי שהתוצאות יתחילו
-          מוקדם במסך הנייד. */}
-      <div className="relative isolate overflow-hidden pb-4 pt-4 sm:pb-8 sm:pt-7">
-        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(60%_80%_at_80%_0%,rgb(34_211_238/0.14),transparent_70%),radial-gradient(50%_70%_at_10%_10%,rgb(13_99_214/0.10),transparent_70%)]" aria-hidden="true" />
+          רצועה נייבי שממשיכה את הסרגל העליון, והתוצאות נכנסות מתחתיה
+          כגיליון עם פינות מעוגלות — כמו במסכים הפנימיים בהדמיות. */}
+      <div className="relative isolate bg-navy pb-10 pt-4 sm:pb-14 sm:pt-7">
         <div className="relative mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-          <h1 className="mb-3 font-display text-2xl text-brand-900 sm:mb-5 sm:text-3xl">
+          <h1 className="mb-3 font-display text-3xl text-white sm:mb-5">
             {filters.q ? <>תוצאות עבור &laquo;{filters.q}&raquo;</> : "חיפוש חברות"}
           </h1>
           <SearchBar variant="compact" defaultQuery={filters.q ?? ""} categories={categories} cities={cities} />
         </div>
+        <div className="absolute inset-x-0 bottom-0 h-6 rounded-t-[1.5rem] bg-[var(--page-bg)] sm:h-8 sm:rounded-t-[2rem]" aria-hidden="true" />
       </div>
 
-      <div className="mx-auto max-w-[1480px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-8">
+      <div className="mx-auto max-w-[1480px] px-4 pt-1 sm:px-6 sm:pt-2 lg:px-8">
         <div className="flex gap-7">
           <FilterRail facets={result.facets} total={result.total} categories={categories} cities={cities}>
           </FilterRail>
@@ -127,7 +126,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                 <RevealStagger key={pageHref("/search", raw, result.page)} className="grid gap-3 sm:gap-5 xl:grid-cols-2">
                   {result.items.map((b) => (
                     <RevealItem key={b.id}>
-                      <CompanyListCard business={b} />
+                      <CompanyListCard business={b} variant="tile" />
                     </RevealItem>
                   ))}
                 </RevealStagger>
@@ -172,8 +171,10 @@ function EmptyState({
 
   return (
     <div className="surface-card p-7 text-center sm:p-14">
-      <span className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-600 ring-8 ring-brand-50/50">
-        <SearchX className="h-7 w-7" aria-hidden="true" />
+      {/* כמו בהדמיה: זכוכית מגדלת נייבי גדולה עם איקס כתום */}
+      <span className="relative mx-auto mb-5 grid h-24 w-24 place-items-center rounded-full bg-ink-100/70 text-navy">
+        <Search className="h-16 w-16" strokeWidth={2.4} aria-hidden="true" />
+        <X className="absolute h-6 w-6 text-accent-500" style={{ top: 33, left: 33 }} strokeWidth={3} aria-hidden="true" />
       </span>
 
       <h2 className="mb-2 font-display text-xl text-ink-900 sm:text-2xl">

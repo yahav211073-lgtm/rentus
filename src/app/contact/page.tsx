@@ -49,7 +49,7 @@ export default async function ContactPage() {
   }[];
 
   return (
-    <div className="bg-white pb-20">
+    <div className="pb-20">
       {/* --- הירו --- */}
       <div className="relative isolate h-[240px] overflow-hidden sm:h-[300px]">
         <Image src={brand.heroImageUrl} alt="" fill priority sizes="100vw" className="object-cover" />

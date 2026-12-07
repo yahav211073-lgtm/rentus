@@ -106,7 +106,7 @@ export default async function HomePage() {
           צריך להיות באותו גובה כמו העמודה שלצידו, וזה מה שרשת
           אחת נותנת בחינם. */}
       {recommended.length > 0 && (
-        <section className="bg-white pt-4">
+        <section className="pt-4">
           <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
               {/* עמודת הצד: מדריכים ומתחתיהם משבצת פרסום מרובעת.
@@ -155,7 +155,7 @@ export default async function HomePage() {
       )}
 
       {allBusinesses.length > 0 && (
-        <section className="bg-white pt-4">
+        <section className="pt-4">
           <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
             <div className="surface-card p-4 sm:p-5">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">

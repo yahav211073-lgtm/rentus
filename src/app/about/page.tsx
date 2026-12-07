@@ -22,7 +22,7 @@ export default async function AboutPage() {
   const [brand, about] = await Promise.all([getBrandSettings(), getAboutContent()]);
 
   return (
-    <div className="bg-white pb-20">
+    <div className="pb-20">
       {/* --- הירו --- */}
       <div className="relative isolate h-[280px] overflow-hidden sm:h-[340px]">
         <Image
@@ -64,7 +64,7 @@ export default async function AboutPage() {
       </div>
 
       {/* --- הסיפור --- */}
-      <div className="bg-white py-14 sm:py-16">
+      <div className="py-14 sm:py-16">
         <div className="mx-auto grid max-w-[1080px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-2xs font-bold tracking-wider text-brand-700">

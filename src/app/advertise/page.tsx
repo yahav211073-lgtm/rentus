@@ -10,7 +10,7 @@ export default async function AdvertisePage() {
   const brand = await getBrandSettings();
 
   return (
-    <div className="bg-white pb-20">
+    <div className="pb-20">
       <InteriorHero eyebrow="חשיפה לקהל שכבר מחפש" title={`פרסום ב-${brand.name}`} description="מיקומי פרסום ממוקדים בתוך פורטל ההשכרות — בלי לפגוע בחוויית החיפוש." compact />
       <div className="mx-auto -mt-5 max-w-2xl px-4 sm:px-6">
       <div className="relative surface-card p-6 text-center sm:p-10">

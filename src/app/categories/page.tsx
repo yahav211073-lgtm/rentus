@@ -37,28 +37,28 @@ export default async function CategoriesPage() {
   }));
 
   return (
-    <div className="bg-white pb-20">
+    <div className="pb-20">
       <InteriorHero
         eyebrow="כל התחומים במקום אחד"
-        title="מה אתם צריכים להשכיר?"
+        title="כל הקטגוריות"
         description="דפדפו בין הקטגוריות הפעילות במערכת ומצאו חברות, ציוד ופתרונות בכל הארץ."
         action={{ label: "לחיפוש מתקדם", href: "/search" }}
         compact
       />
 
-      {/* משבצת הפרסום יושבת מעל הרשת ולא מתחתיה: זה המיקום שאפשר
-          למכור, וקריאייטיב הבית שמוצג בו כשאין מפרסם הוא בדיוק
-          הפרסומת שצריכה להופיע כאן. */}
-      <div className="mx-auto max-w-[1480px] px-4 pt-10 sm:px-6 lg:px-8">
-        <AdSlot banner={adTop} />
-      </div>
-
-      <div className="mx-auto mb-16 max-w-[1100px] px-4 pt-10 sm:px-6 lg:px-8">
-        <CategoryCarousel items={flat} />
-      </div>
-
-      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
+      {/* כמו בהדמיה: חיפוש קטגוריה ורשת מיד מתחת לכותרת. */}
+      <div className="mx-auto max-w-[1480px] px-4 pt-2 sm:px-6 lg:px-8">
         <CategoryGridSearch items={flat} />
+      </div>
+
+      {/* משבצת הפרסום אחרי הרשת — גלוי מספיק כדי להימכר, בלי לדחוק
+          את הקטגוריות מתחת לקיפול. */}
+      <div className="mx-auto max-w-[1480px] px-4 pt-10 sm:px-6 lg:px-8">
+        <AdSlot banner={adTop} variant="wide" />
+      </div>
+
+      <div className="mx-auto mb-4 hidden max-w-[1100px] px-4 pt-14 sm:px-6 lg:block lg:px-8">
+        <CategoryCarousel items={flat} />
       </div>
 
       <div className="mx-auto mt-14 max-w-2xl px-4 sm:px-6">

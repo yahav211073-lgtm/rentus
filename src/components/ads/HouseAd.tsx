@@ -28,7 +28,10 @@ export function HouseAd({
       href="/advertise"
       data-house-ad={variant}
       className={cn(
-        "glass-tint @container group relative flex items-center justify-center overflow-hidden rounded-[1.25rem] text-center text-brand-900 transition-[transform,box-shadow] duration-200 hover:shadow-[var(--shadow-glass-lg)] active:scale-[0.99]",
+        "@container group relative flex items-center justify-center overflow-hidden rounded-[1.25rem] text-center text-brand-900 transition-[transform,box-shadow] duration-200 hover:shadow-[var(--shadow-lg)] active:scale-[0.99]",
+        /* כמו בהדמיות: הקומפקטי הוא גלולה לבנה עם מסגרת כתומה, הגדולים
+           כרטיס לבן מלא עם כפתור כתום. */
+        compact ? "cta-outline" : "surface-card",
         /* קומפקטי נשאר רצועה אופקית קצרה בכל הרוחבים — היא תוכננה
            לגובה שורת ה-BenefitsStrip. הריבוע/הרחב הופכים לריבוע
            אמיתי (aspect-square) במובייל, כדי לתפוס בדיוק את אותו
@@ -51,12 +54,12 @@ export function HouseAd({
           אותה בהמשך. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-10 h-32 w-48 rounded-full bg-aqua-200/40 blur-2xl" style={{ insetInlineStart: "-2rem" }}
+        className={cn("pointer-events-none absolute -top-10 h-32 w-48 rounded-full bg-accent-100/50 blur-2xl", compact && "hidden")} style={{ insetInlineStart: "-2rem" }}
       />
 
       <span className={cn(
-        "relative grid shrink-0 place-items-center rounded-full bg-accent-50 text-[var(--accent-strong)] ring-1 ring-accent-200",
-        compact ? "h-9 w-9 lg:hidden" : "h-10 w-10 sm:h-12 sm:w-12",
+        "relative grid shrink-0 place-items-center rounded-full bg-accent-50 text-accent-600 ring-1 ring-accent-200",
+        compact ? "h-9 w-9 bg-transparent ring-0 lg:hidden" : "h-10 w-10 sm:h-12 sm:w-12",
       )}>
         <Megaphone className={compact ? "h-4.5 w-4.5" : "h-5 w-5 sm:h-6 sm:w-6"} strokeWidth={2} aria-hidden="true" />
       </span>
@@ -71,10 +74,10 @@ export function HouseAd({
       </span>
 
       <span className={cn(
-        "aqua-capsule relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-bold",
-        compact ? "min-h-9 px-3.5 text-xs" : "min-h-10 px-4 text-xs sm:gap-2 sm:px-5 sm:text-sm",
+        "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-bold",
+        compact ? "min-h-9 px-1 text-xs text-accent-600" : "cta min-h-10 px-4 text-xs sm:gap-2 sm:px-5 sm:text-sm",
       )}>
-        {compact ? "פרסום באתר" : <><span className="sm:hidden">פרסום באתר</span><span className="hidden sm:inline @max-[13rem]:hidden">לפרטים על פרסום</span><span className="hidden @max-[13rem]:sm:inline">פרסום באתר</span></>}
+        {compact ? <span className="sr-only">פרסום באתר</span> : <><span className="sm:hidden">פרסום באתר</span><span className="hidden sm:inline @max-[13rem]:hidden">לפרטים על פרסום</span><span className="hidden @max-[13rem]:sm:inline">פרסום באתר</span></>}
         <ArrowLeft
           className={cn("transition-transform duration-200 group-hover:-translate-x-1", compact ? "h-3.5 w-3.5" : "h-3.5 w-3.5 sm:h-4 sm:w-4")}
           aria-hidden="true"

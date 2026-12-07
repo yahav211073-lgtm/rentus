@@ -162,7 +162,7 @@ export function AccessibilityToolbar() {
           /* הכפתור מרחף מעל סרגל הניווט התחתון ולא עליו. bottom נגזר
              מהטוקן, כך שהוא יורד אוטומטית ל-20px בדסקטופ שבו אין סרגל. */
           "fixed z-[90] grid h-11 w-11 place-items-center rounded-full sm:h-13 sm:w-13",
-          "bg-brand-800 text-white shadow-[0_10px_28px_-6px_rgba(11,59,117,0.6)]",
+          "bg-navy text-white shadow-[0_10px_28px_-6px_rgba(11,59,117,0.6)]",
           "transition-transform duration-200 hover:scale-105 active:scale-95",
         )}
         style={{ insetInlineStart: "0.75rem", bottom: "calc(var(--spacing-bottom-inset) + 0.75rem)" }}

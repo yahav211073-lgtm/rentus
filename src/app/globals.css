@@ -43,15 +43,6 @@
      הוא חלק מגימור הזכוכית ולא מזהות המותג. הטקסט עליו תמיד כהה
      (brand-950): לבן על #22D3EE נותן 1.8:1 בלבד, נייבי נותן 11:1.
      accent-* (הנשלט מהאדמין) נשאר לנגיעות הכתומות בלבד.                     */
-  --color-aqua-50:  #ECFEFF;
-  --color-aqua-100: #CFFAFE;
-  --color-aqua-200: #A5F3FC;
-  --color-aqua-300: #67E8F9;
-  --color-aqua-400: #22D3EE;
-  --color-aqua-500: #06B6D4;
-  --color-aqua-600: #0891B2;
-  --color-aqua-700: #0E7490;
-  --color-aqua-800: #155E75;
 
   /* --- זהב משני -------------------------------------------------------------
      צהוב-זהב נפרד מהמבטא הכתום. שני תפקידים שונים לחלוטין ולכן שני
@@ -59,6 +50,12 @@
      ("מומלץ", "חדש", כוכבי דירוג). ברפרנס זה בדיוק החלוקה, ולכן ערבוב
      ביניהם הורס את ההיררכיה — הכל נראה כמו כפתור.
      star-* נשמר כשם התאימות לרכיב הדירוג הקיים.                              */
+  /* נייבי של הסרגל והרצועות — קבוע בקוד ולא נדרס מהאדמין, כדי שהסרגל
+     העליון והרצועות הפנימיות יישארו בגוון של ההדמיות גם כשצבע המותג
+     (brand-800) משתנה. */
+  --color-navy: #14284A;
+  --color-navy-deep: #0E1D38;
+
   --color-star-400: #FBBF24;
   --color-star-500: #F59E0B;
 
@@ -177,7 +174,7 @@
      כל אלמנט sticky/fixed חדש חייב offset של הטוקן הזה.                     */
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --spacing-header: calc(116px + var(--safe-area-top));
+  --spacing-header: calc(104px + var(--safe-area-top));  /* 36 רצועת שירות + 68 סרגל */
   --spacing-mobile-gutter: 1rem;
   --spacing-section-mobile: 2rem;
   --size-touch: 44px;
@@ -228,11 +225,11 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .glass, .glass-tint, .glass-strong { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  .glass-dark { background: var(--color-brand-900) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .glass-dark, .glass-navy { background: var(--color-navy) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 
 @media (max-width: 639px) {
-  :root { --spacing-header: calc(68px + var(--safe-area-top)); }  /* 8 ריפוד עליון + 52 גובה הגלולה + 8 נשימה */
+  :root { --spacing-header: calc(56px + var(--safe-area-top)); }  /* סרגל נייבי של 56 מקצה לקצה */
 }
 
 /* הסרגל התחתון קיים רק מתחת ל-lg. מעליו הטוקן חוזר לאפס, כך שריפודים
@@ -249,7 +246,9 @@
 
 @layer base {
   :root {
-    --page-bg: #ffffff;
+    /* רקע שמנת בהיר, כמו בהדמיות: הכרטיסים הלבנים יושבים עליו
+       ומקבלים גוף בלי מסגרות כבדות. */
+    --page-bg: #F6F4F0;
     --page-fg: var(--color-ink-900);
     --surface: #ffffff;
     --surface-muted: var(--color-ink-100);
@@ -330,9 +329,9 @@
   /* טבעת פוקוס אחידה. גלויה תמיד למקלדת, אף פעם לא מוסתרת —
      זו דרישת WCAG 2.4.7 ואחת התקלות הנפוצות ביותר.                          */
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    /* aqua-700 ולא צבע המבטא: המבטא נבחר באדמין, וצהוב על לבן (1.6:1)
-       הוא טבעת פוקוס שלא רואים. aqua-700 עומד ב-5.4:1 על לבן. */
-    outline: 3px solid var(--color-aqua-700);
+    /* כתום עמוק: 3:1 ומעלה גם על השמנת וגם על הנייבי — טבעת אחת
+       שנראית בשני הרקעים של האתר. */
+    outline: 3px solid var(--color-accent-500);
     outline-offset: 2px;
     border-radius: var(--radius-xs);
   }
@@ -461,20 +460,23 @@ html[data-cursor="big"], html[data-cursor="big"] * {
 
      בלי תמיכה ב-backdrop-filter, עם prefers-reduced-transparency או
      בניגודיות גבוהה — הזכוכית נהיית משטח אטום. קריאות קודמת לאפקט.    */
-  .glass, .glass-tint, .glass-strong, .glass-dark {
+  .glass, .glass-strong, .glass-dark {
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
     backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   }
   .glass {
-    background: linear-gradient(140deg, rgb(255 255 255 / 0.80), rgb(236 246 255 / 0.62));
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.95), rgb(246 244 240 / 0.90));
     border: 1px solid rgb(255 255 255 / 0.75);
     box-shadow: var(--shadow-glass);
   }
   /* גוון כחול מורגש יותר — לשדות ולכפתורים משניים שיושבים ישירות על לבן */
+  /* משטח משני מלא (לא זכוכית): לבן עם מסגרת עדינה — כפתורים משניים,
+     שדות ופאנלים קטנים, כמו הגלולות הלבנות בהדמיות. הזכוכית שמורה
+     לסרגלים בלבד. */
   .glass-tint {
-    background: linear-gradient(140deg, rgb(240 248 255 / 0.86), rgb(222 238 255 / 0.70));
-    border: 1px solid rgb(10 69 144 / 0.13);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 6px 18px -12px rgb(10 69 144 / 0.35);
+    background: #fff;
+    border: 1px solid rgb(12 29 64 / 0.12);
+    box-shadow: 0 1px 2px rgb(12 29 64 / 0.05), 0 6px 16px -12px rgb(12 29 64 / 0.25);
   }
   /* סרגלים ומגירות: אטום יותר, כי טקסט יושב עליו מעל תוכן משתנה */
   .glass-strong {
@@ -492,9 +494,9 @@ html[data-cursor="big"], html[data-cursor="big"] * {
      דקה וצל הזכוכית — אותה משפחה כמו הסרגלים, בלי עלות טשטוש. */
   .surface-card {
     background: #fff;
-    border: 1px solid rgb(10 69 144 / 0.09);
-    border-radius: 1.375rem;
-    box-shadow: var(--shadow-glass);
+    border: 1px solid rgb(12 29 64 / 0.06);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 2px rgb(12 29 64 / 0.04), 0 10px 24px -16px rgb(12 29 64 / 0.22);
   }
 
   /* שדה טופס בגימור זכוכית: לבן חלבי, מסגרת כחלחלה, וטבעת טורקיז
@@ -508,27 +510,58 @@ html[data-cursor="big"], html[data-cursor="big"] * {
     transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
   }
   .field-glass:focus, .field-glass:focus-visible {
-    border-color: var(--color-aqua-600);
-    box-shadow: 0 0 0 3px rgb(6 182 212 / 0.28), inset 0 1px 2px rgb(10 69 144 / 0.06);
+    border-color: var(--color-brand-600);
+    box-shadow: 0 0 0 3px rgb(29 59 120 / 0.22), inset 0 1px 2px rgb(10 69 144 / 0.06);
     outline: none;
   }
   .field-glass[aria-invalid="true"] { border-color: var(--color-danger-500); }
 
-  /* קפסולת טורקיז — הפריט הפעיל בסרגל וכפתור הפעולה הראשי.
-     גרדיאנט אנכי + קו-אור עליון = "טיפה" ולא מלבן שטוח. */
-  .aqua-capsule {
-    background: linear-gradient(180deg, var(--color-aqua-300) 0%, var(--color-aqua-400) 52%, var(--color-aqua-500) 100%);
-    color: var(--color-brand-950);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.65),
-      inset 0 -2px 6px rgb(8 145 178 / 0.35),
-      0 8px 22px -10px rgb(6 182 212 / 0.75);
+  /* שורת החיפוש בהירו: שדות נפרדים במובייל, זכוכית רציפה מ-768. */
+  @media (min-width: 768px) {
+    .search-hero {
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+      background: linear-gradient(140deg, rgb(255 255 255 / 0.92), rgb(246 244 240 / 0.84));
+      border: 1px solid rgb(255 255 255 / 0.85);
+      box-shadow: var(--shadow-glass-lg);
+    }
+  }
+
+  /* כפתור פעולה כתום — "לפרופיל הספק", "התקשרו", "לפרסם", כפתור
+     החיפוש. הכתום מעט עמוק מהמבטא עצמו כדי שטקסט לבן יעמוד ב-AA
+     (המבטא נבחר באדמין, ולכן הערבוב ולא ערך קבוע). */
+  .cta {
+    background: color-mix(in srgb, var(--color-accent-400) 52%, #9A2A00);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 8px 20px -10px rgb(194 74 5 / 0.65);
+  }
+  .cta:hover { filter: brightness(1.05); }
+  /* מסגרת כתומה על לבן — "יש לכם מודעה לפרסם?" */
+  .cta-outline {
+    background: #fff;
+    color: var(--color-accent-600);
+    border: 1.5px solid var(--color-accent-400);
+  }
+  /* קפסולת הפריט הפעיל בניווט ובמסננים: נייבי מלא */
+  .capsule-navy {
+    background: var(--color-navy);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 6px 16px -8px rgb(8 19 44 / 0.6);
+  }
+  /* זכוכית נייבי לסרגל העליון — כמו הרצועה הכהה בהדמיות, עם טשטוש
+     שמשאיר את התוכן זולג מתחתיה בגלילה. */
+  .glass-navy {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    background: rgb(20 40 74 / 0.94);
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    box-shadow: 0 10px 30px -18px rgb(5 12 28 / 0.7);
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass, .glass-strong { background: rgb(255 255 255 / 0.97); }
     .glass-tint { background: var(--color-brand-50); }
-    .glass-dark { background: var(--color-brand-900); }
+    .glass-dark, .glass-navy { background: var(--color-navy); }
   }
 
   /* טקסט בגרדיאנט הוסר בכוונה.

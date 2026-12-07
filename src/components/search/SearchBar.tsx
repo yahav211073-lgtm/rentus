@@ -193,12 +193,14 @@ export function SearchBar({
           "relative flex flex-col gap-2 p-2 md:flex-row md:items-center md:gap-0 md:p-1.5",
           /* Liquid Glass: על ההירו זכוכית אטומה יותר (טקסט מעל תמונה),
              בעמודים הלבנים זכוכית רגילה עם גוון כחול ומסגרת. */
-          isHero ? "glass-strong rounded-[1.5rem] md:rounded-full" : "glass rounded-[1.25rem] md:rounded-full",
+          /* בהירו במובייל אין כרטיס: כל שדה הוא גלולה לבנה עצמאית על
+             התמונה, כמו בהדמיות. מ-md חוזרת שורת הזכוכית הרציפה. */
+          isHero ? "search-hero p-0 md:rounded-full md:p-1.5" : "glass rounded-[1.25rem] md:rounded-full",
         )}
       >
         <div className="flex items-center gap-2 md:contents">
           {/* מה מחפשים */}
-          <div className="relative flex flex-1 items-center gap-2.5 rounded-full bg-white/80 px-3.5 ring-1 ring-brand-100 md:bg-transparent md:py-1 md:ring-0">
+          <div className="relative flex flex-1 items-center gap-2.5 rounded-xl bg-white px-3.5 shadow-[0_6px_18px_-12px_rgb(12_29_64/0.45)] ring-1 ring-brand-100 md:rounded-full md:bg-transparent md:shadow-none md:py-1 md:ring-0">
             <input
               ref={inputRef}
               type="search"
@@ -233,7 +235,7 @@ export function SearchBar({
           <button
             type="submit"
             aria-label="חיפוש"
-            className="aqua-capsule grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95 md:hidden"
+            className="cta grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-transform active:scale-95 md:hidden"
           >
             <Search className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -272,7 +274,7 @@ export function SearchBar({
           type="submit"
           aria-label="חיפוש"
           className={cn(
-            "aqua-capsule hidden shrink-0 font-bold transition-transform active:scale-95 md:block",
+            "cta hidden shrink-0 font-bold transition-transform active:scale-95 md:block",
             isHero
               ? "md:inline-flex md:h-12 md:items-center md:justify-center md:gap-2 md:rounded-full md:px-7 md:text-base"
               : "md:grid md:h-11 md:w-11 md:place-items-center md:rounded-full",
@@ -408,7 +410,7 @@ function SelectField({
     /* במובייל זו גלולה עצמאית בתוך רשת שתי עמודות — גבול משלה, רקע
        משלה, גובה 40px. בדסקטופ היא חוזרת להיות מקטע שקוף בתוך השורה
        הרציפה, מופרד בקו אנכי בלבד. */
-    <div className="relative flex h-11 items-center gap-1.5 rounded-full bg-white/80 px-3 ring-1 ring-brand-100 focus-within:ring-2 focus-within:ring-aqua-500 md:h-auto md:min-w-[168px] md:gap-2.5 md:bg-transparent md:px-3 md:py-1 md:ring-0">
+    <div className="relative flex h-11 items-center gap-1.5 rounded-xl bg-white px-3 shadow-[0_6px_18px_-12px_rgb(12_29_64/0.45)] ring-1 ring-brand-100 focus-within:ring-2 focus-within:ring-brand-500 md:h-auto md:min-w-[168px] md:gap-2.5 md:bg-transparent md:px-3 md:py-1 md:ring-0">
       {icon}
       <span className={cn("min-w-0 flex-1 truncate text-sm md:text-base", selected ? "text-ink-900" : "text-ink-400")}>
         {selected?.label ?? label}

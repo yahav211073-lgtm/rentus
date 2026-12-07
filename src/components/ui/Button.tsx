@@ -22,7 +22,7 @@ type Size = "sm" | "md" | "lg" | "xl" | "icon";
 
 type VariantMap = Record<Variant, string>;
 
-/* השפה החדשה: טורקיז Liquid Glass לפעולה הראשית (accent), כחול מלא
+/* השפה: כתום לפעולה הראשית (accent), נייבי מלא
    לפעולה מותגית (primary), וזכוכית חלבית לפעולות משניות (secondary /
    glass). כל הכפתורים בצורת גלולה — הצורה של הרפרנס ושל הסרגל הצף. */
 const VARIANTS: VariantMap = {
@@ -31,11 +31,8 @@ const VARIANTS: VariantMap = {
     "shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_10px_24px_-10px_rgba(10,69,144,0.7)]",
     "hover:from-brand-500 hover:to-brand-700",
   ),
-  /* טורקיז עם טקסט נייבי (11:1). הלבן על טורקיז נכשל בניגודיות. */
-  accent: cn(
-    "aqua-capsule font-bold",
-    "hover:brightness-[1.04] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_14px_30px_-12px_rgba(6,182,212,0.85)]",
-  ),
+  /* כתום מלא עם טקסט לבן — הפעולה הראשית, כמו בהדמיות. */
+  accent: "cta font-bold",
   secondary: cn(
     "glass-tint text-brand-800",
     "hover:border-brand-300 hover:text-brand-700",
