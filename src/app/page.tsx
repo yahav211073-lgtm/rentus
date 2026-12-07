@@ -14,6 +14,7 @@ import { getCities } from "@/lib/repo/taxonomy";
 import { getActiveAds } from "@/lib/repo/ads";
 import { searchBusinesses } from "@/lib/repo/search";
 import { GuidesSidebar } from "@/components/home/GuidesSidebar";
+import { GuidesStrip } from "@/components/home/GuidesStrip";
 import { AdSlot } from "@/components/home/AdSlot";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
 import { seedBusinesses } from "@/data/seed";
@@ -99,26 +100,28 @@ export default async function HomePage() {
         adEnd={adEnd}
       />
       <CategoryRail />
-      <BenefitsStrip banner={adCta} />
 
       {/* ---- חברות מומלצות + סיידבר מדריכים ----
           שורה אחת בהדמיה, ולכן רשת אחת ולא שתי סקציות: הסיידבר
           צריך להיות באותו גובה כמו העמודה שלצידו, וזה מה שרשת
           אחת נותנת בחינם. */}
       {recommended.length > 0 && (
-        <section className="bg-ink-50 pt-4">
+        <section className="pt-5">
           <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
               {/* עמודת הצד: מדריכים ומתחתיהם משבצת פרסום מרובעת.
                   קיצור המדריכים הוא מה שפינה את המקום לזה — קודם
                   הפאנל לבדו היה גבוה מהרשת שלצידו. */}
-              <div className="flex flex-col gap-4">
-                <GuidesSidebar />
-                <AdSlot banner={adSidebar} />
+              {/* בטלפון העמודה הזו יורדת אחרי החברות (order-last), המדריכים
+                  עוברים לפס בסוף העמוד, והמודעה מוצגת כמלבן נמוך שנפתח
+                  לחלון — כך החברות המומלצות מופיעות כבר בגלילה הראשונה. */}
+              <div className="order-last flex min-w-0 flex-col gap-4 lg:order-none">
+                <GuidesSidebar className="hidden lg:block" />
+                <AdSlot banner={adSidebar} mobileCompact />
               </div>
 
-              <div className="flex flex-col gap-4">
-                <div className="rounded-lg border border-ink-200/80 bg-white p-4 shadow-[0_10px_26px_-18px_rgba(5,25,47,0.45)] sm:p-5">
+              <div className="flex min-w-0 flex-col gap-4">
+                <div className="surface-card p-4 sm:p-5">
                   {/* wrap ולא nowrap: "חברות מומלצות" ו"צפו בכל החברות"
                       לא נכנסים יחד ב-375px, ובלי זה הכותרת נשברת לשתי
                       שורות בזמן שהקישור נשאר תלוי לצידה. */}
@@ -147,7 +150,11 @@ export default async function HomePage() {
                 {/* רצועת המספרים יושבת בתוך העמודה הראשית ומיושרת עם
                     רשת הכרטיסים שמעליה — כמו בהדמיה, ולא כפס שנוגע
                     בקצות המסך. */}
-                <StatsBand />
+                {/* בטלפון מוסתר: המספרים חוזרים בסקשן הביקורות, וכאן הם רק
+                    מרחיקים את "כל החברות". */}
+                <div className="hidden lg:block">
+                  <StatsBand />
+                </div>
               </div>
             </div>
           </div>
@@ -155,9 +162,9 @@ export default async function HomePage() {
       )}
 
       {allBusinesses.length > 0 && (
-        <section className="bg-ink-50 pt-4">
+        <section className="pt-4">
           <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-            <div className="rounded-lg border border-ink-200/80 bg-white p-4 shadow-[0_10px_26px_-18px_rgba(5,25,47,0.45)] sm:p-5">
+            <div className="surface-card p-4 sm:p-5">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
                 <h2 className="font-display text-2xl text-ink-900 sm:text-3xl">כל החברות</h2>
                 <Link
@@ -178,6 +185,11 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* תועלות + משבצת הפרסום הרחבה, ובטלפון גם המדריכים — אחרי
+          החברות ולא לפניהן. */}
+      <BenefitsStrip banner={adCta} />
+      <GuidesStrip className="lg:hidden" />
+
       {/* המספרים ברצועה התחתונה של סקשן הביקורות נספרים מהמסד ולא
           נכתבים בקוד. שנות הפעילות נגזרות מהעסק הוותיק ביותר —
           זו העובדה היחידה שיש למערכת על "מאז מתי". */}
@@ -189,7 +201,7 @@ export default async function HomePage() {
 
       {/* ריווח תחתון לפני הפוטר. יושב כאן ולא כ-padding על כל סקציה,
           כדי שהמרווח בין הרצועות יישאר אחיד לאורך כל העמוד. */}
-      <div className="h-10 bg-ink-50 sm:h-12" />
+      <div className="h-10 sm:h-12" />
     </>
   );
 }

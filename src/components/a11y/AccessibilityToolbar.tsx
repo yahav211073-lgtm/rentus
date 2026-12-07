@@ -162,7 +162,7 @@ export function AccessibilityToolbar() {
           /* הכפתור מרחף מעל סרגל הניווט התחתון ולא עליו. bottom נגזר
              מהטוקן, כך שהוא יורד אוטומטית ל-20px בדסקטופ שבו אין סרגל. */
           "fixed z-[90] grid h-11 w-11 place-items-center rounded-full sm:h-13 sm:w-13",
-          "bg-brand-800 text-white shadow-[0_10px_28px_-6px_rgba(11,59,117,0.6)]",
+          "bg-navy text-white shadow-[0_10px_28px_-6px_rgba(11,59,117,0.6)]",
           "transition-transform duration-200 hover:scale-105 active:scale-95",
         )}
         style={{ insetInlineStart: "0.75rem", bottom: "calc(var(--spacing-bottom-inset) + 0.75rem)" }}
@@ -187,7 +187,7 @@ export function AccessibilityToolbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: reduced ? 0 : 12, scale: reduced ? 1 : 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed z-[91] max-h-[min(70vh,560px)] w-[min(92vw,340px)] overflow-y-auto overscroll-contain rounded-lg border border-ink-200 bg-white shadow-[0_28px_64px_-16px_rgba(11,59,117,0.35)]"
+            className="glass-strong fixed z-[91] max-h-[min(70vh,560px)] w-[min(92vw,340px)] overflow-y-auto overscroll-contain rounded-[1.5rem]"
             style={{ insetInlineStart: "0.75rem", bottom: "calc(var(--spacing-bottom-inset) + 4.5rem)" }}
           >
             <div className="flex items-center justify-between border-b border-ink-100 bg-ink-50 px-4 py-3">

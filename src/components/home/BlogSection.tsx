@@ -23,7 +23,7 @@ export async function BlogSection() {
   if (articles.length === 0) return null;
 
   return (
-    <section className="bg-ink-50 pt-8 sm:pt-10">
+    <section className="pt-8 sm:pt-10">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-end justify-between gap-4">
           <h2 className="font-display text-2xl text-ink-900 sm:text-3xl">
@@ -55,7 +55,7 @@ function ArticleCard({ article }: { article: Article }) {
   return (
     <Link
       href={`/blog/${article.slug}`}
-      className="group flex gap-3 overflow-hidden rounded-lg border border-ink-200/80 bg-white p-3 shadow-[0_10px_26px_-18px_rgba(5,25,47,0.45)] transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_18px_34px_-18px_rgba(5,25,47,0.4)]"
+      className="group flex gap-3 overflow-hidden surface-card p-3 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_18px_34px_-18px_rgba(5,25,47,0.4)]"
     >
       <span className="relative block h-[104px] w-[124px] shrink-0 overflow-hidden rounded-md bg-ink-100">
         <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-108">

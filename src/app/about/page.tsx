@@ -22,7 +22,7 @@ export default async function AboutPage() {
   const [brand, about] = await Promise.all([getBrandSettings(), getAboutContent()]);
 
   return (
-    <div className="bg-ink-50 pb-20">
+    <div className="pb-20">
       {/* --- הירו --- */}
       <div className="relative isolate h-[280px] overflow-hidden sm:h-[340px]">
         <Image
@@ -51,7 +51,7 @@ export default async function AboutPage() {
           {about.points.map((point, i) => {
             const Icon = ICONS[i] ?? Sparkles;
             return (
-              <div key={point.title} className="rounded-lg border border-ink-200/70 bg-white p-5 shadow-[0_1px_3px_rgba(11,59,117,0.06)]">
+              <div key={point.title} className="surface-card p-5">
                 <span className="mb-3 grid h-11 w-11 place-items-center rounded-full bg-brand-800/10 text-brand-700">
                   <Icon className="h-5.5 w-5.5" />
                 </span>
@@ -64,7 +64,7 @@ export default async function AboutPage() {
       </div>
 
       {/* --- הסיפור --- */}
-      <div className="bg-white py-14 sm:py-16">
+      <div className="py-14 sm:py-16">
         <div className="mx-auto grid max-w-[1080px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-2xs font-bold tracking-wider text-brand-700">
@@ -117,7 +117,7 @@ export default async function AboutPage() {
             ואינו קישוט. */}
         <ol className="grid gap-4 sm:grid-cols-3">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="relative rounded-lg border border-ink-200/70 bg-white p-6">
+            <li key={step.title} className="relative surface-card p-6">
               <span className="mb-3 grid h-10 w-10 place-items-center rounded-full bg-brand-800 text-sm font-bold text-white">
                 {i + 1}
               </span>

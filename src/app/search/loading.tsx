@@ -14,7 +14,7 @@ export default function SearchLoading() {
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <div className="hidden space-y-3 lg:block">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="rounded-lg border border-ink-200/70 bg-white p-4">
+            <div key={i} className="surface-card p-4">
               <Skeleton className="mb-3 h-4 w-24" />
               <div className="space-y-2">
                 <Skeleton className="h-3 w-full" />

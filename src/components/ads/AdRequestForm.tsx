@@ -24,14 +24,14 @@ const PLACEMENTS = [
   "עוד לא החלטתי",
 ];
 
-export function AdRequestForm({ defaultPlacement }: { defaultPlacement?: string }) {
-  const [open, setOpen] = useState(false);
+export function AdRequestForm({ defaultPlacement, initiallyOpen = false }: { defaultPlacement?: string; initiallyOpen?: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen);
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [error, setError] = useState("");
 
   if (state === "done") {
     return (
-      <div className="rounded-lg border border-success-500/30 bg-success-50 p-6 text-center">
+      <div role="status" aria-live="polite" className="rounded-[1.25rem] border border-success-500/30 bg-success-50 p-6 text-center">
         <CheckCircle2 className="mx-auto mb-3 h-9 w-9 text-success-500" aria-hidden="true" />
         <p className="font-display text-lg font-bold text-ink-900">הבקשה נשלחה</p>
         <p className="mt-1 text-sm text-ink-600">נחזור אליכם עם האפשרויות והמחירים.</p>
@@ -94,7 +94,7 @@ export function AdRequestForm({ defaultPlacement }: { defaultPlacement?: string 
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-3.5 rounded-lg border border-ink-200/70 bg-white p-5 text-start sm:p-6"
+      className="space-y-3.5 surface-card p-5 text-start sm:p-6"
     >
       <h3 className="text-base font-bold text-ink-900">בקשה לפרסום באתר</h3>
 
@@ -113,7 +113,7 @@ export function AdRequestForm({ defaultPlacement }: { defaultPlacement?: string 
           id="ar-placement"
           name="placement"
           defaultValue={defaultPlacement ?? PLACEMENTS[PLACEMENTS.length - 1]}
-          className="h-11 w-full rounded-xs border border-ink-200 bg-white px-3.5 text-base outline-none focus:border-brand-400"
+          className="h-11 w-full field-glass px-3.5 text-base"
         >
           {PLACEMENTS.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
@@ -127,7 +127,7 @@ export function AdRequestForm({ defaultPlacement }: { defaultPlacement?: string 
           id="ar-message"
           name="message"
           rows={3}
-          className="w-full rounded-xs border border-ink-200 p-3.5 text-base outline-none focus:border-brand-400"
+          className="w-full field-glass p-3.5 text-base"
         />
       </div>
 
@@ -142,7 +142,7 @@ export function AdRequestForm({ defaultPlacement }: { defaultPlacement?: string 
       />
 
       {error && (
-        <p role="alert" className="text-sm font-semibold text-danger-500">{error}</p>
+        <p role="alert" className="rounded-[0.95rem] bg-danger-50 px-3.5 py-2.5 text-sm font-semibold text-danger-700">{error}</p>
       )}
 
       <div className="flex flex-wrap gap-2.5 pt-1">
@@ -180,7 +180,7 @@ function Field({
         type={type}
         dir={dir}
         required={required}
-        className="h-11 w-full rounded-xs border border-ink-200 px-3.5 text-base outline-none focus:border-brand-400"
+        className="h-11 w-full field-glass px-3.5 text-base"
       />
     </div>
   );

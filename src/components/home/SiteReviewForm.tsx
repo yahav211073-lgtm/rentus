@@ -88,7 +88,7 @@ export function SiteReviewForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3.5 rounded-lg border border-ink-200/70 bg-white p-5 sm:p-6">
+    <form onSubmit={onSubmit} className="space-y-3.5 surface-card p-5 sm:p-6">
       <h3 className=" text-base font-bold text-ink-900">כתיבת ביקורת על האתר</h3>
 
       <fieldset>
@@ -127,7 +127,7 @@ export function SiteReviewForm({
           </label>
           <input
             id="sr-name" name="authorName" required defaultValue={currentUserName}
-            className="h-11 w-full rounded-xs border border-ink-200 px-3.5 text-base outline-none focus:border-brand-400"
+            className="h-11 w-full field-glass px-3.5 text-base"
           />
         </div>
         <div>
@@ -136,7 +136,7 @@ export function SiteReviewForm({
           </label>
           <input
             id="sr-role" name="authorRole" placeholder="למשל: מפיק אירועים"
-            className="h-11 w-full rounded-xs border border-ink-200 px-3.5 text-base outline-none focus:border-brand-400"
+            className="h-11 w-full field-glass px-3.5 text-base"
           />
         </div>
       </div>
@@ -148,7 +148,7 @@ export function SiteReviewForm({
         <textarea
           id="sr-quote" name="quote" rows={4} required minLength={10}
           placeholder="מה עבד לכם טוב באתר, ומה אפשר לשפר"
-          className="w-full rounded-xs border border-ink-200 px-3.5 py-2.5 text-base outline-none focus:border-brand-400"
+          className="w-full field-glass px-3.5 py-2.5 text-base"
         />
       </div>
 

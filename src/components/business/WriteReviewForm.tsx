@@ -29,7 +29,7 @@ export function WriteReviewForm({ businessId, businessName, currentUserName, ret
 
   if (!currentUserName) {
     return (
-      <section id="write-review" className="rounded-lg border border-ink-200/70 bg-white p-6 text-center">
+      <section id="write-review" className="surface-card p-6 text-center">
         <LogIn className="mx-auto mb-3 h-8 w-8 text-brand-600" aria-hidden="true" />
         <h2 className="mb-1.5 font-display text-lg text-ink-900">רוצים לכתוב ביקורת?</h2>
         <p className="mx-auto mb-5 max-w-sm text-sm leading-relaxed text-ink-600">
@@ -86,7 +86,7 @@ export function WriteReviewForm({ businessId, businessName, currentUserName, ret
   }
 
   return (
-    <section id="write-review" className="rounded-lg border border-ink-200/70 bg-white p-5 sm:p-6">
+    <section id="write-review" className="surface-card p-5 sm:p-6">
       <h2 className="mb-1.5 font-display text-lg text-ink-900">כתיבת ביקורת</h2>
       <p className="mb-5 text-sm text-ink-500">
         ספרו לאחרים איך הייתה החוויה שלכם עם {businessName}. הביקורת מתפרסמת אחרי בדיקה.
@@ -134,7 +134,7 @@ export function WriteReviewForm({ businessId, businessName, currentUserName, ret
           </label>
           <textarea
             id="review-body" name="body" rows={4}
-            className="w-full rounded-xs border border-ink-200 px-3.5 py-2.5 text-base outline-none transition-colors placeholder:text-ink-400 focus:border-brand-400"
+            className="w-full field-glass px-3.5 py-2.5 text-base placeholder:text-ink-400"
             placeholder="תארו את החוויה — מה עבד טוב, מה פחות"
           />
         </div>
@@ -173,7 +173,7 @@ function Field({
       </label>
       <input
         id={id} name={name} type="text" required={required}
-        className="h-11 w-full rounded-xs border border-ink-200 px-3.5 text-base outline-none transition-colors placeholder:text-ink-400 focus:border-brand-400"
+        className="h-11 w-full field-glass px-3.5 text-base placeholder:text-ink-400"
         {...rest}
       />
     </div>

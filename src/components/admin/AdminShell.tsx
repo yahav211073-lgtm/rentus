@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import {
-  ArrowRight, Briefcase, FileText, LayoutDashboard, LayoutGrid, LogOut, Megaphone,
+  ArrowRight, BarChart3, Briefcase, FileText, LayoutDashboard, LayoutGrid, LogOut, Megaphone,
   Menu, MessageCircle, MessageSquareQuote, Settings, Star, Users, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,7 @@ const NAV: { href: string; label: string; icon: typeof LayoutDashboard; exact?: 
   { href: "/admin/articles", label: "מאמרים", icon: FileText },
   { href: "/admin/categories", label: "קטגוריות וערים", icon: LayoutGrid },
   { href: "/admin/ads", label: "מודעות ובאנרים", icon: Megaphone },
+  { href: "/admin/analytics", label: "מדידה", icon: BarChart3 },
   { href: "/admin/settings", label: "הגדרות אתר", icon: Settings },
   { href: "/admin/users", label: "משתמשים", icon: Users },
 ];

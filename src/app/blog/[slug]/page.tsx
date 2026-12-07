@@ -109,7 +109,7 @@ export default async function ArticlePage({ params }: Props) {
                 <Link
                   key={a.id}
                   href={`/blog/${a.slug}`}
-                  className="group overflow-hidden rounded-lg border border-ink-200/70 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-md"
+                  className="group overflow-hidden surface-card transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-md"
                 >
                   <div className="relative aspect-[16/9] overflow-hidden">
                     <ArticleCover article={a} compact />

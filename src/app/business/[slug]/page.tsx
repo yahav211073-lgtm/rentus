@@ -29,6 +29,7 @@ import { env } from "@/lib/env";
 import { decodeParam, formatNumber, toWhatsAppNumber, wazeLink, jsonLd } from "@/lib/utils";
 import { BusinessMap } from "@/components/business/BusinessMapLazy";
 import { BottomInset } from "@/components/layout/BottomInset";
+import { TrackEvent } from "@/components/analytics/TrackEvent";
 
 /**
  * עמוד פרופיל עסק.
@@ -105,8 +106,11 @@ export default async function BusinessPage({ params }: { params: Params }) {
   return (
     /* הריפוד התחתון במובייל מפנה מקום לשני סרגלים קבועים שיושבים
        זה מעל זה: סרגל הפעולה של העסק (72px) וסרגל הניווט של האתר. */
-    <div className="bg-ink-50 pb-[calc(var(--spacing-tabbar)+5.5rem)] sm:pb-20">
+    <div data-business-id={b.id} className="pb-[calc(var(--spacing-tabbar)+5.5rem)] sm:pb-20">
       <JsonLd business={b} />
+      {/* צפייה בספק נספרת פעם ביום למבקר (בכפוף להסכמה). קליקים לטלפון
+          ולוואטסאפ נאספים גלובלית ומשויכים דרך data-business-id. */}
+      <TrackEvent event="business_view" data={{ businessId: b.id }} per="day" />
 
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         {/* --- פירורי לחם --- */}
@@ -133,14 +137,14 @@ export default async function BusinessPage({ params }: { params: Params }) {
 
         {/* ================= כרטיס הזהות ================= */}
         <Reveal>
-          <section className="overflow-hidden rounded-xl border border-ink-200/70 bg-white shadow-[0_18px_44px_-24px_rgba(12,29,64,0.28)]">
+          <section className="overflow-hidden surface-card max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">
             <div className="grid gap-0 lg:grid-cols-[minmax(0,46%)_minmax(0,54%)]">
               {/* תמונה */}
               {/* 2:1 במובייל ולא 16:10. כשאין תמונת נושא (המצב הנפוץ
                   ברוב הכרטיסים) זה 195px של גרדיאנט ריק בראש העמוד,
                   לפני שם החברה. 2:1 מוריד את זה ל-179 ומרוויח שורה
                   שלמה של מידע אמיתי מעל הקיפול. */}
-              <div className="relative aspect-2/1 lg:aspect-auto lg:min-h-[340px] sm:aspect-16/10">
+              <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[340px] sm:aspect-16/10">
                 {b.coverUrl ? (
                   <Image
                     src={b.coverUrl}
@@ -177,16 +181,18 @@ export default async function BusinessPage({ params }: { params: Params }) {
 
               {/* זהות ופעולות */}
               <div className="flex flex-col gap-5 p-5 sm:p-7 lg:p-8">
-                <div className="flex items-start gap-4">
+                {/* במובייל כמו בהדמיה: לוגו עגול שחופף את התמונה, ושם
+                    ממורכז מתחתיו. מ-sm חוזרת השורה עם הלוגו בצד. */}
+                <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:gap-4 sm:text-start">
                   <div className="min-w-0 flex-1">
-                    <h1 className="font-display text-2xl leading-tight text-ink-900 sm:text-3xl">
+                    <h1 className="font-display text-3xl leading-tight text-brand-900">
                       {b.name}
                     </h1>
                     {b.tagline && (
                       <p className="mt-1.5 text-md leading-relaxed text-ink-500">{b.tagline}</p>
                     )}
 
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-start">
                       {b.reviewCount > 0 ? (
                         <Rating value={b.ratingAvg} count={b.reviewCount} size="md" variant="stars" />
                       ) : (
@@ -217,19 +223,19 @@ export default async function BusinessPage({ params }: { params: Params }) {
                   <BusinessLogo
                     src={b.logoUrl}
                     name={b.name}
-                    className="h-16 w-16 shrink-0 rounded-lg border border-ink-200 shadow-sm sm:h-20 sm:w-20"
+                    className="order-first -mt-14 h-20 w-20 shrink-0 rounded-full border-4 border-white bg-white shadow-md sm:order-none sm:mt-0 sm:rounded-lg sm:border sm:border-ink-200 sm:shadow-sm"
                     imgClassName="p-2"
                   />
                 </div>
 
                 {highlights.length > 0 && (
-                  <ul className="flex flex-wrap gap-2">
+                  <ul className="flex flex-wrap justify-center gap-2 sm:justify-start">
                     {highlights.map((h) => (
                       <li
                         key={h.label}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-ink-50 px-3 py-1.5 text-2xs font-bold text-ink-700"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-xs font-bold text-ink-700 shadow-sm"
                       >
-                        <h.Icon className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+                        <h.Icon className="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
                         {h.label}
                       </li>
                     ))}
@@ -245,7 +251,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
                   {b.phone && (
                     <a
                       href={`tel:${b.phone}`}
-                      className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xs bg-accent-500 px-6 font-bold text-white transition-colors hover:bg-accent-600 sm:flex-none"
+                      className="cta inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-6 font-bold transition-transform active:scale-[0.98] sm:flex-none"
                     >
                       <Phone className="h-4.5 w-4.5" aria-hidden="true" />
                       <span dir="ltr">{b.phone}</span>
@@ -257,7 +263,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
                       href={`https://wa.me/${toWhatsAppNumber(b.whatsapp)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xs border border-[#25D366]/45 bg-[#25D366]/8 px-5 font-bold text-[#0f7a3d] transition-colors hover:bg-[#25D366]/16"
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 font-bold transition-transform active:scale-[0.98] border border-ink-200 bg-white text-ink-900 shadow-sm [&>svg]:text-[#1FA855]"
                     >
                       <MessageCircle className="h-4.5 w-4.5" aria-hidden="true" />
                       וואטסאפ
@@ -269,7 +275,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
                       href={waze}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xs border border-[#33CCFF]/50 bg-[#33CCFF]/10 px-5 font-bold text-[#0a6f91] transition-colors hover:bg-[#33CCFF]/20"
+                      className="glass-tint inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 font-bold text-brand-800 transition-transform active:scale-[0.98]"
                     >
                       <Navigation className="h-4.5 w-4.5" aria-hidden="true" />
                       ניווט ב-Waze
@@ -288,7 +294,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
           <Reveal>
             <section
               aria-label="נתוני החברה"
-              className="mt-4 overflow-hidden rounded-xl bg-brand-900 sm:mt-5"
+              className="mt-4 overflow-hidden rounded-[1.5rem] bg-gradient-to-l from-navy to-navy-deep sm:mt-5"
             >
               <ul className="grid divide-y divide-white/10 sm:grid-cols-2 sm:divide-y-0 lg:flex lg:divide-x lg:divide-x-reverse">
                 {stats.map((stat) => (
@@ -576,22 +582,25 @@ export default async function BusinessPage({ params }: { params: Params }) {
       {/* ================= סרגל פעולה דביק במובייל ================= */}
       {/* סרגל הפעולה מרים את הטוקן שכל האלמנטים הצפים נגזרים ממנו,
           כדי שכפתור הנגישות לא יישב עליו. */}
-      <BottomInset extra="72px" />
+      {(b.phone || b.whatsapp || waze) && <BottomInset extra="72px" />}
 
       {/* יושב מעל סרגל הניווט התחתון ולא מתחתיו. שני סרגלים קבועים
           באותו bottom:0 פירושם שהחזק ב-z מסתיר את השני לגמרי —
           וכאן דווקא זה של העסק הוא הפעולה שהגולש הגיע בשבילה. */}
+      {/* מרונדר רק כשיש לפחות פעולה אחת עם נתון אמיתי. גלולת זכוכית
+          צפה מעל סרגל הניווט — ממורכזת לאגודל, בתוך ה-safe area. */}
+      {(b.phone || b.whatsapp || waze) && (
       <div
-        className="fixed inset-x-0 z-[71] border-t border-ink-200 bg-white/95 p-3 backdrop-blur lg:hidden"
+        className="fixed inset-x-3 z-[71] lg:hidden"
         style={{ bottom: "var(--spacing-tabbar)" }}
       >
-        <div className="flex gap-2">
+        <div className="glass-strong mx-auto flex max-w-md gap-1.5 rounded-full p-1.5">
           {/* במובייל הטלפון תופס את כל הרוחב הפנוי — זו הפעולה
               היחידה שכמעט תמיד רוצים מהסרגל הדביק. */}
           {b.phone && (
             <a
               href={`tel:${b.phone}`}
-              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xs bg-accent-500 px-4 font-bold text-white"
+              className="cta inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 font-bold active:scale-[0.98]"
             >
               <Phone className="h-5 w-5" aria-hidden="true" />
               <span dir="ltr">{b.phone}</span>
@@ -602,7 +611,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
               href={`https://wa.me/${toWhatsAppNumber(b.whatsapp)}`}
               target="_blank" rel="noopener noreferrer"
               aria-label="שליחת הודעת וואטסאפ"
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-xs border border-[#25D366]/45 bg-[#25D366]/10 text-[#0f7a3d]"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink-200 bg-white text-ink-900 shadow-sm [&>svg]:text-[#1FA855]"
             >
               <MessageCircle className="h-5 w-5" aria-hidden="true" />
             </a>
@@ -612,13 +621,14 @@ export default async function BusinessPage({ params }: { params: Params }) {
               href={waze}
               target="_blank" rel="noopener noreferrer"
               aria-label={`ניווט ב-Waze אל ${b.name}`}
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-xs border border-[#33CCFF]/50 bg-[#33CCFF]/10 text-[#0a6f91]"
+              className="glass-tint grid h-12 w-12 shrink-0 place-items-center rounded-full text-brand-800"
             >
               <Navigation className="h-5 w-5" aria-hidden="true" />
             </a>
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }
@@ -715,7 +725,7 @@ function Panel({
   return (
     <section
       id={id}
-      className={`h-fit rounded-xl border border-ink-200/70 bg-white p-5 shadow-[0_1px_3px_rgba(12,29,64,0.05)] sm:p-6 ${className ?? ""}`}
+      className={`h-fit surface-card p-5 sm:p-6 ${className ?? ""}`}
     >
       <h2 className="mb-4 flex items-center gap-2 font-display text-lg text-ink-900">
         {icon}

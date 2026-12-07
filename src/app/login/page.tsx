@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LogIn } from "lucide-react";
@@ -14,7 +14,7 @@ import { InteriorHero } from "@/components/layout/InteriorHero";
  * ההבדל היחיד הוא לאן חוזרים אחרי הכניסה (param `next`), וזה
  * מה שגם /business/login מנצל בלי לשכפל טופס.
  */
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "/";
@@ -56,10 +56,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="bg-ink-50 pb-20">
+    <div className="pb-20">
       <InteriorHero eyebrow="האזור האישי" title="כניסה לחשבון" description="שמרו חברות, כתבו ביקורות ונהלו את פרטי החברה שלכם במקום אחד." compact />
     <div className="mx-auto -mt-5 max-w-md px-4 sm:px-6">
-      <div className="relative rounded-xl border border-ink-200 bg-white p-6 shadow-[0_24px_60px_-28px_rgba(11,59,117,.4)] sm:p-8">
+      <div className="relative surface-card p-6 sm:p-8">
       <h1 className="mb-1.5 font-display text-2xl text-ink-900">כניסה לחשבון</h1>
       <p className="mb-7 text-sm text-ink-500">
         עדיין אין לכם חשבון? <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-bold text-brand-700 hover:text-brand-500">הרשמה</Link>
@@ -111,9 +111,22 @@ function Field({
         name={name}
         type={type}
         required={required}
-        className="h-11 w-full rounded-sm border border-ink-200 px-3.5 text-base text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-brand-400"
+        className="h-11 w-full field-glass px-3.5 text-base text-ink-900 placeholder:text-ink-400"
         {...rest}
       />
     </div>
+  );
+}
+
+/**
+ * useSearchParams (ה-next שאחרי הכניסה) מחייב גבול Suspense, אחרת
+ * הבנייה נכשלת ברינדור המקדים של העמוד. ה-fallback הוא מסגרת ריקה
+ * באותו גובה — בלי קפיצה כשהטופס נטען.
+ */
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

@@ -24,9 +24,9 @@ const BENEFITS = [
  */
 export function BenefitsStrip({ banner }: { banner?: Banner }) {
   return (
-    <div className="bg-ink-50 pt-4">
+    <div className="pt-4">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-        <div className="grid overflow-hidden rounded-lg border border-ink-200/80 bg-[#f2f6fa] shadow-[0_8px_22px_-18px_rgba(5,25,47,0.38)] lg:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="surface-card grid overflow-hidden lg:grid-cols-[220px_minmax(0,1fr)]">
 
           {/* ארבע התועלות. ה-CTA מוצהר אחריהן ב-JSX ומוחזר לראש
               ב-order-first, כי עמודת ה-540px מוגדרת ראשונה ברשת —
@@ -42,7 +42,7 @@ export function BenefitsStrip({ banner }: { banner?: Banner }) {
                   i > 0 ? "border-s border-ink-100" : ""
                 } ${i > 1 ? "border-t border-ink-100 sm:border-t-0" : ""}`}
               >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white text-brand-700 shadow-sm sm:h-8 sm:w-8">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-800 sm:h-8 sm:w-8">
                   <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2} aria-hidden="true" />
                 </span>
                 {/* הגדלים במובייל קטנים בדרגה אחת בכוונה: התווית
@@ -60,8 +60,10 @@ export function BenefitsStrip({ banner }: { banner?: Banner }) {
           {/* המודעה מוצגת בכל הרוחבים: משבצת קומפקטית שלא מכפילה
               משמעותית את גובה הרצועה, ולא נעלמת מתחת ל-lg כמו
               שהייתה קודם — משבצת שלא רואים היא לא "מיקום למודעה". */}
-          <div className="order-first bg-brand-800">
-            <AdSlot banner={banner} variant="compact" className="h-full rounded-none" />
+          {/* במובייל ההזמנה לפרסם כבר מופיעה מתחת לחיפוש בהירו, ולכן
+              כאן מוצג רק באנר אמיתי של מפרסם. */}
+          <div className={`order-first border-ink-100 p-2 lg:border-e ${banner?.assetUrl ? "" : "hidden lg:block"}`}>
+            <AdSlot banner={banner} variant="compact" className="h-full" mobileCompact />
           </div>
         </div>
       </div>

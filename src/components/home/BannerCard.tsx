@@ -1,12 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Banner } from "@/types/domain";
+import { cn } from "@/lib/utils";
 
 /**
- * באנר סטטי בזרימת העמוד — לא הבאנר הצף (SideBanner), אלא אריח
- * שמככב בתוך רשת התוכן עצמה, בדיוק כמו בתמונת הרפרנס: עמודה שלמה
- * לצד כרטיסי העסקים, לא רק בשוליים למסכים רחבים במיוחד.
+ * באנר בזרימת העמוד (לא הבאנר הצף SideBanner).
+ *
+ * כללי התצוגה:
+ * · הקריאייטיב מוצג בשלמותו — object-contain, בלי חיתוך ובלי שכבת
+ *   טקסט מעליו. המפרסם עיצב את הגרפיקה, והטקסט שלו הוא חלק ממנה.
+ * · המקום שמור מראש (aspect-ratio לפי המשבצת) ומשטח זכוכית כחלחל
+ *   מתחת, כך שאין קפיצת תוכן בזמן הטעינה. כשהתמונה נטענת, היחס
+ *   האמיתי שלה נקבע על המיכל — הבאנר "נסגר" לגובה הנכון בלי חיתוך.
+ * · גרסת מובייל (assetUrlMobile) נטענת מתחת ל-640px דרך <picture>.
+ * · תמיד מסומן "ממומן". יעד הלחיצה מהמערכת, עם rel="sponsored".
+ * · data-ad-id — כך המדידה הגלובלית (AnalyticsProvider) סופרת לחיצה.
  */
 export function BannerCard({
   banner,
@@ -19,6 +28,7 @@ export function BannerCard({
 }) {
   const trackedRef = useRef(false);
   const ref = useRef<HTMLDivElement>(null);
+  const [ratio, setRatio] = useState<number | null>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -56,35 +66,46 @@ export function BannerCard({
   const content = (
     <div
       ref={ref}
-      className={`group relative h-full overflow-hidden rounded-lg ${compact ? "min-h-[84px]" : "aspect-square sm:aspect-auto sm:min-h-[280px]"}`}
+      className={cn(
+        "glass-tint relative w-full overflow-hidden rounded-[1.25rem] p-1.5",
+        !ratio && (compact ? "aspect-[16/5]" : "aspect-[4/3]"),
+      )}
+      style={ratio ? { aspectRatio: String(ratio) } : undefined}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={banner.assetUrl ?? ""}
-        alt={banner.alt}
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-brand-950/85 via-brand-950/25 to-transparent" />
-      <div className={`absolute inset-x-0 bottom-0 ${compact ? "p-3" : "p-5"}`}>
-        <span className={`inline-block bg-accent-400 px-2 py-0.5 text-2xs font-bold text-brand-950 ${compact ? "mb-1" : "mb-2"}`}>פרסומת</span>
-        <h3 className={`font-extrabold leading-tight text-white ${compact ? "line-clamp-1 text-sm" : "mb-3 text-xl"}`}>{banner.title}</h3>
-        <span className={`${compact ? "hidden" : "inline-flex"} items-center gap-1.5 bg-white px-4 py-2 text-sm font-bold text-brand-900 transition-transform group-hover:-translate-y-0.5`}>
-          לפרטים ←
-        </span>
-      </div>
+      <picture>
+        {banner.assetUrlMobile && <source media="(max-width: 639px)" srcSet={banner.assetUrlMobile} />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={banner.assetUrl ?? ""}
+          alt={banner.alt}
+          loading="lazy"
+          decoding="async"
+          onLoad={(e) => {
+            const img = e.currentTarget;
+            if (img.naturalWidth && img.naturalHeight) setRatio(img.naturalWidth / img.naturalHeight);
+          }}
+          className="h-full w-full rounded-[0.9rem] object-contain"
+        />
+      </picture>
+      <span
+        className="absolute top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-2xs font-bold text-brand-800 shadow-sm ring-1 ring-brand-100"
+        style={{ insetInlineEnd: "0.625rem" }}
+      >
+        ממומן
+      </span>
     </div>
   );
 
   return (
-    <div className={className}>
+    <div className={className} data-ad-id={banner.id}>
       {banner.href ? (
         <a
           href={banner.href}
           target={banner.href.startsWith("http") ? "_blank" : undefined}
           rel="noopener noreferrer sponsored"
           onClick={trackClick}
-          className="block h-full"
+          aria-label={`${banner.alt || banner.title} (מודעה ממומנת)`}
+          className="block h-full rounded-[1.25rem] transition-transform duration-200 active:scale-[0.99]"
         >
           {content}
         </a>

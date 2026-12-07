@@ -7,6 +7,8 @@ import { AccessibilityToolbar } from "@/components/a11y/AccessibilityToolbar";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { PopupManager } from "@/components/ads/PopupManager";
 import { SideBanner } from "@/components/ads/SideBanner";
+import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
+import { CookieConsent } from "@/components/analytics/CookieConsent";
 import { env } from "@/lib/env";
 import { getCurrentUser } from "@/lib/auth";
 import { getActiveAds } from "@/lib/repo/ads";
@@ -152,7 +154,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     "--color-brand-800": brand.colors.primary,
     "--color-brand-600": brand.colors.secondary,
     "--color-accent-400": brand.colors.accent,
-    "--page-bg": brand.colors.background,
+    /* --page-bg לא נדרס מהאדמין: הרקע הלבן הוא חלק מהשפה העיצובית
+       (Liquid Glass על לבן), ורקע צבעוני שנשמר במסד היה מעלים את
+       הזכוכית. כחול ונגיעת המבטא נשארים בשליטת האדמין. */
   } as React.CSSProperties;
 
   return (
@@ -226,6 +230,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <MobileTabBar isLoggedIn={Boolean(user)} userRole={user?.role} />
 
         <AccessibilityToolbar />
+        <CookieConsent />
+        <AnalyticsProvider />
         <ServiceWorkerRegister />
         {/*
           הפופאפים והבאנרים נטענים בשרת מ-banners/popup_banners לפי

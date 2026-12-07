@@ -27,7 +27,7 @@ export function CardGridSkeleton({ count = 8, className }: { count?: number; cla
       className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-4", className)}
     >
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-lg border border-ink-200/70 bg-white">
+        <div key={i} className="overflow-hidden surface-card">
           <Skeleton className="aspect-[16/10] w-full rounded-none" />
           <div className="space-y-2 p-4">
             <Skeleton className="h-4 w-2/3" />

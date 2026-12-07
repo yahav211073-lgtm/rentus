@@ -59,7 +59,7 @@ export async function ReviewsSection({
   ].filter(Boolean) as { Icon: typeof Star; value: string; label: string }[];
 
   return (
-    <section className="bg-ink-50 pt-4">
+    <section className="pt-4">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
 
@@ -116,7 +116,7 @@ export async function ReviewsSection({
                 ))}
               </ul>
 
-              <div className="flex items-center gap-4 rounded-xl border border-ink-200/80 bg-white/70 p-4">
+              <div className="flex items-center gap-4 surface-card/70 p-4">
                 <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white shadow-[0_4px_14px_rgba(12,29,64,0.12)]">
                   <Heart className="h-6 w-6 fill-brand-600 text-brand-600" aria-hidden="true" />
                 </span>

@@ -8,6 +8,7 @@ import { Pagination, pageHref } from "@/components/search/Pagination";
 import { getCategoriesWithCounts } from "@/lib/repo/categories";
 import { getAreas } from "@/lib/repo/taxonomy";
 import { CompanyListCard } from "@/components/business/CompanyListCard";
+import { ScrollMemory } from "@/components/search/ScrollMemory";
 import { RevealItem, RevealStagger } from "@/components/motion/Reveal";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -94,11 +95,15 @@ export default async function CategoryPage({
     .slice(0, 8);
 
   return (
-    <div className="bg-ink-50 pb-20">
+    <div className="pb-20">
       <JsonLd category={category.name} slug={category.slug} count={result.total} />
+      <ScrollMemory />
 
       {/* --- הירו --- */}
-      <header className="relative isolate h-[240px] overflow-hidden sm:h-[300px]">
+      {/* במובייל מקצה לקצה מתחת לסרגל (כמו בהדמיות), מ-sm במה מעוגלת.
+          תמונת הקטגוריה בחיתוך cover, ממוקדת במרכז. */}
+      <div className="sm:px-6 sm:pt-4 lg:px-8">
+      <header className="relative isolate mx-auto h-[200px] max-w-[1480px] overflow-hidden bg-brand-950 sm:h-[280px] sm:rounded-[1.75rem]">
         {category.imageUrl ? (
           <>
             <Image
@@ -106,21 +111,21 @@ export default async function CategoryPage({
               alt=""
               fill
               priority
-              sizes="100vw"
-              className="object-cover"
+              sizes="(max-width: 1480px) 100vw, 1480px"
+              className="object-cover object-center"
             />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(to top, rgba(5,12,28,0.94), rgba(5,12,28,0.72) 55%, rgba(5,12,28,0.55))",
+                  "linear-gradient(to top, rgba(8,19,44,0.92), rgba(10,45,96,0.62) 55%, rgba(8,19,44,0.40))",
               }}
               aria-hidden="true"
             />
           </>
         ) : (
           <>
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(74,111,178,.55),transparent_32%),linear-gradient(135deg,#050c1c,#142b5c)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(74,111,178,.55),transparent_32%),linear-gradient(135deg,var(--color-brand-950),var(--color-brand-700))]" />
             <div
               className="absolute top-1/2 grid h-40 w-40 -translate-y-1/2 place-items-center rounded-[2rem] border border-white/10 bg-white/5 text-white/20 sm:h-52 sm:w-52"
               style={{ insetInlineEnd: "8%" }}
@@ -131,7 +136,7 @@ export default async function CategoryPage({
           </>
         )}
 
-        <div className="relative mx-auto flex h-full max-w-[1480px] flex-col justify-end px-4 pb-8 sm:px-6 lg:px-8">
+        <div className="relative flex h-full flex-col justify-end px-5 pb-5 sm:px-9 sm:pb-8 lg:px-12">
           <nav aria-label="פירורי לחם" className="mb-3 text-xs text-white/60">
             <Link href="/" className="transition-colors hover:text-white">דף הבית</Link>
             <span aria-hidden="true"> › </span>
@@ -151,6 +156,7 @@ export default async function CategoryPage({
           <h1 className="font-display text-3xl text-white sm:text-4xl">
             השכרת {category.name}
           </h1>
+          <span className="mt-2.5 block h-1.5 w-14 rounded-full bg-accent-400" aria-hidden="true" />
           {category.description && (
             <p className="mt-2 max-w-xl leading-relaxed text-white/75">{category.description}</p>
           )}
@@ -164,6 +170,7 @@ export default async function CategoryPage({
           </p>
         </div>
       </header>
+      </div>
 
       <div className="mx-auto max-w-[1480px] px-4 pt-7 sm:px-6 lg:px-8">
         {/* --- תת-קטגוריות --- */}
@@ -184,7 +191,7 @@ export default async function CategoryPage({
 
         {/* --- סינון מהיר לפי אזור --- */}
         {result.total > 0 && areas.length > 0 && (
-          <div className="mb-7 flex flex-wrap items-center gap-2 rounded-lg border border-ink-200/70 bg-white p-3.5">
+          <div className="mb-7 flex flex-wrap items-center gap-2 surface-card p-3.5">
             <span className="inline-flex items-center gap-1.5 pe-1 text-xs font-bold text-ink-500">
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               סינון לפי אזור:
@@ -226,7 +233,7 @@ export default async function CategoryPage({
                 <RevealStagger key={page} className="grid gap-5 xl:grid-cols-2">
                   {result.items.map((b) => (
                     <RevealItem key={b.id}>
-                      <CompanyListCard business={b} />
+                      <CompanyListCard business={b} variant="tile" />
                     </RevealItem>
                   ))}
                 </RevealStagger>

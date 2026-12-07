@@ -60,7 +60,7 @@ export function RegisterBusinessForm({ categories, cities }: Props) {
           }
         })
       }
-      className="space-y-5 rounded-lg border border-ink-200/70 bg-white p-5 sm:p-6"
+      className="space-y-5 surface-card p-5 sm:p-6"
     >
       {/* הלוגו אינו חובה: בלי לוגו מוצג הסמל של Rentus, ולוגו שיועלה
           בהמשך מלוח הבקרה מחליף אותו. התמונה הראשית נשארת חובה — היא
@@ -94,7 +94,7 @@ export function RegisterBusinessForm({ categories, cities }: Props) {
           </label>
           <select
             id="reg-category" name="category" required
-            className="h-11 w-full rounded-xs border border-ink-200 bg-white px-3.5 text-base outline-none focus:border-brand-400"
+            className="h-11 w-full field-glass px-3.5 text-base"
           >
             <option value="">בחרו קטגוריה</option>
             {categories.map((c) => (
@@ -107,7 +107,7 @@ export function RegisterBusinessForm({ categories, cities }: Props) {
           <label htmlFor="reg-city" className="mb-1.5 block text-xs font-bold text-ink-600">עיר</label>
           <select
             id="reg-city" name="city"
-            className="h-11 w-full rounded-xs border border-ink-200 bg-white px-3.5 text-base outline-none focus:border-brand-400"
+            className="h-11 w-full field-glass px-3.5 text-base"
           >
             <option value="">בחרו עיר</option>
             {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -130,7 +130,7 @@ export function RegisterBusinessForm({ categories, cities }: Props) {
         <label htmlFor="reg-description" className="mb-1.5 block text-xs font-bold text-ink-600">תיאור החברה</label>
         <textarea
           id="reg-description" name="description" rows={4}
-          className="w-full rounded-xs border border-ink-200 px-3.5 py-2.5 text-base outline-none transition-colors placeholder:text-ink-400 focus:border-brand-400"
+          className="w-full field-glass px-3.5 py-2.5 text-base placeholder:text-ink-400"
           placeholder="במה אתם עוסקים ומה מייחד אתכם"
         />
       </div>
@@ -164,7 +164,7 @@ function Field({
         name={name}
         type={type}
         required={required}
-        className="h-11 w-full rounded-xs border border-ink-200 px-3.5 text-base outline-none transition-colors placeholder:text-ink-400 focus:border-brand-400"
+        className="h-11 w-full field-glass px-3.5 text-base placeholder:text-ink-400"
         {...rest}
       />
     </div>

@@ -20,7 +20,7 @@ export default async function BlogIndexPage() {
   const articles = await getArticles();
 
   return (
-    <div className="bg-ink-50 pb-20">
+    <div className="pb-20">
       <InteriorHero
         eyebrow="הידע של Rentus"
         title="מדריכים מקצועיים להשכרה חכמה"
@@ -41,7 +41,7 @@ export default async function BlogIndexPage() {
             <Link
               key={a.id}
               href={`/blog/${a.slug}`}
-              className="group flex flex-col overflow-hidden rounded-lg border border-ink-200/70 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_20px_44px_-16px_rgba(11,59,117,0.2)]"
+              className="group flex flex-col overflow-hidden surface-card transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_20px_44px_-16px_rgba(11,59,117,0.2)]"
             >
               <div className="relative aspect-[2/1] overflow-hidden sm:aspect-[16/9]">
                 <div className="absolute inset-0 transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">

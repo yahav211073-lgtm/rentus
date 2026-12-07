@@ -157,7 +157,7 @@ export default async function BusinessDashboardPage() {
       {ownerBusinesses.length > 0 && (
         <dl className="mb-5 grid grid-cols-2 gap-3">
           {metrics.map((metric) => (
-            <div key={metric.label} className="rounded-lg border border-ink-200/70 bg-white px-4 py-3.5">
+            <div key={metric.label} className="surface-card px-4 py-3.5">
               <dd className="text-2xl font-bold tabular-nums text-brand-800">{metric.value}</dd>
               <dt className="mt-0.5 text-xs font-semibold text-ink-500">{metric.label}</dt>
             </div>

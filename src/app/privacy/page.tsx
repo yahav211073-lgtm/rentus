@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getContactDetails } from "@/lib/repo/settings";
+import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
 
 export const metadata: Metadata = { title: "מדיניות פרטיות", alternates: { canonical: "/privacy" } };
 
@@ -17,13 +19,31 @@ export default async function PrivacyPage() {
             <li>פרטי חשבון (שם, אימייל) שנוצרים בהרשמה</li>
             <li>פרטי עסק שבעל עסק בוחר לפרסם</li>
             <li>פניות (שם, טלפון, הודעה) שגולש שולח דרך טופס יצירת קשר לעסק</li>
-            <li>נתוני שימוש אנונימיים לצורך שיפור החיפוש והשירות</li>
+            <li>נתוני שימוש אנונימיים לצורך שיפור החיפוש והשירות — רק אם אישרתם עוגיות מדידה (ראו למטה)</li>
           </ul>
         </div>
         <div>
           <h2 className="mb-2 text-ink-900">שיתוף מידע</h2>
           <p>פרטי פנייה שאתם שולחים לעסק מועברים לאותו עסק בלבד, לצורך יצירת קשר. איננו מוכרים מידע אישי לצד שלישי.</p>
         </div>
+        <section id="cookies" className="surface-card scroll-mt-[calc(var(--spacing-header)+16px)] p-5 sm:p-6">
+          <h2 className="mb-2 text-ink-900">עוגיות ומדידה</h2>
+          <p className="mb-3">
+            האתר משתמש בעוגיות חיוניות בלבד כברירת מחדל: התחברות לחשבון, אבטחה, הגבלת שליחת טפסים,
+            העדפות נגישות ושמירת הבחירה שלכם לגבי עוגיות.
+          </p>
+          <p className="mb-3">
+            מדידת שימוש פועלת <strong className="text-ink-900">רק אחרי שאישרתם אותה</strong>. כשהיא מאושרת נאספים באופן
+            אנונימי: כניסות לעמודים ומקור התנועה (שם האתר המפנה ופרמטרי קמפיין), חיפושים וחיפושים ללא תוצאות,
+            צפיות בעמודי ספקים, לחיצות על טלפון ווואטסאפ של ספקים, לחיצות על מודעות והשלמת הרשמה.
+            המדידה מתבצעת במערכת של האתר עצמו, לא אצל צד שלישי, ונשמר בה מזהה אקראי בלבד — ללא שם, טלפון,
+            מייל או כתובת IP.
+          </p>
+          <p className="mb-4">
+            הבחירה נשמרת לחצי שנה. ביטול ההסכמה מפסיק את המדידה ומוחק את המזהה האקראי מהדפדפן.
+          </p>
+          <CookiePreferencesButton className="cta inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold" />
+        </section>
         <div>
           <h2 className="mb-2 text-ink-900">זכויותיכם</h2>
           <p>
@@ -31,6 +51,10 @@ export default async function PrivacyPage() {
             {contact.email ? <> בפנייה למייל <a href={`mailto:${contact.email}`} className="font-bold text-brand-700 hover:text-brand-500">{contact.email}</a></> : " דרך עמוד צור הקשר"}.
           </p>
         </div>
+        <p className="text-sm">
+          ראו גם <Link href="/terms" className="font-bold text-brand-700 hover:text-brand-500">תנאי השימוש</Link>{" "}
+          ו<Link href="/accessibility" className="font-bold text-brand-700 hover:text-brand-500">הצהרת הנגישות</Link>.
+        </p>
       </div>
     </div>
   );

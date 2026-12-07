@@ -67,7 +67,7 @@ export function OwnerBusinessCard({
   }
 
   return (
-    <section className="rounded-lg border border-ink-200/70 bg-white p-4 sm:p-6">
+    <section className="surface-card p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="mb-1 flex items-center gap-2">
@@ -118,7 +118,7 @@ export function OwnerBusinessCard({
             <label className="mb-1.5 block text-xs font-bold text-ink-600">תיאור</label>
             <textarea
               name="description" rows={4} defaultValue={business.description ?? ""}
-              className="w-full rounded-sm border border-ink-200 px-3.5 py-2.5 text-base text-ink-900 outline-none transition-colors focus:border-brand-400"
+              className="w-full field-glass px-3.5 py-2.5 text-base text-ink-900"
             />
           </div>
           <Button type="submit" variant="primary" size="md" loading={pending}>שמירה</Button>
@@ -222,7 +222,7 @@ function EditField({
         type={type}
         required={required}
         defaultValue={defaultValue}
-        className="h-11 w-full rounded-sm border border-ink-200 px-3.5 text-base text-ink-900 outline-none transition-colors focus:border-brand-400"
+        className="h-11 w-full field-glass px-3.5 text-base text-ink-900"
       />
     </div>
   );

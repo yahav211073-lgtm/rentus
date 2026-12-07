@@ -28,12 +28,12 @@ export function EmptyState({
     <div
       className={cn(
         "flex flex-col items-center px-6 py-10 text-center",
-        tone === "card" && "rounded-lg border border-dashed border-ink-300 bg-ink-50/60",
+        tone === "card" && "glass-tint rounded-[1.375rem]",
         className,
       )}
     >
       {icon && (
-        <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-white text-ink-400 shadow-sm ring-1 ring-ink-200/70">
+        <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-white text-brand-600 shadow-sm ring-1 ring-brand-100">
           {icon}
         </span>
       )}
