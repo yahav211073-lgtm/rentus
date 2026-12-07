@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import {
-  ArrowRight, Briefcase, FileSignature, FileText, LayoutDashboard, LayoutGrid, LogOut, Megaphone,
+  ArrowRight, Briefcase, FileText, LayoutDashboard, LayoutGrid, LogOut, Megaphone,
   Menu, MessageCircle, MessageSquareQuote, Settings, Star, Users, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,7 @@ import { useDialogFocus, useModalLock } from "@/lib/hooks/modal";
  *    קצה, זה איך שמאשרים עסק בזמן אמת.
  */
 
-const NAV: { href: string; label: string; icon: typeof LayoutDashboard; exact?: boolean; adminOnly?: boolean }[] = [
+const NAV: { href: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }[] = [
   { href: "/admin", label: "דשבורד", icon: LayoutDashboard, exact: true },
   { href: "/admin/businesses", label: "עסקים ובקשות", icon: Briefcase },
   { href: "/admin/leads", label: "פניות", icon: MessageCircle },
@@ -34,7 +34,6 @@ const NAV: { href: string; label: string; icon: typeof LayoutDashboard; exact?: 
   { href: "/admin/ads", label: "מודעות ובאנרים", icon: Megaphone },
   { href: "/admin/settings", label: "הגדרות אתר", icon: Settings },
   { href: "/admin/users", label: "משתמשים", icon: Users },
-  { href: "/admin/agreements", label: "הסכמים וחתימות", icon: FileSignature, adminOnly: true },
 ];
 
 const ROLE_LABEL: Record<string, string> = {
@@ -64,7 +63,7 @@ export function AdminShell({
   const nav = (
     <nav aria-label="ניווט ניהול">
       <ul className="space-y-0.5">
-        {NAV.filter((item) => !item.adminOnly || role === "admin").map((item) => {
+        {NAV.map((item) => {
           const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
           return (
             <li key={item.href}>

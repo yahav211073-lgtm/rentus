@@ -23,7 +23,6 @@ export default function robots(): MetadataRoute.Robots {
           "/admin/",
           "/business/dashboard",
           "/api/",
-          "/agreement/",       // עמודי חתימה אישיים — פרטיים
           "/search",           // ראו הערת הכותרת
           "/*?*sort=",         // וריאציות מיון של עמודי קטגוריה
           "/login",

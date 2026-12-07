@@ -42,16 +42,6 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
-  /* הפקת ה-PDF של ההסכמים: Chromium בינארי לא עובר bundling — נטען
-     מ-node_modules בזמן ריצה. */
-  serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
-  /* קבצי הגופן נקראים מהדיסק בזמן הפקת PDF (fs.readFile), ולכן ה-tracer
-     לא רואה אותם. בלי זה הם לא נכנסים לפונקציה ב-Vercel והעברית יוצאת ריבועים. */
-  outputFileTracingIncludes: {
-    "/api/agreements/sign": ["./node_modules/@fontsource/heebo/files/heebo-{hebrew,latin}-{400,700,800}-normal.woff2", "./node_modules/@sparticuz/chromium/bin/**"],
-    "/api/admin/agreements/[id]/sign": ["./node_modules/@fontsource/heebo/files/heebo-{hebrew,latin}-{400,700,800}-normal.woff2", "./node_modules/@sparticuz/chromium/bin/**"],
-    "/api/admin/agreements/[id]/pdf": ["./node_modules/@fontsource/heebo/files/heebo-{hebrew,latin}-{400,700,800}-normal.woff2", "./node_modules/@sparticuz/chromium/bin/**"],
-  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
