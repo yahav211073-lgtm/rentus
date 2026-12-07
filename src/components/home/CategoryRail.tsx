@@ -8,33 +8,34 @@ import { CategoryIcon } from "@/components/ui/CategoryIcon";
  * "קטגוריות פופולריות" — רשת אריחים מתחת להירו, כמו בהדמיות.
  *
  * כל אריח: צילום הקטגוריה מלמעלה (cover, 4:3) ושורת שם לבנה מתחתיו
- * עם אייקון. שתי עמודות במובייל, שלוש בטאבלט ושש בדסקטופ — כך שש
- * הקטגוריות תמיד ממלאות שורות שלמות בלי חור.
+ * עם אייקון. בטלפון פס גלילה אופקי, בדסקטופ רשת של שש.
  *
  * התמונות מגיעות מ-categories.image_url (מהאדמין). קטגוריה בלי תמונה
  * נופלת לאייקון על רקע מותג — נקי, וגם סימן למנהל איפה חסרה תמונה.
  */
 export async function CategoryRail() {
-  const categories = (await getCategoriesWithCounts()).slice(0, 6);
+  const categories = (await getCategoriesWithCounts()).slice(0, 10);
   if (categories.length === 0) return null;
 
   return (
-    <section className="pt-6 sm:pt-8">
+    <section className="pt-4 sm:pt-8">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         <div className="mb-3 flex items-end justify-between gap-4 sm:mb-4">
-          <h2 className="font-display text-2xl text-brand-900 sm:text-3xl">קטגוריות פופולריות</h2>
+          <h2 className="font-display text-xl text-brand-900 sm:text-3xl">קטגוריות פופולריות</h2>
           <Link
             href="/categories"
-            className="hidden items-center gap-1 text-sm font-bold text-accent-600 hover:underline sm:inline-flex"
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-accent-600 hover:underline"
           >
             לכל הקטגוריות
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-          {categories.map((cat) => (
-            <li key={cat.id}>
+        {/* בטלפון פס אחד שגוללים לצדדים — חוסך כמעט מסך שלם של גובה, כדי
+            שהחברות המומלצות יופיעו כבר בגלילה הראשונה. מ-lg רשת של שש. */}
+        <ul className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 pt-1">
+          {categories.map((cat, i) => (
+            <li key={cat.id} className={`w-[7.75rem] shrink-0 snap-start sm:w-40 lg:w-auto ${i >= 6 ? "lg:hidden" : ""}`}>
               <Link
                 href={`/category/${cat.slug}`}
                 className="group surface-card flex h-full flex-col overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-lg)] motion-reduce:transform-none"
@@ -45,31 +46,24 @@ export async function CategoryRail() {
                       src={cat.imageUrl}
                       alt=""
                       fill
-                      sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 220px"
+                      sizes="(max-width: 640px) 124px, (max-width: 1024px) 160px, 220px"
                       className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transform-none"
                     />
                   ) : (
                     <span className="grid h-full w-full place-items-center text-brand-700">
-                      <CategoryIcon name={cat.icon} className="h-10 w-10" />
+                      <CategoryIcon name={cat.icon} className="h-8 w-8 sm:h-10 sm:w-10" />
                     </span>
                   )}
                 </span>
-                <span className="flex items-center gap-2 px-3 py-2.5 sm:py-3">
-                  <CategoryIcon name={cat.icon} className="h-5 w-5 shrink-0 text-brand-800" />
-                  <span className="line-clamp-2 min-w-0 flex-1 text-sm font-bold leading-tight text-ink-900 sm:text-base">{cat.name}</span>
+                <span className="flex min-h-11 items-center gap-1.5 px-2.5 py-2 sm:gap-2 sm:px-3 sm:py-3">
+                  <CategoryIcon name={cat.icon} className="hidden h-5 w-5 shrink-0 text-brand-800 sm:block" />
+                  <span className="line-clamp-2 min-w-0 flex-1 text-xs font-bold leading-tight text-ink-900 sm:text-base">{cat.name}</span>
                 </span>
               </Link>
             </li>
           ))}
         </ul>
 
-        <Link
-          href="/categories"
-          className="mx-auto mt-3 flex min-h-11 w-fit items-center gap-1 px-3 text-base font-bold text-accent-600 sm:hidden"
-        >
-          לכל הקטגוריות
-          <ChevronLeft className="h-4.5 w-4.5" aria-hidden="true" />
-        </Link>
       </div>
     </section>
   );

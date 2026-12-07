@@ -120,7 +120,7 @@ export function BusinessCarousel({
           <div
             key={b.id}
             data-card
-            className="w-[72%] shrink-0 snap-start sm:w-[calc(47%-6px)] lg:w-[calc(31%-8px)] xl:w-[calc(23%-9px)]"
+            className="w-[84%] shrink-0 snap-start sm:w-[calc(47%-6px)] lg:w-[calc(31%-8px)] xl:w-[calc(23%-9px)]"
           >
             <CompanyListCard business={b} variant="tile" />
           </div>
@@ -149,7 +149,7 @@ function Arrow({
       disabled={disabled}
       aria-label={side === "start" ? "הקודם" : "הבא"}
       style={side === "start" ? { insetInlineStart: "8px" } : { insetInlineEnd: "8px" }}
-      className="absolute top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-brand-800 text-white shadow-lg transition-[opacity,background-color,transform] duration-200 hover:bg-brand-700 active:scale-95 disabled:pointer-events-none disabled:opacity-25 sm:h-10 sm:w-10"
+      className="absolute top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-navy sm:grid text-white shadow-lg transition-[opacity,background-color,transform] duration-200 hover:bg-brand-700 active:scale-95 disabled:pointer-events-none disabled:opacity-25 sm:h-10 sm:w-10"
     >
       <Icon className="h-5 w-5" aria-hidden="true" />
     </button>

@@ -63,7 +63,7 @@ export function BenefitsStrip({ banner }: { banner?: Banner }) {
           {/* במובייל ההזמנה לפרסם כבר מופיעה מתחת לחיפוש בהירו, ולכן
               כאן מוצג רק באנר אמיתי של מפרסם. */}
           <div className={`order-first border-ink-100 p-2 lg:border-e ${banner?.assetUrl ? "" : "hidden lg:block"}`}>
-            <AdSlot banner={banner} variant="compact" className="h-full" />
+            <AdSlot banner={banner} variant="compact" className="h-full" mobileCompact />
           </div>
         </div>
       </div>

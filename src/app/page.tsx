@@ -14,6 +14,7 @@ import { getCities } from "@/lib/repo/taxonomy";
 import { getActiveAds } from "@/lib/repo/ads";
 import { searchBusinesses } from "@/lib/repo/search";
 import { GuidesSidebar } from "@/components/home/GuidesSidebar";
+import { GuidesStrip } from "@/components/home/GuidesStrip";
 import { AdSlot } from "@/components/home/AdSlot";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
 import { seedBusinesses } from "@/data/seed";
@@ -99,22 +100,24 @@ export default async function HomePage() {
         adEnd={adEnd}
       />
       <CategoryRail />
-      <BenefitsStrip banner={adCta} />
 
       {/* ---- חברות מומלצות + סיידבר מדריכים ----
           שורה אחת בהדמיה, ולכן רשת אחת ולא שתי סקציות: הסיידבר
           צריך להיות באותו גובה כמו העמודה שלצידו, וזה מה שרשת
           אחת נותנת בחינם. */}
       {recommended.length > 0 && (
-        <section className="pt-4">
+        <section className="pt-5">
           <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
               {/* עמודת הצד: מדריכים ומתחתיהם משבצת פרסום מרובעת.
                   קיצור המדריכים הוא מה שפינה את המקום לזה — קודם
                   הפאנל לבדו היה גבוה מהרשת שלצידו. */}
-              <div className="flex min-w-0 flex-col gap-4">
-                <GuidesSidebar />
-                <AdSlot banner={adSidebar} />
+              {/* בטלפון העמודה הזו יורדת אחרי החברות (order-last), המדריכים
+                  עוברים לפס בסוף העמוד, והמודעה מוצגת כמלבן נמוך שנפתח
+                  לחלון — כך החברות המומלצות מופיעות כבר בגלילה הראשונה. */}
+              <div className="order-last flex min-w-0 flex-col gap-4 lg:order-none">
+                <GuidesSidebar className="hidden lg:block" />
+                <AdSlot banner={adSidebar} mobileCompact />
               </div>
 
               <div className="flex min-w-0 flex-col gap-4">
@@ -147,7 +150,11 @@ export default async function HomePage() {
                 {/* רצועת המספרים יושבת בתוך העמודה הראשית ומיושרת עם
                     רשת הכרטיסים שמעליה — כמו בהדמיה, ולא כפס שנוגע
                     בקצות המסך. */}
-                <StatsBand />
+                {/* בטלפון מוסתר: המספרים חוזרים בסקשן הביקורות, וכאן הם רק
+                    מרחיקים את "כל החברות". */}
+                <div className="hidden lg:block">
+                  <StatsBand />
+                </div>
               </div>
             </div>
           </div>
@@ -177,6 +184,11 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* תועלות + משבצת הפרסום הרחבה, ובטלפון גם המדריכים — אחרי
+          החברות ולא לפניהן. */}
+      <BenefitsStrip banner={adCta} />
+      <GuidesStrip className="lg:hidden" />
 
       {/* המספרים ברצועה התחתונה של סקשן הביקורות נספרים מהמסד ולא
           נכתבים בקוד. שנות הפעילות נגזרות מהעסק הוותיק ביותר —

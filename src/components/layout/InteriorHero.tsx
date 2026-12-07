@@ -26,7 +26,7 @@ export function InteriorHero({
     /* רצועה נייבי שממשיכה את הסרגל העליון בלי תפר, והתוכן נכנס מתחתיה
        כ"גיליון" בצבע הרקע עם פינות עליונות מעוגלות — המבנה של המסכים
        הפנימיים בהדמיות. התמונה עמומה מאוד ברקע, רק כמרקם. */
-    <section className="relative isolate overflow-hidden bg-navy">
+    <section className="relative isolate mb-3 overflow-hidden bg-navy sm:mb-4">
       <Image src={imageUrl} alt="" fill priority sizes="100vw" className="object-cover object-[50%_45%] opacity-25 mix-blend-luminosity" />
       <div className="absolute inset-0 bg-gradient-to-b from-navy/85 to-navy-deep/90" aria-hidden="true" />
 

@@ -126,7 +126,7 @@ export function Header({
             <Link href="/" className="flex min-w-0 shrink items-center gap-2.5" aria-label="לעמוד הבית">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={logoUrl} alt={brandName} className="h-7 w-auto max-w-[132px] object-contain brightness-0 invert xs:h-8 xs:max-w-[150px] sm:h-10 sm:max-w-[190px]" />
+                <img src={logoUrl} alt={brandName} className="h-7 w-auto max-w-[132px] rounded-md object-contain xs:h-8 xs:max-w-[150px] sm:h-10 sm:max-w-[190px]" />
               ) : (
                 <>
                   <span className="flex min-w-0 flex-col leading-none">
