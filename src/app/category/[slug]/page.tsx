@@ -8,6 +8,7 @@ import { Pagination, pageHref } from "@/components/search/Pagination";
 import { getCategoriesWithCounts } from "@/lib/repo/categories";
 import { getAreas } from "@/lib/repo/taxonomy";
 import { CompanyListCard } from "@/components/business/CompanyListCard";
+import { ScrollMemory } from "@/components/search/ScrollMemory";
 import { RevealItem, RevealStagger } from "@/components/motion/Reveal";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -96,9 +97,13 @@ export default async function CategoryPage({
   return (
     <div className="bg-white pb-20">
       <JsonLd category={category.name} slug={category.slug} count={result.total} />
+      <ScrollMemory />
 
       {/* --- הירו --- */}
-      <header className="relative isolate h-[240px] overflow-hidden sm:h-[300px]">
+      {/* במה מעוגלת על הרקע הלבן, קצרה במובייל (180px) כדי שהרשימה
+          תתחיל מוקדם. תמונת הקטגוריה בחיתוך cover, ממוקדת במרכז. */}
+      <div className="px-3 pt-3 sm:px-6 sm:pt-4 lg:px-8">
+      <header className="relative isolate mx-auto h-[180px] max-w-[1480px] overflow-hidden rounded-[1.5rem] bg-brand-950 sm:h-[280px] sm:rounded-[1.75rem]">
         {category.imageUrl ? (
           <>
             <Image
@@ -106,21 +111,21 @@ export default async function CategoryPage({
               alt=""
               fill
               priority
-              sizes="100vw"
-              className="object-cover"
+              sizes="(max-width: 1480px) 100vw, 1480px"
+              className="object-cover object-center"
             />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(to top, rgba(5,12,28,0.94), rgba(5,12,28,0.72) 55%, rgba(5,12,28,0.55))",
+                  "linear-gradient(to top, rgba(8,19,44,0.92), rgba(10,45,96,0.62) 55%, rgba(8,19,44,0.40))",
               }}
               aria-hidden="true"
             />
           </>
         ) : (
           <>
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(74,111,178,.55),transparent_32%),linear-gradient(135deg,#050c1c,#142b5c)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(74,111,178,.55),transparent_32%),linear-gradient(135deg,var(--color-brand-950),var(--color-brand-700))]" />
             <div
               className="absolute top-1/2 grid h-40 w-40 -translate-y-1/2 place-items-center rounded-[2rem] border border-white/10 bg-white/5 text-white/20 sm:h-52 sm:w-52"
               style={{ insetInlineEnd: "8%" }}
@@ -131,7 +136,7 @@ export default async function CategoryPage({
           </>
         )}
 
-        <div className="relative mx-auto flex h-full max-w-[1480px] flex-col justify-end px-4 pb-8 sm:px-6 lg:px-8">
+        <div className="relative flex h-full flex-col justify-end px-5 pb-5 sm:px-9 sm:pb-8 lg:px-12">
           <nav aria-label="פירורי לחם" className="mb-3 text-xs text-white/60">
             <Link href="/" className="transition-colors hover:text-white">דף הבית</Link>
             <span aria-hidden="true"> › </span>
@@ -164,6 +169,7 @@ export default async function CategoryPage({
           </p>
         </div>
       </header>
+      </div>
 
       <div className="mx-auto max-w-[1480px] px-4 pt-7 sm:px-6 lg:px-8">
         {/* --- תת-קטגוריות --- */}

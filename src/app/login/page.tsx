@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LogIn } from "lucide-react";
@@ -14,7 +14,7 @@ import { InteriorHero } from "@/components/layout/InteriorHero";
  * ההבדל היחיד הוא לאן חוזרים אחרי הכניסה (param `next`), וזה
  * מה שגם /business/login מנצל בלי לשכפל טופס.
  */
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "/";
@@ -115,5 +115,18 @@ function Field({
         {...rest}
       />
     </div>
+  );
+}
+
+/**
+ * useSearchParams (ה-next שאחרי הכניסה) מחייב גבול Suspense, אחרת
+ * הבנייה נכשלת ברינדור המקדים של העמוד. ה-fallback הוא מסגרת ריקה
+ * באותו גובה — בלי קפיצה כשהטופס נטען.
+ */
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { track } from "@/lib/analytics/track";
@@ -23,7 +23,7 @@ import { InteriorHero } from "@/components/layout/InteriorHero";
  * הגנה בסיסית מפני ספאם אוטומטי בלבד — לא CAPTCHA ולא אימות זהות.
  * ראו תיעוד מלא של ההחלטה הזו ב-CLAUDE.md.
  */
-export default function SignupPage() {
+function SignupPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "/";
@@ -166,5 +166,18 @@ function Field({
         {...rest}
       />
     </div>
+  );
+}
+
+/**
+ * useSearchParams (ה-next שאחרי הכניסה) מחייב גבול Suspense, אחרת
+ * הבנייה נכשלת ברינדור המקדים של העמוד. ה-fallback הוא מסגרת ריקה
+ * באותו גובה — בלי קפיצה כשהטופס נטען.
+ */
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[70vh]" aria-busy="true" />}>
+      <SignupPageContent />
+    </Suspense>
   );
 }
