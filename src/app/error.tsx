@@ -21,7 +21,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 py-20 text-center">
+    <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 py-12 text-center sm:py-20"><div className="surface-card w-full p-7 sm:p-10">
       <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-danger-50 text-danger-500">
         <AlertTriangle className="h-7 w-7" aria-hidden="true" />
       </span>
@@ -36,7 +36,7 @@ export default function GlobalError({
       <div className="flex flex-wrap justify-center gap-2.5">
         <Button
           type="button"
-          variant="primary"
+          variant="accent"
           size="lg"
           onClick={reset}
           icon={<RotateCcw className="h-4.5 w-4.5" />}
@@ -57,6 +57,6 @@ export default function GlobalError({
           יצירת קשר עם התמיכה
         </Link>
       </p>
-    </div>
+    </div></div>
   );
 }

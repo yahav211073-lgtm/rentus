@@ -73,7 +73,7 @@ export function CategoryRailTrack({ categories }: { categories: CategoryRailItem
             key={cat.id}
             data-card
             href={`/category/${cat.slug}`}
-            className="group flex h-[104px] w-[186px] shrink-0 snap-start items-center gap-2 overflow-hidden rounded-lg border border-ink-200/80 bg-white p-2.5 shadow-[0_10px_26px_-18px_rgba(5,25,47,0.45)] transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_18px_34px_-18px_rgba(5,25,47,0.4)] lg:w-auto [direction:rtl]"
+            className="group flex h-[104px] w-[186px] shrink-0 snap-start items-center gap-2 overflow-hidden surface-card p-2.5 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_18px_34px_-18px_rgba(5,25,47,0.4)] lg:w-auto [direction:rtl]"
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
               {/* line-clamp ולא truncate: ברשת של שבע עמודות

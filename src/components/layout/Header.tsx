@@ -113,10 +113,11 @@ export function Header({
                  מכל גלילה בעמוד, וב-390px היא הייתה תופסת כמעט 8% מהמסך
                  בשביל לוגו ושני אייקונים. 52 עדיין נותן יעד מגע של 44px
                  לכפתורים שבתוכה. */
-              "mx-auto flex h-[52px] max-w-[1480px] items-center gap-2 rounded-full ps-4 pe-1.5 backdrop-blur-xl transition-[background-color,box-shadow] duration-300 xs:gap-3 xs:ps-5 sm:h-[66px] sm:gap-4 sm:ps-7",
-              scrolled
-                ? "bg-white/92 shadow-[0_10px_34px_-14px_rgba(11,59,117,0.34)]"
-                : "bg-white/72 shadow-[0_6px_24px_-14px_rgba(11,59,117,0.22)]",
+              "mx-auto flex h-[52px] max-w-[1480px] items-center gap-2 rounded-full ps-4 pe-1.5 transition-[height,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xs:gap-3 xs:ps-5 sm:h-[66px] sm:gap-4 sm:ps-7",
+              /* Liquid Glass: זכוכית חלבית עם קו-אור ומסגרת בהירה. בגלילה
+                 הסרגל מתהדק מעט (לא נעלם) — פחות שקיפות מעל תוכן משתנה. */
+              "glass-strong",
+              scrolled && "sm:h-[60px]",
             )}
           >
             {/* לוגו */}
@@ -141,14 +142,10 @@ export function Header({
               )}
             </Link>
 
-            {/* ניווט דסקטופ */}
+            {/* ניווט דסקטופ — הפריט הפעיל מקבל קפסולת טורקיז שגולשת בין
+                הפריטים (layoutId), כמו בסרגל הצף במובייל. */}
             <nav className="hidden flex-1 items-center gap-0.5 lg:flex" aria-label="ניווט ראשי">
-              <Link
-                href="/"
-                className="rounded-xs px-3.5 py-2 text-base font-semibold text-ink-700 transition-colors hover:bg-brand-50 hover:text-brand-800"
-              >
-                ראשי
-              </Link>
+              <NavPill href="/" active={pathname === "/"}>ראשי</NavPill>
 
               <div
                 ref={megaRef}
@@ -165,11 +162,15 @@ export function Header({
                   onFocus={() => setMegaOpen(true)}
                   aria-expanded={megaOpen}
                   aria-haspopup="true"
-                  className="inline-flex items-center gap-1.5 rounded-xs px-3.5 py-2 text-base font-semibold text-ink-700 transition-colors hover:bg-brand-50 hover:text-brand-800"
+                  className={cn(
+                    "relative inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-base font-semibold transition-colors",
+                    isCategoryPath(pathname) ? "text-brand-950" : "text-ink-700 hover:bg-brand-50/80 hover:text-brand-800",
+                  )}
                 >
-                  קטגוריות ציוד
+                  {isCategoryPath(pathname) && <ActiveCapsule />}
+                  <span className="relative">קטגוריות ציוד</span>
                   <ChevronDown
-                    className={cn("h-4 w-4 transition-transform duration-300", megaOpen && "rotate-180")}
+                    className={cn("relative h-4 w-4 transition-transform duration-300", megaOpen && "rotate-180")}
                     aria-hidden="true"
                   />
                 </button>
@@ -180,13 +181,9 @@ export function Header({
               </div>
 
               {DESKTOP_LINKS_AFTER_MEGA.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className="rounded-xs px-3.5 py-2 text-base font-semibold text-ink-700 transition-colors hover:bg-brand-50 hover:text-brand-800"
-                >
+                <NavPill key={l.href} href={l.href} active={pathname.startsWith(l.href)}>
                   {l.label}
-                </Link>
+                </NavPill>
               ))}
             </nav>
 
@@ -198,7 +195,7 @@ export function Header({
               <Link
                 href="/search"
                 aria-label="חיפוש"
-                className="grid h-11 w-11 place-items-center rounded-full text-ink-600 transition-colors hover:bg-ink-100 lg:hidden"
+                className="grid h-11 w-11 place-items-center rounded-full text-brand-800 transition-colors hover:bg-brand-50 lg:hidden"
               >
                 <Search className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
               </Link>
@@ -264,7 +261,7 @@ export function Header({
                 onClick={() => setMobileOpen(true)}
                 aria-label="פתיחת תפריט"
                 aria-expanded={mobileOpen}
-                className="grid h-11 w-11 place-items-center rounded-full text-ink-700 transition-colors hover:bg-ink-100 lg:hidden"
+                className="glass-tint grid h-11 w-11 place-items-center rounded-full text-brand-800 lg:hidden"
               >
                 <Menu className="h-[1.3rem] w-[1.3rem]" aria-hidden="true" />
               </button>
@@ -283,6 +280,39 @@ export function Header({
   );
 }
 
+function isCategoryPath(pathname: string) {
+  return pathname.startsWith("/categories") || pathname.startsWith("/category/");
+}
+
+/** קפסולת הפריט הפעיל. layoutId משותף = מעבר רך בין פריטים. */
+function ActiveCapsule() {
+  const reduced = useReducedMotion();
+  return (
+    <motion.span
+      layoutId="desktop-nav-capsule"
+      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+      className="aqua-capsule absolute inset-0 rounded-full"
+      aria-hidden="true"
+    />
+  );
+}
+
+function NavPill({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative inline-flex h-10 items-center rounded-full px-4 text-base font-semibold transition-colors",
+        active ? "text-brand-950" : "text-ink-700 hover:bg-brand-50/80 hover:text-brand-800",
+      )}
+    >
+      {active && <ActiveCapsule />}
+      <span className="relative">{children}</span>
+    </Link>
+  );
+}
+
 /* ============================================================================
    תפריט-על
    ============================================================================ */
@@ -296,7 +326,7 @@ function MegaMenu({ categories }: { categories: Category[] }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: reduced ? 0 : 6, scale: reduced ? 1 : 0.99 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute top-full mt-2 w-[min(920px,92vw)] overflow-hidden rounded-lg border border-ink-200 bg-white p-5 shadow-[0_28px_60px_-16px_rgba(11,59,117,0.28)]"
+      className="glass-strong absolute top-full mt-3 w-[min(920px,92vw)] overflow-hidden rounded-[1.375rem] p-5"
       style={{ insetInlineStart: 0 }}
     >
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
@@ -382,7 +412,7 @@ function MobileMenu({
             /* מעל סרגל הניווט התחתון (z-70): מגירה שנפתחת מלוא הגובה
                אבל נחתכת ב-58px התחתונים בגלל סרגל שיושב מעליה נראית
                כמו באג רינדור. */
-            className="fixed inset-0 z-[84] bg-brand-950/50 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-[84] bg-brand-950/35 backdrop-blur-[3px] lg:hidden"
             aria-hidden="true"
           />
 
@@ -396,7 +426,7 @@ function MobileMenu({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: reduced ? 0 : "100%", opacity: reduced ? 0 : 1 }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed inset-y-0 z-[85] flex w-[min(92vw,400px)] flex-col bg-white pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)] shadow-2xl lg:hidden"
+            className="glass-strong fixed inset-y-0 z-[85] flex w-[min(92vw,400px)] flex-col rounded-s-[1.5rem] pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)] lg:hidden"
             style={{ insetInlineEnd: 0 }}
           >
             <div className="flex items-center justify-between border-b border-ink-100 p-4">

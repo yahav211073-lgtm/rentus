@@ -7,6 +7,7 @@ import { getCategoriesWithCounts } from "@/lib/repo/categories";
 import { getContactDetails, getSocialLinks } from "@/lib/repo/settings";
 import { getCities } from "@/lib/repo/taxonomy";
 import { toWhatsAppNumber } from "@/lib/utils";
+import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
 
 /**
  * פוטר.
@@ -51,7 +52,7 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
   const popularCities = cities.slice(0, 8);
 
   return (
-    <footer className="relative mt-12 overflow-hidden bg-brand-950 text-white/75 sm:mt-20 lg:mt-24">
+    <footer className="relative mt-12 overflow-hidden bg-gradient-to-b from-brand-900 to-brand-950 text-white/75 sm:mt-20 lg:mt-24">
       {/* זוהר עדין בקצה העליון — מרכך את המעבר מהתוכן הבהיר */}
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-40"
@@ -90,19 +91,19 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
             <ul className="space-y-2.5 text-sm">
               {contact.phone && (
                 <li className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 shrink-0 text-accent-400" />
+                  <Phone className="h-4 w-4 shrink-0 text-aqua-300" />
                   <a href={`tel:${contact.phone}`} className="hover:text-white">{contact.phone}</a>
                 </li>
               )}
               {contact.email && (
                 <li className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 shrink-0 text-accent-400" />
+                  <Mail className="h-4 w-4 shrink-0 text-aqua-300" />
                   <a href={`mailto:${contact.email}`} className="hover:text-white">{contact.email}</a>
                 </li>
               )}
               {contact.address && (
                 <li className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 shrink-0 text-accent-400" />
+                  <MapPin className="h-4 w-4 shrink-0 text-aqua-300" />
                   <span>{contact.address}</span>
                 </li>
               )}
@@ -159,6 +160,9 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
               {LEGAL_LINKS.map((l) => (
                 <FooterLink key={l.href} href={l.href}>{l.label}</FooterLink>
               ))}
+              <li>
+                <CookiePreferencesButton className="flex min-h-11 items-center text-xs text-white/60 transition-colors hover:text-white sm:text-sm" />
+              </li>
             </FooterColumn>
           </div>
         </div>
@@ -175,10 +179,49 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
                 </Link>
               </li>
             ))}
+            <li>
+              <CookiePreferencesButton className="text-white/55 transition-colors hover:text-white" />
+            </li>
           </ul>
         </div>
+
+        <MadeBy />
       </div>
     </footer>
+  );
+}
+
+/**
+ * קרדיט עיצוב ופיתוח — משוחזר מרכיב foot__made באתר המקור
+ * (yoska-klain.vercel.app): שורת flex ממורכזת אנכית, רווח 12px, מרווח
+ * עליון 24px, טקסט 13px בלבן 72%, הלוגו בגובה 40px ורוחב אוטומטי
+ * (יחס 640×204 נשמר), קישור עם פינות 6px וטבעת פוקוס בעובי 3px
+ * במרחק 4px. זהה במובייל ובדסקטופ, מיושר לתחילת השורה (ימין ב-RTL).
+ * הלוגו לבן ולכן יושב על רקע הפוטר הכהה. ps-14 במובייל בלבד, כמו שורת
+ * הזכויות מעליו: כפתור הנגישות הצף יושב בפינה הזו ואחרת היה מכסה את הלוגו.
+ */
+function MadeBy() {
+  return (
+    <p className="mt-6 flex items-center gap-3 ps-14 text-[0.8125rem] text-white/72 lg:ps-0">
+      <span>עיצוב ופיתוח על ידי</span>
+      <a
+        href="https://rimov-technologies.vercel.app/"
+        target="_blank"
+        rel="noopener"
+        aria-label="לאתר של מעצבי ומפתחי האתר, RIMOV Technologies (נפתח בלשונית חדשה)"
+        className="inline-flex rounded-[6px] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-aqua-300"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/rimov-credit-white.webp"
+          width={640}
+          height={204}
+          alt=""
+          loading="lazy"
+          className="block h-10 w-auto"
+        />
+      </a>
+    </p>
   );
 }
 

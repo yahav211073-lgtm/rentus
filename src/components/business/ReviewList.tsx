@@ -34,7 +34,7 @@ export function ReviewList({ reviews, businessName, ratingAvg, reviewCount }: Pr
   });
 
   return (
-    <section className="rounded-xl border border-ink-200/70 bg-white p-5 shadow-[0_1px_3px_rgba(12,29,64,0.05)] sm:p-6">
+    <section className="surface-card p-5 sm:p-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-lg text-ink-900">
           מה הלקוחות אומרים

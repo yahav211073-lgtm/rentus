@@ -62,8 +62,10 @@ export function CompanyListCard({
       זו לא "גרסה מוקטנת" אלא הפריסה שמתאימה לפרופורציה: במסך צר יש
       עודף רוחב וחוסר גובה, ולכן התמונה עוברת לצד.
     */
-    <article className={cn(
-      "group relative flex h-full flex-row overflow-hidden rounded-lg border border-brand-100/80 bg-[#edf3f9] shadow-[0_2px_8px_rgba(12,29,64,0.06)] transition-[box-shadow,transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_14px_28px_-18px_rgba(12,29,64,0.28)] sm:min-h-0 sm:flex-col",
+    <article
+      data-business-id={b.id}
+      className={cn(
+      "surface-card group relative flex h-full flex-row overflow-hidden transition-[box-shadow,transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[var(--shadow-glass-lg)] sm:min-h-0 sm:flex-col",
       tile ? "min-h-0 flex-col" : "min-h-[7.25rem]",
     )}>
 
@@ -74,8 +76,8 @@ export function CompanyListCard({
           אפס. כאן הגובה מגיע מ-min-h של הכרטיס ומהתוכן, והתמונה רק
           נמתחת אליו. מ-sm הכרטיס אנכי ואז 2:1 חוקי לגמרי. */}
       <div className={cn(
-        "relative shrink-0 overflow-hidden bg-ink-100 sm:aspect-[2/1] sm:w-full sm:max-w-none sm:self-auto",
-        tile ? "aspect-[2/1] w-full max-w-none self-auto" : "w-[38%] max-w-[128px] self-stretch",
+        "relative m-1.5 shrink-0 overflow-hidden rounded-[1rem] bg-brand-50 sm:m-2 sm:mb-0 sm:aspect-[2/1] sm:w-auto sm:max-w-none sm:self-auto",
+        tile ? "mb-0 aspect-[2/1] w-auto max-w-none self-auto" : "w-[36%] max-w-[124px] self-stretch",
       )}>
         {b.coverUrl ? (
           <Image
@@ -169,7 +171,7 @@ export function CompanyListCard({
         {/* ---------- רשתות ---------- */}
         <div className={cn("mt-auto flex w-full items-center justify-between gap-2 pt-2 sm:justify-center sm:pt-2.5", tile && "justify-center pt-2.5")}>
           {!tile && (
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-brand-700 sm:hidden">
+            <span className="aqua-capsule inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold sm:hidden">
               לפרופיל
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
@@ -196,7 +198,7 @@ export function CompanyListCard({
               </Social>
             )}
             {b.phone && (
-              <Social href={`tel:${b.phone}`} label={`חיוג ל-${b.name}`} bg="#1D6FE0">
+              <Social href={`tel:${b.phone}`} label={`חיוג ל-${b.name}`} bg="linear-gradient(180deg,var(--color-aqua-300),var(--color-aqua-400) 55%,var(--color-aqua-500))" dark>
                 <Phone className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={2.2} />
               </Social>
             )}
@@ -209,8 +211,9 @@ export function CompanyListCard({
 
 /** עיגול רשת. z-10 כדי לשבת מעל שכבת הקישור של הכרטיס כולו. */
 function Social({
-  href, label, bg, external, secondaryOnMobile, children,
+  href, label, bg, external, secondaryOnMobile, dark, children,
 }: {
+  dark?: boolean;
   href: string;
   label: string;
   bg: string;
@@ -226,7 +229,7 @@ function Social({
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       style={{ background: bg }}
-      className={`relative z-10 h-11 w-11 place-items-center rounded-full text-white shadow-[0_2px_6px_rgba(12,29,64,0.18)] transition-transform duration-150 active:scale-95 sm:h-7 sm:w-7 ${secondaryOnMobile ? "hidden sm:grid" : "grid"}`}
+      className={`relative z-10 h-11 w-11 place-items-center rounded-full ${dark ? "text-brand-950" : "text-white"} shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_3px_8px_rgba(12,29,64,0.2)] transition-transform duration-150 active:scale-95 sm:h-7 sm:w-7 ${secondaryOnMobile ? "hidden sm:grid" : "grid"}`}
     >
       {children}
     </a>

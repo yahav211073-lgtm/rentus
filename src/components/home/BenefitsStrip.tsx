@@ -24,7 +24,7 @@ const BENEFITS = [
  */
 export function BenefitsStrip({ banner }: { banner?: Banner }) {
   return (
-    <div className="bg-ink-50 pt-4">
+    <div className="bg-white pt-4">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         <div className="grid overflow-hidden rounded-lg border border-ink-200/80 bg-[#f2f6fa] shadow-[0_8px_22px_-18px_rgba(5,25,47,0.38)] lg:grid-cols-[220px_minmax(0,1fr)]">
 

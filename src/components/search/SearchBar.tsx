@@ -190,15 +190,15 @@ export function SearchBar({
         role="search"
         aria-label="חיפוש להשכרה"
         className={cn(
-          "relative flex flex-col gap-2 bg-white p-2 md:flex-row md:items-center md:gap-0 md:p-0",
-          isHero
-            ? "rounded-lg shadow-[0_24px_60px_-16px_rgba(5,25,47,0.5)]"
-            : "rounded-lg border border-ink-200 shadow-md",
+          "relative flex flex-col gap-2 p-2 md:flex-row md:items-center md:gap-0 md:p-1.5",
+          /* Liquid Glass: על ההירו זכוכית אטומה יותר (טקסט מעל תמונה),
+             בעמודים הלבנים זכוכית רגילה עם גוון כחול ומסגרת. */
+          isHero ? "glass-strong rounded-[1.5rem] md:rounded-full" : "glass rounded-[1.25rem] md:rounded-full",
         )}
       >
         <div className="flex items-center gap-2 md:contents">
           {/* מה מחפשים */}
-          <div className="relative flex flex-1 items-center gap-2.5 rounded-md bg-ink-50 px-3 md:rounded-none md:bg-transparent md:py-1">
+          <div className="relative flex flex-1 items-center gap-2.5 rounded-full bg-white/80 px-3.5 ring-1 ring-brand-100 md:bg-transparent md:py-1 md:ring-0">
             <input
               ref={inputRef}
               type="search"
@@ -222,7 +222,7 @@ export function SearchBar({
                 type="button"
                 onClick={() => { setQuery(""); inputRef.current?.focus(); }}
                 aria-label="ניקוי החיפוש"
-                className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-ink-400 transition-colors hover:bg-ink-100 hover:text-ink-600"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-500 transition-colors hover:bg-brand-50 hover:text-brand-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -233,7 +233,7 @@ export function SearchBar({
           <button
             type="submit"
             aria-label="חיפוש"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-brand-800 text-white transition-colors hover:bg-brand-700 active:scale-95 md:hidden"
+            className="aqua-capsule grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95 md:hidden"
           >
             <Search className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -243,7 +243,7 @@ export function SearchBar({
 
         <div className="grid grid-cols-2 gap-2 md:contents">
           <SelectField
-            icon={<Building2 className="h-4.5 w-4.5 shrink-0 text-ink-400" />}
+            icon={<Building2 className="h-4.5 w-4.5 shrink-0 text-brand-600" aria-hidden="true" />}
             value={category}
             onChange={setCategory}
             label="כל הקטגוריות"
@@ -254,7 +254,7 @@ export function SearchBar({
           <Divider />
 
           <SelectField
-            icon={<MapPin className="h-4.5 w-4.5 shrink-0 text-ink-400" />}
+            icon={<MapPin className="h-4.5 w-4.5 shrink-0 text-brand-600" aria-hidden="true" />}
             value={city}
             onChange={setCity}
             label="כל האזורים"
@@ -272,10 +272,10 @@ export function SearchBar({
           type="submit"
           aria-label="חיפוש"
           className={cn(
-            "hidden shrink-0 bg-brand-700 font-bold text-white transition-colors hover:bg-brand-600 md:block",
+            "aqua-capsule hidden shrink-0 font-bold transition-transform active:scale-95 md:block",
             isHero
-              ? "m-1.5 md:inline-flex md:h-11 md:items-center md:justify-center md:gap-2 md:rounded-md md:px-6 md:text-base"
-              : "md:grid md:h-11 md:w-11 md:place-items-center md:rounded-md",
+              ? "md:inline-flex md:h-12 md:items-center md:justify-center md:gap-2 md:rounded-full md:px-7 md:text-base"
+              : "md:grid md:h-11 md:w-11 md:place-items-center md:rounded-full",
           )}
         >
           <Search className={isHero ? "h-4.5 w-4.5" : "h-5 w-5"} />
@@ -294,7 +294,7 @@ export function SearchBar({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reduced ? 0 : -6 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-lg border border-ink-200 bg-white p-2 shadow-[0_28px_60px_-16px_rgba(11,59,117,0.3)]"
+            className="glass-strong absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-[1.25rem] p-2"
           >
             {showEmptyState ? (
               <div className="space-y-4 p-2">
@@ -375,7 +375,7 @@ export function SearchBar({
 }
 
 function Divider() {
-  return <span className="hidden h-8 w-px shrink-0 bg-ink-200 md:block" aria-hidden="true" />;
+  return <span className="hidden h-8 w-px shrink-0 bg-brand-100 md:block" aria-hidden="true" />;
 }
 
 function SectionLabel({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
@@ -408,7 +408,7 @@ function SelectField({
     /* במובייל זו גלולה עצמאית בתוך רשת שתי עמודות — גבול משלה, רקע
        משלה, גובה 40px. בדסקטופ היא חוזרת להיות מקטע שקוף בתוך השורה
        הרציפה, מופרד בקו אנכי בלבד. */
-    <div className="relative flex h-10 items-center gap-1.5 rounded-md border border-ink-200 bg-white px-2.5 md:h-auto md:min-w-[168px] md:gap-2.5 md:rounded-none md:border-0 md:px-3 md:py-1">
+    <div className="relative flex h-11 items-center gap-1.5 rounded-full bg-white/80 px-3 ring-1 ring-brand-100 focus-within:ring-2 focus-within:ring-aqua-500 md:h-auto md:min-w-[168px] md:gap-2.5 md:bg-transparent md:px-3 md:py-1 md:ring-0">
       {icon}
       <span className={cn("min-w-0 flex-1 truncate text-sm md:text-base", selected ? "text-ink-900" : "text-ink-400")}>
         {selected?.label ?? label}

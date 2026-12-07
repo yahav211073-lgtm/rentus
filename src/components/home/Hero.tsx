@@ -39,22 +39,25 @@ export function Hero({
   adEnd?: Banner;
 }) {
   return (
-    <section className="bg-ink-50 pt-4 sm:pt-5">
-      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
+    <section className="bg-white px-3 pt-3 sm:px-0 sm:pt-5">
+      <div className="mx-auto max-w-[1480px] sm:px-6 lg:px-8">
         {/* המשבצות נכנסות לרשת רק מ-xl. מתחת לזה אין שוליים אמיתיים,
             ודחיסת באנר 160px לצד הבמה גונבת רוחב מהתוכן העיקרי. */}
         <div className="grid gap-4 xl:grid-cols-[160px_minmax(0,1fr)_160px]">
           <AdSlot banner={adStart} className="hidden xl:block" />
 
           {/* ---------- הבמה ---------- */}
-          <div className="relative isolate overflow-hidden rounded-lg bg-brand-950">
+          <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-brand-950 shadow-[0_24px_60px_-30px_rgb(10_69_144/0.55)]">
             <Image
               src={imageUrl}
               alt=""
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1140px"
-              className="object-cover"
+              /* חיתוך לפי מסך: באייפון התמונה צרה וגבוהה, והמרכז
+                 (הבמה) נשמר; בדסקטופ היא רחבה, והמיקוד עולה מעט כדי
+                 שקו הרקיע יישאר מאחורי הכותרת. */
+              className="object-cover object-[50%_60%] sm:object-[50%_45%]"
             />
 
             {/* שתי שכבות ולא אחת: הראשונה מכהה מלמטה כדי שכרטיס
@@ -66,7 +69,7 @@ export function Hero({
               aria-hidden="true"
               style={{
                 background:
-                  "linear-gradient(to top, rgba(5,12,28,0.90) 0%, rgba(5,12,28,0.58) 40%, rgba(5,12,28,0.38) 72%, rgba(5,12,28,0.55) 100%)",
+                  "linear-gradient(to top, rgba(8,19,44,0.92) 0%, rgba(10,45,96,0.55) 42%, rgba(10,45,96,0.30) 70%, rgba(8,19,44,0.55) 100%)",
               }}
             />
             <div
@@ -74,7 +77,7 @@ export function Hero({
               aria-hidden="true"
               style={{
                 background:
-                  "radial-gradient(56% 52% at 50% 32%, rgba(42,79,151,0.45), transparent 72%)",
+                  "radial-gradient(56% 52% at 50% 32%, rgba(34,211,238,0.16), transparent 72%)",
               }}
             />
 
@@ -88,7 +91,7 @@ export function Hero({
                 <br />
                 {/* שורה שנייה בכחול בהיר — נקודת המבט היחידה בכותרת.
                     שני צבעים בכותרת אחת זה הגבול; שלושה זה קישוט. */}
-                <span className="text-brand-300">במקום אחד.</span>
+                <span className="text-aqua-300">במקום אחד.</span>
               </h1>
 
               {/* רשת שתי עמודות במובייל ולא flex-wrap: ה-wrap פיזר את
@@ -97,8 +100,8 @@ export function Hero({
                   יתומה. מ-sm חוזרים לשורה אחת כמו בדסקטופ. */}
               <ul className="mx-auto mt-4 grid max-w-[19rem] grid-cols-2 gap-x-3 gap-y-2 sm:mt-6 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-7 sm:gap-y-3">
                 {TRUST.map(({ Icon, label }) => (
-                  <li key={label} className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 sm:gap-2 sm:text-sm">
-                    <Icon className="h-4 w-4 shrink-0 text-brand-300 sm:h-4.5 sm:w-4.5" strokeWidth={2} aria-hidden="true" />
+                  <li key={label} className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 sm:gap-2 sm:text-sm">
+                    <Icon className="h-4 w-4 shrink-0 text-aqua-300 sm:h-4.5 sm:w-4.5" strokeWidth={2} aria-hidden="true" />
                     {label}
                   </li>
                 ))}

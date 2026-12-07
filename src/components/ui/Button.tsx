@@ -17,34 +17,38 @@ import { cn } from "@/lib/utils";
  *    להרגיש כמו לחיצה על משהו פיזי ולא כמו שינוי צבע.
  */
 
-type Variant = "primary" | "accent" | "secondary" | "ghost" | "outline" | "danger";
+type Variant = "primary" | "accent" | "secondary" | "glass" | "ghost" | "outline" | "danger";
 type Size = "sm" | "md" | "lg" | "xl" | "icon";
 
-const VARIANTS: Record<Variant, string> = {
+type VariantMap = Record<Variant, string>;
+
+/* השפה החדשה: טורקיז Liquid Glass לפעולה הראשית (accent), כחול מלא
+   לפעולה מותגית (primary), וזכוכית חלבית לפעולות משניות (secondary /
+   glass). כל הכפתורים בצורת גלולה — הצורה של הרפרנס ושל הסרגל הצף. */
+const VARIANTS: VariantMap = {
   primary: cn(
-    "bg-gradient-to-b from-brand-700 to-brand-800 text-white",
-    "shadow-[0_1px_0_0_rgba(255,255,255,0.18)_inset,0_8px_20px_-8px_rgba(11,59,117,0.6)]",
-    "hover:from-brand-600 hover:to-brand-700",
-    "hover:shadow-[0_1px_0_0_rgba(255,255,255,0.22)_inset,0_14px_28px_-10px_rgba(11,59,117,0.55)]",
+    "bg-gradient-to-b from-brand-600 to-brand-800 text-white",
+    "shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_10px_24px_-10px_rgba(10,69,144,0.7)]",
+    "hover:from-brand-500 hover:to-brand-700",
   ),
-  /* כתום מלא עם טקסט לבן, כמו ברפרנס. הרקע הוא --accent-strong ולא
-     accent-400 עצמו: לבן על הכתום שנבחר בלוח הבקרה נותן 2.8:1 בלבד,
-     והגוון הכהה יותר מעלה את זה מעל 4.5:1 בלי לשנות את הגוון. */
+  /* טורקיז עם טקסט נייבי (11:1). הלבן על טורקיז נכשל בניגודיות. */
   accent: cn(
-    "bg-[var(--accent-strong)] text-white font-bold",
-    "shadow-[0_1px_0_0_rgba(255,255,255,0.22)_inset,0_8px_20px_-8px_var(--accent-strong)]",
-    "hover:bg-[var(--accent-stronger)]",
-    "hover:shadow-[0_1px_0_0_rgba(255,255,255,0.28)_inset,0_14px_30px_-10px_var(--accent-strong)]",
+    "aqua-capsule font-bold",
+    "hover:brightness-[1.04] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_14px_30px_-12px_rgba(6,182,212,0.85)]",
   ),
   secondary: cn(
-    "bg-white text-brand-800 border border-ink-200",
-    "shadow-sm hover:border-brand-300 hover:shadow-md hover:text-brand-700",
+    "glass-tint text-brand-800",
+    "hover:border-brand-300 hover:text-brand-700",
+  ),
+  glass: cn(
+    "glass text-brand-800",
+    "hover:text-brand-700",
   ),
   outline: cn(
     "bg-transparent text-brand-800 border-2 border-brand-800/25",
     "hover:border-brand-800/60 hover:bg-brand-50",
   ),
-  ghost: "bg-transparent text-ink-700 hover:bg-ink-100 hover:text-brand-800",
+  ghost: "bg-transparent text-ink-700 hover:bg-brand-50 hover:text-brand-800",
   danger: "bg-danger-500 text-white shadow-sm hover:bg-danger-700",
 };
 
@@ -53,11 +57,11 @@ const VARIANTS: Record<Variant, string> = {
    הוא תכונה של הכפתור ולא של מופע בודד — לכן זה כאן ולא כ-className
    נקודתי, אחרת כל שאר הכפתורים באתר היו נשארים חדים ליד אחד מעוגל. */
 const SIZES: Record<Size, string> = {
-  sm:   "h-9  px-3.5 text-sm gap-1.5 rounded-md",
-  md:   "h-11 px-5   text-base gap-2 rounded-md",
-  lg:   "h-13 px-7   text-md gap-2.5 rounded-lg",
-  xl:   "h-15 px-9   text-lg gap-3 rounded-lg",
-  icon: "h-11 w-11 rounded-md",
+  sm:   "h-10 px-4   text-sm gap-1.5 rounded-full",
+  md:   "h-11 px-5   text-base gap-2 rounded-full",
+  lg:   "h-13 px-7   text-md gap-2.5 rounded-full",
+  xl:   "h-15 px-9   text-lg gap-3 rounded-full",
+  icon: "h-11 w-11 rounded-full",
 };
 
 interface BaseProps {

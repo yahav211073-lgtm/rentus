@@ -94,7 +94,7 @@ export default async function CategoryPage({
     .slice(0, 8);
 
   return (
-    <div className="bg-ink-50 pb-20">
+    <div className="bg-white pb-20">
       <JsonLd category={category.name} slug={category.slug} count={result.total} />
 
       {/* --- הירו --- */}
@@ -184,7 +184,7 @@ export default async function CategoryPage({
 
         {/* --- סינון מהיר לפי אזור --- */}
         {result.total > 0 && areas.length > 0 && (
-          <div className="mb-7 flex flex-wrap items-center gap-2 rounded-lg border border-ink-200/70 bg-white p-3.5">
+          <div className="mb-7 flex flex-wrap items-center gap-2 surface-card p-3.5">
             <span className="inline-flex items-center gap-1.5 pe-1 text-xs font-bold text-ink-500">
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               סינון לפי אזור:

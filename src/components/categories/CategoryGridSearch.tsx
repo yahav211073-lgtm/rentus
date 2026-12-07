@@ -30,13 +30,13 @@ export function CategoryGridSearch({ items }: { items: CarouselCategory[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="חיפוש קטגוריה..."
-          className="h-12 w-full rounded-full border border-ink-200 bg-white text-base text-ink-900 outline-none transition-colors focus:border-brand-400"
+          className="h-12 w-full rounded-full field-glass text-base text-ink-900"
           style={{ paddingInlineStart: "2.75rem", paddingInlineEnd: "1rem" }}
         />
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-ink-300 bg-white p-10 text-center">
+        <div className="glass-tint rounded-[1.375rem] p-10 text-center">
           <SearchX className="mx-auto mb-3 h-8 w-8 text-ink-300" aria-hidden="true" />
           <p className="font-bold text-ink-800">לא נמצאה קטגוריה בשם &laquo;{query}&raquo;</p>
         </div>
@@ -53,7 +53,7 @@ export function CategoryGridSearch({ items }: { items: CarouselCategory[] }) {
             <RevealItem key={cat.id}>
               <Link
                 href={`/category/${cat.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-xl border border-ink-200 bg-white transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_20px_45px_-24px_rgba(11,59,117,.4)] motion-reduce:transform-none"
+                className="group flex h-full flex-col overflow-hidden surface-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_20px_45px_-24px_rgba(11,59,117,.4)] motion-reduce:transform-none"
               >
                 <span className="relative block aspect-[4/3] w-full overflow-hidden bg-brand-50">
                   <CategoryThumb

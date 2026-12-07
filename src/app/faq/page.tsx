@@ -34,7 +34,7 @@ export default async function FaqPage() {
   const [faq, brand] = await Promise.all([getGlobalFaq(), getBrandSettings()]);
 
   return (
-    <div className="bg-ink-50 pb-16">
+    <div className="bg-white pb-16">
       {faq.length > 0 && (
         <script
           type="application/ld+json"
@@ -70,7 +70,7 @@ export default async function FaqPage() {
               <details
                 key={f.id}
                 open={index === 0 ? true : undefined}
-                className="group rounded-lg border border-ink-200/80 bg-white px-5 py-4 shadow-[0_1px_3px_rgba(11,59,117,0.04)] transition-[border-color,box-shadow] duration-200 open:border-brand-200 open:shadow-[0_14px_30px_-24px_rgba(11,59,117,0.3)] [&_summary::-webkit-details-marker]:hidden"
+                className="group surface-card px-5 py-4 shadow-[0_1px_3px_rgba(11,59,117,0.04)] transition-[border-color,box-shadow] duration-200 open:border-brand-200 open:shadow-[0_14px_30px_-24px_rgba(11,59,117,0.3)] [&_summary::-webkit-details-marker]:hidden"
               >
                 <summary className="flex cursor-pointer items-center justify-between gap-4 text-base font-bold text-ink-900 marker:content-['']">
                   {f.question}

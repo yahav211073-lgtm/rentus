@@ -62,6 +62,30 @@ export function useScrolledPast(threshold = 24): boolean {
   return useSyncExternalStore(subscribeScroll, getSnapshot, getServerSnapshot);
 }
 
+/**
+ * האם לצמצם אלמנט צף (סרגל הניווט התחתון) — true כשהגולש גולל למטה
+ * ועבר את הסף, false ברגע שהוא גולל למעלה. ספף תנועה של 8px מונע
+ * ריצוד מגלילת אינרציה של iOS שזזה פיקסל או שניים הלוך-חזור.
+ */
+let lastScrollY = 0;
+let compactState = false;
+function readCompact(threshold: number) {
+  const y = window.scrollY;
+  const delta = y - lastScrollY;
+  if (Math.abs(delta) >= 8) {
+    compactState = delta > 0 && y > threshold;
+    lastScrollY = y;
+  }
+  if (y <= threshold) compactState = false;
+  return compactState;
+}
+
+export function useCompactOnScroll(threshold = 160): boolean {
+  const getSnapshot = useCallback(() => readCompact(threshold), [threshold]);
+  const getServerSnapshot = useCallback(() => false, []);
+  return useSyncExternalStore(subscribeScroll, getSnapshot, getServerSnapshot);
+}
+
 /* ============================================================================
    אחסון מקומי
    ============================================================================ */

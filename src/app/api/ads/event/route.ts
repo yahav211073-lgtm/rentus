@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import { getVisitorHash } from "@/lib/visitor";
+import { cookies } from "next/headers";
+import { getVisitorHash, peekVisitorHash } from "@/lib/visitor";
+import { CONSENT_COOKIE, parseConsent } from "@/lib/analytics/consent-shared";
 
 /**
  * קליטת אירועי פרסום (חשיפה / קליק / סגירה / המרה).
@@ -40,7 +42,10 @@ export async function POST(request: Request) {
     const supabase = createSupabaseAdminClient();
     if (!supabase) return new NextResponse(null, { status: 204 });
 
-    const visitorHash = await getVisitorHash();
+    /* עוגיית מבקר חדשה נוצרת רק אחרי הסכמה למדידה. בלי הסכמה עדיין
+       סופרים חשיפה/קליק (נדרש לדוחות המפרסם), אבל בלי מזהה קבוע. */
+    const consent = parseConsent((await cookies()).get(CONSENT_COOKIE)?.value);
+    const visitorHash = consent === "granted" ? await getVisitorHash() : await peekVisitorHash();
     const ua = request.headers.get("user-agent") ?? "";
     const device = /Mobile|Android|iPhone/i.test(ua)
       ? "mobile"

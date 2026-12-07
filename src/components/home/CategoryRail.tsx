@@ -19,7 +19,7 @@ export async function CategoryRail() {
   if (categories.length === 0) return null;
 
   return (
-    <section className="bg-ink-50 pt-4">
+    <section className="bg-white pt-4">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         <CategoryRailTrack categories={categories} />
       </div>

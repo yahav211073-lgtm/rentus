@@ -45,9 +45,15 @@ export async function GET(request: Request) {
   if (code) {
     const supabase = await createSupabaseServerClient();
     if (supabase) {
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error) {
-        return NextResponse.redirect(`${origin}${next}`);
+        /* חשבון שנוצר בדקות האחרונות = הרשמה חדשה דרך Google. מסמנים
+           ב-URL כדי שהלקוח ידווח signup_complete (רק אם יש הסכמה)
+           ויסיר את הסימון מהכתובת. בלי שום פרט אישי. */
+        const created = data.user?.created_at ? Date.parse(data.user.created_at) : 0;
+        const isNew = created > 0 && Date.now() - created < 5 * 60_000;
+        const target = isNew ? `${next}${next.includes("?") ? "&" : "?"}signup=1` : next;
+        return NextResponse.redirect(`${origin}${target}`);
       }
     }
   }

@@ -37,7 +37,7 @@ export default async function CategoriesPage() {
   }));
 
   return (
-    <div className="bg-ink-50 pb-20">
+    <div className="bg-white pb-20">
       <InteriorHero
         eyebrow="כל התחומים במקום אחד"
         title="מה אתם צריכים להשכיר?"

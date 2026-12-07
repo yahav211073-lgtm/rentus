@@ -49,7 +49,7 @@ export default async function ContactPage() {
   }[];
 
   return (
-    <div className="bg-ink-50 pb-20">
+    <div className="bg-white pb-20">
       {/* --- הירו --- */}
       <div className="relative isolate h-[240px] overflow-hidden sm:h-[300px]">
         <Image src={brand.heroImageUrl} alt="" fill priority sizes="100vw" className="object-cover" />
@@ -73,7 +73,7 @@ export default async function ContactPage() {
                 href={href}
                 target={external ? "_blank" : undefined}
                 rel={external ? "noopener noreferrer" : undefined}
-                className="group flex items-center gap-4 rounded-lg border border-ink-200/70 bg-white p-5 shadow-[0_1px_3px_rgba(11,59,117,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_16px_36px_-16px_rgba(11,59,117,0.2)]"
+                className="group flex items-center gap-4 surface-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_16px_36px_-16px_rgba(11,59,117,0.2)]"
               >
                 <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${iconClass}`}>
                   <Icon className="h-5.5 w-5.5" />
@@ -86,7 +86,7 @@ export default async function ContactPage() {
             ))}
 
             {contact.address && (
-              <div className="flex items-center gap-4 rounded-lg border border-ink-200/70 bg-white p-5 shadow-[0_1px_3px_rgba(11,59,117,0.06)]">
+              <div className="flex items-center gap-4 surface-card p-5">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-800/10 text-brand-700">
                   <MapPin className="h-5.5 w-5.5" />
                 </span>
@@ -97,7 +97,7 @@ export default async function ContactPage() {
               </div>
             )}
 
-            <div className="rounded-lg border border-ink-200/70 bg-white p-5">
+            <div className="surface-card p-5">
               <h2 className="mb-3 text-base text-ink-900">שעות מענה</h2>
               <dl className="space-y-1.5 text-sm">
                 <div className="flex justify-between gap-4">
@@ -118,7 +118,7 @@ export default async function ContactPage() {
               </p>
             </div>
 
-            <div className="rounded-lg border border-ink-200/70 bg-white p-5">
+            <div className="surface-card p-5">
               <h2 className="mb-3 text-base text-ink-900">שאלות נפוצות</h2>
               <ul className="space-y-3 text-sm">
                 {FAQ.map((f) => (

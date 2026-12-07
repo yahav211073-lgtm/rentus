@@ -74,7 +74,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-ink-200/80 bg-white p-5 sm:p-6">
+    <form onSubmit={onSubmit} className="space-y-4 surface-card p-5 sm:p-6">
       <h2 className="text-xl text-ink-900">שלחו לנו הודעה</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -89,7 +89,7 @@ export function ContactForm() {
           <label htmlFor="c-subject" className="mb-1.5 block text-xs font-bold text-ink-600">נושא</label>
           <select
             id="c-subject" name="subject"
-            className="h-11 w-full rounded-xs border border-ink-200 bg-white px-3.5 text-base outline-none focus:border-brand-400"
+            className="h-11 w-full field-glass px-3.5 text-base"
           >
             {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
@@ -102,7 +102,7 @@ export function ContactForm() {
         </label>
         <textarea
           id="c-message" name="message" rows={5} required maxLength={2000}
-          className="w-full rounded-xs border border-ink-200 px-3.5 py-2.5 text-base outline-none transition-colors placeholder:text-ink-400 focus:border-brand-400"
+          className="w-full field-glass px-3.5 py-2.5 text-base placeholder:text-ink-400"
           placeholder="במה נוכל לעזור?"
         />
       </div>
@@ -147,7 +147,7 @@ function Field({
       </label>
       <input
         id={id} name={name} type={type} required={required}
-        className="h-11 w-full rounded-xs border border-ink-200 px-3.5 text-base outline-none transition-colors placeholder:text-ink-400 focus:border-brand-400"
+        className="h-11 w-full field-glass px-3.5 text-base placeholder:text-ink-400"
         {...rest}
       />
     </div>

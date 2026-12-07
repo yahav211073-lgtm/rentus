@@ -162,6 +162,7 @@ export function SideBanner({
         <div className="aspect-[160/500] overflow-hidden">
           {banner.href ? (
             <a
+              data-ad-id={banner.id}
               href={banner.href}
               target={banner.href.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer sponsored"

@@ -346,6 +346,7 @@ function PopupView({
                     variant="accent"
                     size={isBar ? "md" : "lg"}
                     onClick={() => onDismiss("cta")}
+                    data-ad-id={p.id}
                     className={cn(!isBar && "flex-1")}
                   >
                     {p.ctaLabel}

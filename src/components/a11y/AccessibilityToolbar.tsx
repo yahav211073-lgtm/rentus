@@ -187,7 +187,7 @@ export function AccessibilityToolbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: reduced ? 0 : 12, scale: reduced ? 1 : 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed z-[91] max-h-[min(70vh,560px)] w-[min(92vw,340px)] overflow-y-auto overscroll-contain rounded-lg border border-ink-200 bg-white shadow-[0_28px_64px_-16px_rgba(11,59,117,0.35)]"
+            className="glass-strong fixed z-[91] max-h-[min(70vh,560px)] w-[min(92vw,340px)] overflow-y-auto overscroll-contain rounded-[1.5rem]"
             style={{ insetInlineStart: "0.75rem", bottom: "calc(var(--spacing-bottom-inset) + 4.5rem)" }}
           >
             <div className="flex items-center justify-between border-b border-ink-100 bg-ink-50 px-4 py-3">

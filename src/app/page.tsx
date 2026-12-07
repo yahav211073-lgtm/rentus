@@ -106,19 +106,19 @@ export default async function HomePage() {
           צריך להיות באותו גובה כמו העמודה שלצידו, וזה מה שרשת
           אחת נותנת בחינם. */}
       {recommended.length > 0 && (
-        <section className="bg-ink-50 pt-4">
+        <section className="bg-white pt-4">
           <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
               {/* עמודת הצד: מדריכים ומתחתיהם משבצת פרסום מרובעת.
                   קיצור המדריכים הוא מה שפינה את המקום לזה — קודם
                   הפאנל לבדו היה גבוה מהרשת שלצידו. */}
-              <div className="flex flex-col gap-4">
+              <div className="flex min-w-0 flex-col gap-4">
                 <GuidesSidebar />
                 <AdSlot banner={adSidebar} />
               </div>
 
-              <div className="flex flex-col gap-4">
-                <div className="rounded-lg border border-ink-200/80 bg-white p-4 shadow-[0_10px_26px_-18px_rgba(5,25,47,0.45)] sm:p-5">
+              <div className="flex min-w-0 flex-col gap-4">
+                <div className="surface-card p-4 sm:p-5">
                   {/* wrap ולא nowrap: "חברות מומלצות" ו"צפו בכל החברות"
                       לא נכנסים יחד ב-375px, ובלי זה הכותרת נשברת לשתי
                       שורות בזמן שהקישור נשאר תלוי לצידה. */}
@@ -155,9 +155,9 @@ export default async function HomePage() {
       )}
 
       {allBusinesses.length > 0 && (
-        <section className="bg-ink-50 pt-4">
+        <section className="bg-white pt-4">
           <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-            <div className="rounded-lg border border-ink-200/80 bg-white p-4 shadow-[0_10px_26px_-18px_rgba(5,25,47,0.45)] sm:p-5">
+            <div className="surface-card p-4 sm:p-5">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
                 <h2 className="font-display text-2xl text-ink-900 sm:text-3xl">כל החברות</h2>
                 <Link
@@ -189,7 +189,7 @@ export default async function HomePage() {
 
       {/* ריווח תחתון לפני הפוטר. יושב כאן ולא כ-padding על כל סקציה,
           כדי שהמרווח בין הרצועות יישאר אחיד לאורך כל העמוד. */}
-      <div className="h-10 bg-ink-50 sm:h-12" />
+      <div className="h-10 sm:h-12" />
     </>
   );
 }

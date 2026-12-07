@@ -12,6 +12,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { getFlatCategories, getCities } from "@/lib/repo/taxonomy";
 import { formatNumber } from "@/lib/utils";
 import { Pagination, pageHref } from "@/components/search/Pagination";
+import { ScrollMemory } from "@/components/search/ScrollMemory";
+import { TrackEvent } from "@/components/analytics/TrackEvent";
+import { MapPinned, RotateCcw } from "lucide-react";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -68,12 +71,25 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   }
 
   return (
-    <div className="bg-ink-50 pb-24 sm:pb-20">
-      {/* --- כותרת וחיפוש --- */}
-      <div className="relative isolate overflow-hidden bg-gradient-to-br from-brand-900 to-brand-700 pb-6 pt-5 sm:pb-10 sm:pt-8">
-        <div className="bg-dots absolute inset-0 opacity-30" aria-hidden="true" />
+    <div className="bg-white pb-24 sm:pb-20">
+      <ScrollMemory />
+      {/* מדידה: חיפוש נספר פעם בסשן לכל צירוף; חיפוש ללא תוצאות נספר
+          בנפרד — זו רשימת המשימות של צוות התוכן. */}
+      {(filters.q || filters.category || filters.city) && (
+        <TrackEvent
+          event={result.total === 0 ? "search_no_results" : "search"}
+          data={{ query: filters.q, category: filters.category, city: filters.city, resultCount: result.total }}
+          scope={`${filters.q ?? ""}|${filters.category ?? ""}|${filters.city ?? ""}`}
+        />
+      )}
+      {/* --- כותרת וחיפוש ---
+          רקע לבן עם הילת טורקיז עדינה ושורת חיפוש מזכוכית — העמוד
+          הפנימי לא חוזר על הבמה הכהה של הבית, כדי שהתוצאות יתחילו
+          מוקדם במסך הנייד. */}
+      <div className="relative isolate overflow-hidden pb-4 pt-4 sm:pb-8 sm:pt-7">
+        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(60%_80%_at_80%_0%,rgb(34_211_238/0.14),transparent_70%),radial-gradient(50%_70%_at_10%_10%,rgb(13_99_214/0.10),transparent_70%)]" aria-hidden="true" />
         <div className="relative mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-          <h1 className="mb-3 font-display text-2xl text-white sm:mb-5 sm:text-3xl">
+          <h1 className="mb-3 font-display text-2xl text-brand-900 sm:mb-5 sm:text-3xl">
             {filters.q ? <>תוצאות עבור &laquo;{filters.q}&raquo;</> : "חיפוש חברות"}
           </h1>
           <SearchBar variant="compact" defaultQuery={filters.q ?? ""} categories={categories} cities={cities} />
@@ -103,7 +119,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             <ActiveFilterChips categories={categories} cities={cities} />
 
             {result.items.length === 0 ? (
-              <EmptyState query={filters.q} categories={categories} />
+              <EmptyState query={filters.q} categories={categories} raw={raw} hasCity={Boolean(filters.city)} hasFilters={Boolean(filters.category || filters.city || filters.tags?.length || filters.minRating || filters.verifiedOnly)} />
             ) : (
               <>
                 {/* key לפי העמוד והמסננים: כל עמוד הוא רשת חדשה שמונפשת
@@ -134,37 +150,71 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
  * לא "לא נמצאו תוצאות" ותו לא. מצב ריק טוב מציע דרך החוצה —
  * כאן: הסרת מסננים, וקטגוריות פופולריות ללחיצה.
  */
-function EmptyState({ query, categories }: { query?: string; categories: { slug: string; name: string; parentId: string | null }[] }) {
+function EmptyState({
+  query, categories, raw, hasCity, hasFilters,
+}: {
+  query?: string;
+  categories: { slug: string; name: string; parentId: string | null }[];
+  raw: Record<string, string | string[] | undefined>;
+  hasCity: boolean;
+  hasFilters: boolean;
+}) {
   const topLevel = categories.filter((c) => !c.parentId);
+  /* "הרחבת החיפוש": אותו חיפוש בלי העיר — ההצעה שהכי סביר שתחזיר
+     תוצאות, כי רוב הספקים נותנים שירות מחוץ לעיר המושב שלהם. */
+  const widen = new URLSearchParams();
+  for (const [k, v] of Object.entries(raw)) {
+    if (k === "city" || k === "page" || v == null) continue;
+    widen.set(k, Array.isArray(v) ? v.join(",") : v);
+  }
+  const widenHref = `/search${widen.toString() ? `?${widen.toString()}` : ""}`;
+  const keepQuery = query ? `/search?q=${encodeURIComponent(query)}` : "/search";
+
   return (
-    <div className="rounded-lg border border-dashed border-ink-300 bg-white p-10 text-center sm:p-16">
-      <span className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-ink-100 text-ink-400">
-        <SearchX className="h-7 w-7" />
+    <div className="surface-card p-7 text-center sm:p-14">
+      <span className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-600 ring-8 ring-brand-50/50">
+        <SearchX className="h-7 w-7" aria-hidden="true" />
       </span>
 
-      <h2 className="mb-2 font-display text-xl text-ink-900">
-        {query ? <>לא מצאנו חברות עבור &laquo;{query}&raquo;</> : "אין תוצאות עם המסננים האלה"}
+      <h2 className="mb-2 font-display text-xl text-ink-900 sm:text-2xl">
+        {query ? <>לא מצאנו ספקים עבור &laquo;{query}&raquo;</> : hasCity ? "לא נמצא ספק באזור הזה" : "אין תוצאות עם המסננים האלה"}
       </h2>
-      <p className="mx-auto mb-7 max-w-md text-base leading-relaxed text-ink-500">
-        אפשר לנסות מונח כללי יותר, להסיר חלק מהמסננים, או להתחיל מאחת
-        הקטגוריות המבוקשות.
+      <p className="mx-auto mb-6 max-w-md text-base leading-relaxed text-ink-600">
+        {hasCity
+          ? "הרבה ספקים מגיעים גם לאזורים סמוכים. נסו להרחיב את החיפוש לכל הארץ, או לבחור קטגוריה אחרת."
+          : "אפשר לנסות מונח כללי יותר, להסיר חלק מהמסננים, או להתחיל מאחת הקטגוריות המבוקשות."}
       </p>
 
-      <div className="mb-8 flex flex-wrap justify-center gap-2">
-        {topLevel.slice(0, 5).map((c) => (
+      <div className="mx-auto mb-7 flex max-w-sm flex-col gap-2.5 sm:max-w-none sm:flex-row sm:justify-center">
+        {hasCity && (
+          <ButtonLink href={widenHref} variant="accent" size="lg" icon={<MapPinned className="h-5 w-5" aria-hidden="true" />}>
+            הרחבת החיפוש לכל הארץ
+          </ButtonLink>
+        )}
+        {hasFilters && (
+          <ButtonLink href={keepQuery} variant={hasCity ? "secondary" : "accent"} size="lg" icon={<RotateCcw className="h-4.5 w-4.5" aria-hidden="true" />}>
+            ניקוי הסינון
+          </ButtonLink>
+        )}
+        {(query || !hasFilters) && (
+          <ButtonLink href="/search" variant="secondary" size="lg">
+            ניקוי החיפוש
+          </ButtonLink>
+        )}
+      </div>
+
+      <p className="mb-3 text-xs font-bold text-ink-500">או התחילו מקטגוריה</p>
+      <div className="flex flex-wrap justify-center gap-2">
+        {topLevel.slice(0, 6).map((c) => (
           <Link
             key={c.slug}
             href={`/category/${c.slug}`}
-            className="rounded-full border border-ink-200 px-4 py-2 text-sm font-medium text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+            className="glass-tint inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-brand-800 transition-colors hover:text-brand-600"
           >
             {c.name}
           </Link>
         ))}
       </div>
-
-      <ButtonLink href="/search" variant="secondary" size="md">
-        ניקוי החיפוש
-      </ButtonLink>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, RotateCcw, SlidersHorizontal, Star, X } from "lucide-react";
 import type { SearchResult } from "@/types/domain";
 import { seedTags } from "@/data/seed";
@@ -50,6 +50,7 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
   const [isPending, startTransition] = useTransition();
   const [mobileOpen, setMobileOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
   useModalLock(mobileOpen);
   useDialogFocus(mobileOpen, sheetRef, () => setMobileOpen(false));
 
@@ -140,7 +141,7 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
               active={activeRating === String(r)}
               onClick={() => setParam("minRating", activeRating === String(r) ? null : String(r))}
             >
-              <Star className="h-3.5 w-3.5 fill-accent-400 text-accent-400" />
+              <Star className="h-3.5 w-3.5 fill-gold-400 text-gold-400" aria-hidden="true" />
               {r}+
             </Chip>
           ))}
@@ -207,12 +208,12 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
         className="hidden lg:block lg:w-[276px] lg:shrink-0"
         aria-label="מסנני חיפוש"
       >
-        <div className="sticky top-[calc(var(--spacing-header)+16px)] max-h-[calc(100vh-var(--spacing-header)-32px)] overflow-y-auto rounded-lg border border-ink-200/70 bg-white p-5">
+        <div className="sticky top-[calc(var(--spacing-header)+16px)] max-h-[calc(100vh-var(--spacing-header)-32px)] overflow-y-auto surface-card p-5">
           <div className="mb-5 flex items-center gap-2 border-b border-ink-100 pb-4">
             <SlidersHorizontal className="h-4.5 w-4.5 text-brand-700" />
             <h2 className="text-sm text-ink-900">סינון תוצאות</h2>
             {activeCount > 0 && (
-              <span className="ms-auto grid h-5 min-w-5 place-items-center rounded-full bg-brand-800 px-1.5 text-2xs font-bold text-white">
+              <span className="aqua-capsule ms-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-2xs font-bold">
                 {activeCount}
               </span>
             )}
@@ -231,7 +232,7 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
         type="button"
         onClick={() => setMobileOpen(true)}
         data-floating-ui
-        className="fixed z-[72] inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-brand-800 px-5 py-3 text-sm font-bold text-white shadow-[0_10px_28px_-6px_rgba(11,59,117,0.6)] transition-transform active:scale-95 lg:hidden"
+        className="glass-strong fixed z-[72] inline-flex min-h-12 -translate-x-1/2 items-center gap-2 rounded-full px-5 text-sm font-bold text-brand-900 transition-transform active:scale-95 lg:hidden"
         /* left פיזי ולא insetInlineStart: ב-RTL הקיצור מתמפה ל-right,
            ואילו translateX(-50%) הוא חסר-כיוון תמיד — הצירוף שלהם
            הזיז את הגלולה חצי-רוחב שמאלה מהמרכז במקום למרכז. */
@@ -240,7 +241,7 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
         <SlidersHorizontal className="h-4 w-4" />
         סינון
         {activeCount > 0 && (
-          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent-400 px-1.5 text-2xs font-bold text-brand-950">
+          <span className="aqua-capsule grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-2xs font-bold">
             {activeCount}
           </span>
         )}
@@ -252,32 +253,48 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-[80] bg-brand-950/50 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-[80] bg-brand-950/35 backdrop-blur-[3px] lg:hidden"
               aria-hidden="true"
             />
             <motion.div
               ref={sheetRef}
               role="dialog" aria-modal="true" aria-label="מסנני חיפוש"
               tabIndex={-1}
-              initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+              initial={{ y: reduced ? 0 : "100%", opacity: reduced ? 0 : 1 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: reduced ? 0 : "100%", opacity: reduced ? 0 : 1 }}
               transition={{ type: "spring", damping: 32, stiffness: 320 }}
-              className="fixed inset-x-0 bottom-0 z-[81] max-h-[86vh] overflow-hidden rounded-t-xl bg-white pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
+              /* max-h ב-dvh ולא vh: בספארי vh כולל את שורת הכתובת, והמגירה
+                 נחתכה מתחת לה. dvh עוקב גם אחרי פתיחת המקלדת. */
+              className="glass-strong fixed inset-x-2 bottom-2 z-[81] flex max-h-[86dvh] flex-col overflow-hidden rounded-[1.75rem] lg:hidden"
+              style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
             >
-              <div className="flex items-center justify-between border-b border-ink-100 p-4">
-                <h2 className="text-base text-ink-900">סינון תוצאות</h2>
+              <span className="mx-auto mt-2.5 h-1.5 w-11 shrink-0 rounded-full bg-brand-200" aria-hidden="true" />
+              <div className="flex items-center justify-between px-4 pb-3 pt-2">
+                <h2 className="font-display text-xl text-brand-900">סינון תוצאות</h2>
                 <button
                   type="button" onClick={() => setMobileOpen(false)}
                   aria-label="סגירת מסננים"
                   data-dialog-autofocus
-                  className="grid h-11 w-11 place-items-center rounded-full text-ink-500 hover:bg-ink-100"
+                  className="glass-tint grid h-11 w-11 place-items-center rounded-full text-brand-800"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
-              <div className="max-h-[calc(86vh-140px)] overflow-y-auto p-4">{content}</div>
-              <div className="border-t border-ink-100 p-4">
-                <Button variant="primary" size="lg" fullWidth onClick={() => setMobileOpen(false)}>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{content}</div>
+              <div className="grid gap-2 border-t border-brand-100/70 p-3">
+                <Button variant="accent" size="lg" fullWidth onClick={() => setMobileOpen(false)}>
                   הצגת {total} תוצאות
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  fullWidth
+                  disabled={activeCount === 0}
+                  onClick={clearAll}
+                  icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+                >
+                  איפוס סינון
                 </Button>
               </div>
             </motion.div>
@@ -378,7 +395,7 @@ export function ActiveFilterChips({
             type="button"
             onClick={() => remove(chip.key, chip.value)}
             aria-label={`הסרת המסנן ${chip.label}`}
-            className="inline-flex h-11 shrink-0 snap-start items-center gap-2 rounded-full border border-brand-200 bg-white px-3.5 text-xs font-bold text-brand-800 shadow-xs transition-colors active:bg-brand-50"
+            className="glass-tint inline-flex h-11 shrink-0 snap-start items-center gap-2 rounded-full px-3.5 text-xs font-bold text-brand-800 transition-colors active:bg-brand-50"
           >
             {chip.label}
             <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -387,7 +404,7 @@ export function ActiveFilterChips({
         <button
           type="button"
           onClick={clear}
-          className="h-11 shrink-0 snap-start px-2 text-xs font-bold text-ink-500"
+          className="h-11 shrink-0 snap-start px-2 text-xs font-bold text-brand-700 underline-offset-2 hover:underline"
         >
           ניקוי הכול
         </button>
@@ -425,8 +442,8 @@ function RadioRow({
       onClick={onSelect}
       aria-pressed={checked}
       className={cn(
-        "flex w-full items-center justify-between gap-2 rounded-xs px-2.5 py-2 text-start text-sm transition-colors",
-        checked ? "bg-brand-50 font-bold text-brand-800" : "text-ink-600 hover:bg-ink-50",
+        "flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3.5 py-2 text-start text-sm transition-colors",
+        checked ? "bg-aqua-50 font-bold text-brand-900 ring-1 ring-aqua-200" : "text-ink-600 hover:bg-brand-50/60",
       )}
     >
       <span className="truncate">{label}</span>
@@ -471,10 +488,10 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+        "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors",
         active
-          ? "border-brand-800 bg-brand-800 text-white"
-          : "border-ink-200 text-ink-600 hover:border-brand-300 hover:bg-brand-50",
+          ? "aqua-capsule border-transparent"
+          : "border-brand-100 bg-white text-ink-700 hover:border-brand-300 hover:bg-brand-50",
       )}
     >
       {children}

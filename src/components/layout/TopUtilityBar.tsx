@@ -7,7 +7,7 @@ import { Phone } from "lucide-react";
  */
 export function TopUtilityBar({ brandName, tagline, phone }: { brandName: string; tagline: string; phone: string }) {
   return (
-    <div className="hidden h-9 items-center bg-brand-950 text-white/70 sm:flex">
+    <div className="hidden h-9 items-center bg-gradient-to-l from-brand-900 via-brand-800 to-brand-900 text-white/75 sm:flex">
       <div className="mx-auto flex w-full max-w-[1480px] items-center justify-between px-4 text-xs sm:px-6 lg:px-8">
         {/* הטלפון ראשון ב-DOM ולכן ראשון בקריאה — בדיוק כמו בהדמיה,
             שבה הוא הפריט הימני ביותר ברצועה. הוא גם הפעולה היחידה
@@ -16,7 +16,7 @@ export function TopUtilityBar({ brandName, tagline, phone }: { brandName: string
           {phone && (
             <a
               href={`tel:${phone}`}
-              className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-white transition-colors hover:text-accent-300"
+              className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-white transition-colors hover:text-aqua-300"
             >
               <Phone className="h-3.5 w-3.5" strokeWidth={2.4} />
               <span dir="ltr">{phone}</span>
@@ -32,7 +32,7 @@ export function TopUtilityBar({ brandName, tagline, phone }: { brandName: string
 
         <div className="flex shrink-0 items-center gap-5">
           <Link href="/faq" className="transition-colors hover:text-white">שאלות נפוצות</Link>
-          <Link href="/contact    " className="transition-colors hover:text-white">מרכז העזרה</Link>
+          <Link href="/contact" className="transition-colors hover:text-white">מרכז העזרה</Link>
         </div>
       </div>
     </div>

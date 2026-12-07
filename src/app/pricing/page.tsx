@@ -21,7 +21,7 @@ export default async function PricingPage() {
   const brand = await getBrandSettings();
 
   return (
-    <div className="bg-ink-50 pb-20">
+    <div className="bg-white pb-20">
       <InteriorHero eyebrow="לבעלי חברות" title="מסלולי פרסום" description="פרופיל בסיסי תמיד ללא עלות. מסלול פרימיום מוסיף נראות במקומות שבהם הלקוחות מחפשים." compact />
       <div className="mx-auto max-w-4xl px-4 pt-10 sm:px-6">
 

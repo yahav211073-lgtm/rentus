@@ -38,3 +38,13 @@ export async function getVisitorHash(): Promise<string> {
 
   return fresh;
 }
+
+/**
+ * כמו getVisitorHash, אבל לא יוצר עוגייה חדשה. למדידת חשיפות פרסום
+ * בלי הסכמת מדידה: אם כבר יש מזהה (למשל ממגבלת קצב של טופס) משתמשים
+ * בו, ואם אין — לא מנפיקים עוגייה רק בשביל ספירה.
+ */
+export async function peekVisitorHash(): Promise<string | null> {
+  const store = await cookies();
+  return store.get(COOKIE)?.value ?? null;
+}

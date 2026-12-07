@@ -40,7 +40,7 @@ export function SortSelect() {
 
   return (
     <div className={cn(
-      "relative inline-flex items-center gap-2 rounded-xs border border-ink-200 bg-white px-3.5 py-2.5",
+      "glass-tint relative inline-flex min-h-11 items-center gap-2 rounded-full px-4",
       isPending && "opacity-60",
     )}>
       <ArrowUpDown className="h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />

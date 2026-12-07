@@ -26,7 +26,7 @@ export async function GuidesSidebar({ className }: { className?: string }) {
 
   return (
     <aside
-      className={`rounded-lg border border-ink-200/80 bg-white p-4 shadow-[0_10px_26px_-18px_rgba(5,25,47,0.45)] ${className ?? ""}`}
+      className={`surface-card p-4 ${className ?? ""}`}
     >
       <h2 className="mb-3 font-display text-lg text-ink-900">מדריכים מומלצים</h2>
 
