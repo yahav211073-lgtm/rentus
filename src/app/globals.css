@@ -709,3 +709,125 @@ html[data-modal="open"] [data-floating-ui] {
   pointer-events: none;
   transition: opacity var(--duration-fast) var(--ease-out-quint);
 }
+
+
+/* ============================================================================
+   מערכת הניהול (.adm) — שפה עיצובית שנדגמה מסרטון הרפרנס (דשבורד "Femly").
+   ----------------------------------------------------------------------------
+   הצבעים נדגמו מפיקסלים בפריים הברור ביותר של הסרטון (ראו DESIGN_SYSTEM.md,
+   סעיף "מערכת הניהול"):
+     רקע האפליקציה   #F1F3F3     כרטיס            #FBFBF9
+     כחול ראשי       #1D459C     כחול בינוני       #5D8DE6
+     נייבי           #183770     נייבי כהה         #112450   כרטיס טיימר #0C1931
+   הטכניקה: דריסת טוקנים בתוך .adm בלבד. כל עמוד ניהול ותיק משתמש במחלקות
+   של brand, ink ו-radius ולכן מקבל את המראה החדש בלי לגעת בו, והאתר
+   הציבורי לא מושפע בכלל (המשתנים מוגדרים על הקונטיינר, לא על :root).
+   ============================================================================ */
+.adm {
+  --adm-bg: #F1F3F3;
+  --adm-card: #FBFBF9;
+  --adm-line: #E4E7E7;
+  --adm-ink: #101828;
+  --adm-muted: #8A9393;
+  --adm-blue: #1D459C;
+  --adm-blue-mid: #5D8DE6;
+  --adm-navy: #183770;
+  --adm-navy-deep: #112450;
+  --adm-night: #0C1931;
+  --adm-radius-card: 20px;
+  --adm-shadow-card: 0 1px 0 rgb(255 255 255 / .9) inset, 0 1px 2px rgb(16 24 40 / .03), 0 8px 24px -12px rgb(16 24 40 / .06);
+
+  --color-brand-50:  #EEF3FD;
+  --color-brand-100: #DCE6FB;
+  --color-brand-200: #BCD0F7;
+  --color-brand-300: #8FB0F0;
+  --color-brand-400: #5D8DE6;
+  --color-brand-500: #3A68C9;
+  --color-brand-600: #1D459C;
+  --color-brand-700: #1D459C;
+  --color-brand-800: #183770;
+  --color-brand-900: #112450;
+  --color-brand-950: #0C1931;
+
+  --color-ink-50:  #F1F3F3;
+  --color-ink-100: #EAEDED;
+  --color-ink-200: #E0E4E4;
+  --color-ink-300: #C9CFCF;
+  --color-ink-400: #8A9393;
+  --color-ink-500: #667070;
+  --color-ink-600: #4A5454;
+  --color-ink-700: #333C3C;
+  --color-ink-800: #1D2525;
+  --color-ink-900: #101828;
+
+  --radius-xs: 10px;
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / .04);
+  --shadow-md: 0 8px 24px -12px rgb(16 24 40 / .10);
+  --shadow-lg: 0 18px 40px -16px rgb(16 24 40 / .18);
+
+  --font-display: var(--font-jakarta), var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
+
+  background: var(--adm-bg);
+  color: var(--adm-ink);
+  font-family: var(--font-sans);
+}
+/* כותרות הניהול במשקל 600-700 (בלי Secular One הכבד) */
+.adm h1, .adm h2, .adm h3, .adm .font-display { font-weight: 700; letter-spacing: -.01em; }
+
+/* כרטיס — #FBFBF9, רדיוס 20, בלי מסגרת כהה, צל רך מאוד */
+.adm-card {
+  background: var(--adm-card);
+  border-radius: var(--adm-radius-card);
+  box-shadow: var(--adm-shadow-card);
+}
+.adm-card-navy {
+  background: linear-gradient(135deg, #183770 0%, #112450 100%);
+  color: #fff;
+  border-radius: var(--adm-radius-card);
+  box-shadow: 0 14px 28px -14px rgb(17 36 80 / .55);
+}
+.adm-card-night { background: var(--adm-night); color: #fff; border-radius: var(--adm-radius-card); }
+
+/* כפתורי גלולה: מלא (גרדיאנט נייבי כמו ב"Add Project") ומסגרת */
+.adm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; padding: 0 1.25rem; border-radius: 999px;
+  font-size: .8125rem; font-weight: 600; white-space: nowrap;
+  transition: transform .15s var(--ease-out-quint), box-shadow .2s, background-color .2s, border-color .2s;
+}
+.adm-btn:active { transform: scale(.97); }
+.adm-btn-primary {
+  color: #fff; background: linear-gradient(180deg, #1D459C 0%, #112450 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 8px 18px -8px rgb(17 36 80 / .6);
+}
+.adm-btn-primary:hover { background: linear-gradient(180deg, #2A55B8 0%, #183770 100%); }
+.adm-btn-outline { color: var(--adm-ink); background: transparent; border: 1.5px solid #1D2525; }
+.adm-btn-outline:hover { background: #fff; }
+
+/* פסי גלולה מקווקווים (עמודות לא-פעילות ב"Project Analytics") */
+.adm-hatch {
+  background-color: #E4E7E7;
+  background-image: repeating-linear-gradient(135deg, rgb(16 24 40 / .38) 0 1.2px, transparent 1.2px 4.5px);
+}
+.adm-focus:focus-visible, .adm :focus-visible { outline: 3px solid var(--adm-blue-mid); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .adm *, .adm *::before, .adm *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* אנימציות טעינה של גרפי הניהול */
+@keyframes adm-reveal { from { width: 0; } }
+@keyframes adm-dash-in { from { stroke-dasharray: 0 1000; } }
+@keyframes adm-rise { from { opacity: 0; transform: translateY(14px) scaleY(.6); transform-origin: bottom; } }
+@keyframes adm-fade-up { from { opacity: 0; transform: translateY(10px); } }
+.adm-reveal { animation: adm-reveal 1s var(--ease-out-quint); }
+.adm-dash { animation: adm-dash-in 1s var(--ease-out-quint); }
+.adm-pillbar { animation: adm-rise .7s var(--ease-out-quint) backwards; }
+.adm-enter { animation: adm-fade-up .5s var(--ease-out-quint) backwards; }
