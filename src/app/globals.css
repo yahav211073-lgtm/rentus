@@ -248,7 +248,7 @@
   :root {
     /* רקע שמנת בהיר, כמו בהדמיות: הכרטיסים הלבנים יושבים עליו
        ומקבלים גוף בלי מסגרות כבדות. */
-    --page-bg: #F6F4F0;
+    --page-bg: #F1F3F8;
     --page-fg: var(--color-ink-900);
     --surface: #ffffff;
     --surface-muted: var(--color-ink-100);
@@ -284,7 +284,11 @@
   }
 
   body {
-    background: var(--page-bg);
+    background:
+      radial-gradient(900px 520px at 85% -8%, rgb(205 220 247 / 0.65), transparent 70%),
+      radial-gradient(800px 480px at 5% 30%, rgb(231 222 245 / 0.55), transparent 70%),
+      var(--page-bg);
+    background-attachment: fixed;
     color: var(--page-fg);
     font-family: var(--font-sans);
     font-size: var(--text-base);
@@ -493,10 +497,10 @@ html[data-cursor="big"], html[data-cursor="big"] * {
   /* כרטיס תוכן על הרקע הלבן: אטום (טקסט ארוך), עם מסגרת כחלחלה
      דקה וצל הזכוכית — אותה משפחה כמו הסרגלים, בלי עלות טשטוש. */
   .surface-card {
-    background: #fff;
-    border: 1px solid rgb(12 29 64 / 0.06);
-    border-radius: 1.25rem;
-    box-shadow: 0 1px 2px rgb(12 29 64 / 0.04), 0 10px 24px -16px rgb(12 29 64 / 0.22);
+    background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.88));
+    border: 1px solid rgb(255 255 255 / 0.9);
+    border-radius: 1.75rem;
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(12 29 64 / 0.04), 0 18px 40px -22px rgb(12 29 64 / 0.28);
   }
 
   /* שדה טופס בגימור זכוכית: לבן חלבי, מסגרת כחלחלה, וטבעת טורקיז

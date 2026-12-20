@@ -66,7 +66,7 @@ export function MobileTabBar({
     >
       <ul
         className={cn(
-          "glass-strong pointer-events-auto mx-auto flex max-w-md items-stretch justify-between rounded-full p-1.5",
+          "pointer-events-auto mx-auto flex max-w-md items-stretch justify-between rounded-full bg-navy-deep/95 p-1.5 shadow-[0_18px_40px_-12px_rgb(5_12_28/0.6)] ring-1 ring-white/10 backdrop-blur-xl",
           "transition-[height,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           compact ? "h-[52px] translate-y-1" : "h-[62px]",
         )}
@@ -86,14 +86,14 @@ export function MobileTabBar({
                 className={cn(
                   "relative flex w-full flex-col items-center justify-center gap-0.5 rounded-full text-2xs font-bold",
                   "transition-[color,transform] duration-200 active:scale-[0.94]",
-                  active ? "text-accent-600" : "text-brand-800/70",
+                  active ? "text-white" : "text-white/60",
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="tabbar-capsule"
                     transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 460, damping: 36 }}
-                    className="absolute inset-0 rounded-full bg-accent-50 ring-1 ring-accent-100"
+                    className="absolute inset-0 rounded-full bg-white/15 ring-1 ring-white/20"
                     aria-hidden="true"
                   />
                 )}

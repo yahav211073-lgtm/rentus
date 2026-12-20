@@ -35,12 +35,12 @@ export async function CategoryRail() {
             שהחברות המומלצות יופיעו כבר בגלילה הראשונה. מ-lg רשת של שש. */}
         <ul className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 pt-1">
           {categories.map((cat, i) => (
-            <li key={cat.id} className={`w-[7.75rem] shrink-0 snap-start sm:w-40 lg:w-auto ${i >= 6 ? "lg:hidden" : ""}`}>
+            <li key={cat.id} className={`w-[4.9rem] shrink-0 snap-start sm:w-28 lg:w-auto ${i >= 6 ? "lg:hidden" : ""}`}>
               <Link
                 href={`/category/${cat.slug}`}
-                className="group surface-card flex h-full flex-col overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-lg)] motion-reduce:transform-none"
+                className="group flex h-full flex-col items-center gap-2 lg:rounded-[1.75rem] lg:bg-white lg:shadow-[0_18px_40px_-22px_rgb(12_29_64/0.28)] lg:items-stretch lg:gap-0 lg:overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-1 lg:hover:shadow-[var(--shadow-lg)] motion-reduce:transform-none"
               >
-                <span className="relative block aspect-[4/3] w-full overflow-hidden bg-brand-50">
+                <span className="relative block aspect-square w-[4.25rem] overflow-hidden rounded-full bg-white shadow-[0_8px_20px_-10px_rgb(12_29_64/0.35)] ring-1 ring-white sm:w-20 lg:aspect-[4/3] lg:w-full lg:rounded-none lg:shadow-none lg:ring-0">
                   {cat.imageUrl ? (
                     <Image
                       src={cat.imageUrl}
@@ -55,9 +55,9 @@ export async function CategoryRail() {
                     </span>
                   )}
                 </span>
-                <span className="flex min-h-11 items-center gap-1.5 px-2.5 py-2 sm:gap-2 sm:px-3 sm:py-3">
-                  <CategoryIcon name={cat.icon} className="hidden h-5 w-5 shrink-0 text-brand-800 sm:block" />
-                  <span className="line-clamp-2 min-w-0 flex-1 text-xs font-bold leading-tight text-ink-900 sm:text-base">{cat.name}</span>
+                <span className="flex items-start justify-center gap-1.5 text-center lg:min-h-11 lg:items-center lg:justify-start lg:px-3 lg:py-3 lg:text-start">
+                  <CategoryIcon name={cat.icon} className="hidden h-5 w-5 shrink-0 text-brand-800 lg:block" />
+                  <span className="line-clamp-2 min-w-0 text-[11px] font-bold leading-tight text-ink-800 sm:text-xs lg:text-base lg:flex-1">{cat.name}</span>
                 </span>
               </Link>
             </li>
