@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowRight, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { ArticleCover } from "@/components/home/BlogSection";
@@ -37,6 +37,7 @@ export default async function ArticlePage({ params }: Props) {
   const slug = decodeParam(rawSlug);
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
+  if (article.isNews) permanentRedirect(`/news/${encodeURIComponent(article.slug)}`);
 
   const related = (await getArticles(4)).filter((a) => a.slug !== slug).slice(0, 3);
   const paragraphs = article.content ?? [];

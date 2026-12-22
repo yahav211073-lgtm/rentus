@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import { resolveImageField } from "@/lib/uploads";
+import { checkWebUrl, resolveImageField } from "@/lib/uploads";
 import { estimateReadingMinutes } from "@/lib/repo/articles";
+import { starterNews } from "@/data/news";
+import { NEWS_CATEGORY, NEWS_IMPORTED_KEY, sourceLine } from "@/lib/news";
 import { slugify } from "@/lib/utils";
 
 /**
@@ -19,7 +21,49 @@ function refresh(slug?: string) {
   revalidatePath("/admin");
   revalidatePath("/blog");
   revalidatePath("/");
-  if (slug) revalidatePath(`/blog/${slug}`);
+  revalidatePath("/admin/news");
+  revalidatePath("/news");
+  revalidatePath("/sitemap.xml");
+  if (slug) {
+    revalidatePath(`/blog/${slug}`);
+    revalidatePath(`/news/${slug}`);
+  }
+}
+
+type Admin = NonNullable<ReturnType<typeof createSupabaseAdminClient>>;
+
+/** מזהה קטגוריית החדשות; נוצרת אם המיגרציה שיוצרת אותה לא רצה. */
+async function newsCategoryId(supabase: Admin): Promise<string | null> {
+  const find = () => supabase.from("article_categories").select("id").eq("slug", NEWS_CATEGORY.slug).maybeSingle();
+  const { data } = await find();
+  if (data) return data.id;
+  await supabase.from("article_categories").insert(NEWS_CATEGORY);
+  return (await find()).data?.id ?? null;
+}
+
+/** מעביר את כתבות הפתיחה למסד. בטוח להרצה חוזרת: slug קיים לא נדרס. */
+export async function importStarterNews(): Promise<{ ok: boolean; error?: string }> {
+  const user = await requireStaff();
+  const supabase = createSupabaseAdminClient();
+  if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
+  const categoryId = await newsCategoryId(supabase);
+  if (!categoryId) return { ok: false, error: "לא ניתן ליצור קטגוריית חדשות." };
+
+  const { error } = await supabase.from("articles").upsert(
+    starterNews.map((n) => ({
+      slug: n.slug, title: n.title, excerpt: n.excerpt, content: n.content, category_id: categoryId,
+      status: "published", published_at: n.publishedAt, reading_min: n.readingMin, cover_alt: n.title,
+    })),
+    { onConflict: "slug", ignoreDuplicates: true },
+  );
+  if (error) return { ok: false, error: error.message };
+
+  const { error: flagError } = await supabase.from("settings").upsert(
+    { key: NEWS_IMPORTED_KEY, group_name: "content", value: { imported: true }, is_public: true, updated_by: user.id },
+    { onConflict: "key" },
+  );
+  refresh();
+  return flagError ? { ok: false, error: flagError.message } : { ok: true };
 }
 
 function paragraphsFrom(raw: unknown): string[] {
@@ -29,19 +73,32 @@ function paragraphsFrom(raw: unknown): string[] {
     .filter(Boolean);
 }
 
-async function buildPayload(formData: FormData) {
+async function buildPayload(supabase: Admin, formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   if (!title) return { error: "כותרת היא שדה חובה." } as const;
 
   const content = paragraphsFrom(formData.get("content"));
   if (content.length === 0) return { error: "תוכן המאמר ריק." } as const;
 
+  const isNews = formData.get("section") === "news";
+  if (isNews && formData.get("sourceUrl")) {
+    const url = checkWebUrl(formData.get("sourceUrl"));
+    if (!url.ok) return { error: url.error } as const;
+    if (url.url) {
+      const name = String(formData.get("sourceName") ?? "").trim() || new URL(url.url).hostname;
+      content.push(sourceLine({ name, url: url.url }));
+    }
+  }
+
   const cover = await resolveImageField(formData, {
     fileKey: "cover", urlKey: "__none__", clearKey: "coverClear", folder: "articles",
   });
   if (!cover.ok) return { error: cover.error } as const;
 
-  const categoryId = String(formData.get("categoryId") ?? "") || null;
+  const categoryId = isNews
+    ? await newsCategoryId(supabase)
+    : String(formData.get("categoryId") ?? "") || null;
+  if (isNews && !categoryId) return { error: "לא ניתן ליצור קטגוריית חדשות." } as const;
   const status = String(formData.get("status") ?? "draft");
 
   const payload: Record<string, unknown> = {
@@ -70,7 +127,7 @@ export async function createArticle(formData: FormData) {
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
-  const built = await buildPayload(formData);
+  const built = await buildPayload(supabase, formData);
   if ("error" in built) return { ok: false, error: built.error };
 
   const { published_at_if_missing, ...payload } = built.payload;
@@ -92,7 +149,7 @@ export async function updateArticle(id: string, formData: FormData) {
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
-  const built = await buildPayload(formData);
+  const built = await buildPayload(supabase, formData);
   if ("error" in built) return { ok: false, error: built.error };
 
   const { published_at_if_missing, ...payload } = built.payload;

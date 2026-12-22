@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { seedArticles, seedBusinesses, seedCategories, seedCities } from "@/data/seed";
+import { getNews } from "@/lib/repo/articles";
 import { env } from "@/lib/env";
 
 /**
@@ -16,7 +17,9 @@ import { env } from "@/lib/env";
  * כשמספר העסקים יעבור 50,000 (המגבלה של גוגל לקובץ יחיד) צריך
  * לפצל לאינדקס מפות אתר. הפיצול הטבעי הוא לפי קטגוריה ראשית.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = env.siteUrl;
   const now = new Date();
 
@@ -70,5 +73,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  return [...staticPages, ...categories, ...cityLandings, ...businesses, ...articles];
+  const news: MetadataRoute.Sitemap = (await getNews()).map((n) => ({
+    url: `${base}/news/${encodeURIComponent(n.slug)}`,
+    lastModified: n.publishedAt ? new Date(n.publishedAt) : now,
+    changeFrequency: "yearly" as const,
+    priority: 0.5,
+  }));
+
+  return [...staticPages, ...categories, ...cityLandings, ...businesses, ...articles, ...news];
 }

@@ -4,14 +4,14 @@ import { SectionHeader } from "@/components/home/SectionHeader";
 import { ArticleCover } from "@/components/home/BlogSection";
 import { getArticles } from "@/lib/repo/articles";
 
-/** מדריכים מומלצים — פס גלילה נמוך בתחתית עמוד הבית, אחרי החברות. */
+/** מדריכים מומלצים — פס גלילה נמוך אחרי שתי שורות החברות. מאמר שסומן "מודגש" בניהול מוצג ראשון. */
 export async function GuidesStrip() {
-  const articles = (await getArticles()).slice(0, 6);
+  const articles = (await getArticles()).sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured)).slice(0, 6);
   if (articles.length === 0) return null;
 
   return (
     <section aria-labelledby="guides">
-      <SectionHeader id="guides" title="מדריכים מומלצים" href="/blog" linkLabel="לכל המדריכים" />
+      <SectionHeader id="guides" title="מאמרים מומלצים" href="/blog" linkLabel="לכל המאמרים" />
       <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:px-1">
           {articles.map((a) => (
             <li key={a.id} className="w-[16.5rem] shrink-0 snap-start lg:w-auto">

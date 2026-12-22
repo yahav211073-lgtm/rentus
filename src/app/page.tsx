@@ -25,8 +25,8 @@ import type { BusinessCard } from "@/types/domain";
 /**
  * עמוד הבית — מסך של מרקטפלייס, לא דף שיווקי.
  *
- * חיפוש → פס קטגוריות → באנר → חברות מומלצות → כל החברות → מודעה →
- * חיפוש לפי קטגוריה → ביקורות ומדריכים → הצטרפות.
+ * חיפוש → פס קטגוריות → באנר → חברות מומלצות → כל החברות → מאמרים →
+ * מודעה → חיפוש לפי קטגוריה → ביקורות → הצטרפות.
  *
  * סקשן בלי תוכן אמיתי לא מרונדר. משבצות הפרסום נשלטות מהניהול לפי
  * placementKey: home_sidebar אחרי שתי שורות החברות, home_cta ו-side_* אחרי הקטגוריות.
@@ -110,9 +110,11 @@ export default async function HomePage() {
               <CompanyCarousel id="all" businesses={allBusinesses} ariaLabel="כל החברות" />
             </section>
           )}
+          {/* אחרי שתי השורות ולא ביניהן: מאמר באמצע קוטע את הבחירה בחברה. */}
+          <GuidesStrip />
         </div>
 
-        {/* המודעה מתחת לשתי השורות: רצועה במובייל, ובדסקטופ הקריאייטיב
+        {/* המודעה מתחת לשורות: רצועה במובייל, ובדסקטופ הקריאייטיב
             המלא לצד החיפוש לפי קטגוריה. */}
         <div className="mt-2 grid gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="lg:order-2"><AdSlot banner={adSidebar} mobileCompact /></div>
@@ -129,7 +131,6 @@ export default async function HomePage() {
 
         <div className="mt-6 space-y-9 lg:mt-12 lg:space-y-14">
           <ReviewsSection />
-          <GuidesStrip />
           <OwnerCta />
         </div>
       </div>

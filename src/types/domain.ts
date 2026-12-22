@@ -189,6 +189,8 @@ export interface Article {
   authorName?: string | null;
   readingMin?: number | null;
   publishedAt?: string | null;
+  isNews?: boolean;
+  isFeatured?: boolean;
 }
 
 export interface FaqItem {

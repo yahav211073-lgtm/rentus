@@ -1,5 +1,7 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { ArticlesManager, type AdminArticle } from "@/components/admin/ArticlesManager";
+import { ArticlesManager } from "@/components/admin/ArticlesManager";
+import { NEWS_CATEGORY } from "@/lib/news";
+import { ADMIN_ARTICLE_SELECT, toAdminArticle } from "@/lib/repo/admin-articles";
 
 export const metadata = { title: "ניהול מאמרים", robots: { index: false, follow: false } };
 
@@ -10,26 +12,15 @@ export default async function AdminArticlesPage() {
   const [{ data: articles }, { data: categories }] = await Promise.all([
     supabase
       .from("articles")
-      .select("id, slug, title, excerpt, content, cover_url, cover_alt, status, is_featured, reading_min, published_at, category_id")
+      .select(ADMIN_ARTICLE_SELECT)
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("article_categories").select("id, name").order("sort_order"),
+    supabase.from("article_categories").select("id, name, slug").order("sort_order"),
   ]);
 
-  const items: AdminArticle[] = (articles ?? []).map((a) => ({
-    id: a.id,
-    slug: a.slug,
-    title: a.title,
-    excerpt: a.excerpt,
-    content: Array.isArray(a.content) ? (a.content as string[]) : [],
-    coverUrl: a.cover_url,
-    coverAlt: a.cover_alt,
-    status: a.status,
-    isFeatured: a.is_featured,
-    readingMin: a.reading_min,
-    publishedAt: a.published_at,
-    categoryId: a.category_id,
-  }));
+  /* חדשות מנוהלות בנפרד ב-/admin/news */
+  const newsId = categories?.find((c) => c.slug === NEWS_CATEGORY.slug)?.id;
+  const items = (articles ?? []).map(toAdminArticle).filter((a) => !newsId || a.categoryId !== newsId);
 
   return (
     <div>
@@ -37,7 +28,7 @@ export default async function AdminArticlesPage() {
       <p className="mb-6 text-sm text-ink-500">
         מאמר במצב ״מפורסם״ מופיע מיד ב-/blog ובעמוד הבית. טיוטה נשמרת אבל אינה גלויה לגולשים.
       </p>
-      <ArticlesManager articles={items} categories={categories ?? []} />
+      <ArticlesManager articles={items} categories={(categories ?? []).filter((c) => c.id !== newsId)} />
     </div>
   );
 }

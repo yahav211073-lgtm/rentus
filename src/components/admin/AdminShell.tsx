@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight, BarChart3, Bell, Briefcase, FileText, LayoutDashboard, LayoutGrid, LogOut, Megaphone,
-  Menu, MessageCircle, MessageSquareQuote, Search, Settings, Star, Users, X,
+  Menu, MessageCircle, MessageSquareQuote, Newspaper, Search, Settings, Star, Users, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDialogFocus, useModalLock } from "@/lib/hooks/modal";
@@ -28,7 +28,8 @@ const MENU: Item[] = [
   { href: "/admin/categories", label: "קטגוריות וערים", icon: LayoutGrid },
   { href: "/admin/leads", label: "פניות", icon: MessageCircle, badge: "leads" },
   { href: "/admin/ads", label: "מודעות ובאנרים", icon: Megaphone },
-  { href: "/admin/articles", label: "תוכן האתר", icon: FileText },
+  { href: "/admin/articles", label: "מאמרים ומדריכים", icon: FileText },
+  { href: "/admin/news", label: "חדשות ההשכרה", icon: Newspaper },
   { href: "/admin/reviews", label: "ביקורות עסקים", icon: MessageSquareQuote, badge: "reviews" },
   { href: "/admin/testimonials", label: "ביקורות על האתר", icon: Star, badge: "testimonials" },
   { href: "/admin/analytics", label: "אנליטיקה", icon: BarChart3 },

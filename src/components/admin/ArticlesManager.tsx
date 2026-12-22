@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ExternalLink, FileText, ImageOff, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { splitSource } from "@/lib/news";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { createArticle, deleteArticle, setArticleStatus, updateArticle } from "@/app/admin/articles/actions";
 
@@ -21,6 +22,12 @@ export interface AdminArticle {
   publishedAt: string | null;
   categoryId: string | null;
 }
+
+type Section = "guides" | "news";
+const COPY = {
+  guides: { one: "מאמר", create: "מאמר חדש", createCta: "יצירת מאמר", empty: "עדיין אין מאמרים", hint: "המאמר הראשון שתפרסמו יופיע גם בעמוד הבית.", path: "/blog" },
+  news: { one: "כתבה", create: "כתבה חדשה", createCta: "יצירת כתבה", empty: "עדיין אין כתבות בניהול", hint: "כתבה שתפרסמו תופיע בעמוד חדשות ההשכרה.", path: "/news" },
+} as const;
 
 interface ArticleCategory { id: string; name: string }
 
@@ -45,8 +52,9 @@ const STATUS_TONE: Record<string, string> = {
  * שבורה, לא פיצ'ר.
  */
 export function ArticlesManager({
-  articles, categories,
-}: { articles: AdminArticle[]; categories: ArticleCategory[] }) {
+  articles, categories, section = "guides",
+}: { articles: AdminArticle[]; categories: ArticleCategory[]; section?: Section }) {
+  const copy = COPY[section];
   const [editing, setEditing] = useState<AdminArticle | "new" | null>(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +80,7 @@ export function ArticlesManager({
         <ArticleForm
           article={editing === "new" ? null : editing}
           categories={categories}
+          section={section}
           pending={pending}
           onCancel={() => setEditing(null)}
           onSubmit={(fd) =>
@@ -90,7 +99,7 @@ export function ArticlesManager({
             icon={<Plus className="h-4 w-4" />}
             onClick={() => setEditing("new")}
           >
-            מאמר חדש
+            {copy.create}
           </Button>
         </div>
       )}
@@ -98,8 +107,8 @@ export function ArticlesManager({
       {articles.length === 0 ? (
         <div className="rounded-lg border border-dashed border-ink-300 bg-white px-6 py-16 text-center">
           <FileText className="mx-auto mb-3 h-8 w-8 text-ink-300" aria-hidden="true" />
-          <p className="font-display text-lg font-bold text-ink-800">עדיין אין מאמרים</p>
-          <p className="mt-1 text-sm text-ink-500">המאמר הראשון שתפרסמו יופיע גם בעמוד הבית.</p>
+          <p className="font-display text-lg font-bold text-ink-800">{copy.empty}</p>
+          <p className="mt-1 text-sm text-ink-500">{copy.hint}</p>
         </div>
       ) : (
         <ul className="space-y-3">
@@ -137,9 +146,9 @@ export function ArticlesManager({
               <div className="flex shrink-0 items-center gap-1.5">
                 {a.status === "published" && (
                   <Link
-                    href={`/blog/${a.slug}`}
+                    href={`${copy.path}/${a.slug}`}
                     target="_blank"
-                    aria-label="צפייה במאמר באתר"
+                    aria-label={`צפייה באתר: ${a.title}`}
                     className="grid h-9 w-9 place-items-center rounded-xs border border-ink-200 text-ink-500 transition-colors hover:border-brand-300 hover:text-brand-700"
                   >
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -185,22 +194,27 @@ export function ArticlesManager({
 }
 
 function ArticleForm({
-  article, categories, pending, onCancel, onSubmit,
+  article, categories, section, pending, onCancel, onSubmit,
 }: {
+  section: Section;
   article: AdminArticle | null;
   categories: ArticleCategory[];
   pending: boolean;
   onCancel: () => void;
   onSubmit: (fd: FormData) => void;
 }) {
+  const copy = COPY[section];
+  const isNews = section === "news";
+  const { body, source } = splitSource(article?.content);
   return (
     <form
       action={onSubmit}
       className="rounded-lg border border-brand-200 bg-white p-5 shadow-sm"
     >
+      <input type="hidden" name="section" value={section} />
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-display text-base text-ink-900">
-          {article ? "עריכת מאמר" : "מאמר חדש"}
+          {article ? `עריכת ${copy.one}` : copy.create}
         </h2>
         <button
           type="button"
@@ -231,6 +245,7 @@ function ArticleForm({
           />
         </Field>
 
+        {!isNews && (
         <Field label="קטגוריה">
           <select
             name="categoryId"
@@ -241,6 +256,7 @@ function ArticleForm({
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>
+        )}
 
         <Field label="סטטוס">
           <select
@@ -269,20 +285,30 @@ function ArticleForm({
         </Field>
 
         <Field
-          label="תוכן המאמר"
+          label={isNews ? "תוכן הכתבה" : "תוכן המאמר"}
           required
           hint="שורה ריקה מפרידה בין פסקאות. זמן הקריאה מחושב אוטומטית."
           className="sm:col-span-2"
         >
           <textarea
             name="content"
-            defaultValue={article?.content.join("\n\n") ?? ""}
+            defaultValue={(isNews ? body : article?.content ?? []).join("\n\n")}
             required
             rows={14}
             className="w-full rounded-xs border border-ink-200 px-3.5 py-3 text-base leading-relaxed outline-none focus:border-brand-400"
           />
         </Field>
 
+        {isNews ? (
+          <>
+            <Field label="שם המקור" hint="למשל: כלכליסט. לא חובה">
+              <input name="sourceName" defaultValue={source?.name} className="h-11 w-full rounded-xs border border-ink-200 px-3.5 text-base outline-none focus:border-brand-400" />
+            </Field>
+            <Field label="קישור לכתבת המקור" hint="יוצג ככפתור בסוף הכתבה">
+              <input name="sourceUrl" type="url" dir="ltr" defaultValue={source?.url} className="h-11 w-full rounded-xs border border-ink-200 px-3.5 text-base outline-none focus:border-brand-400" />
+            </Field>
+          </>
+        ) : (
         <label className="flex items-center gap-2 text-sm font-semibold text-ink-700 sm:col-span-2">
           <input
             type="checkbox"
@@ -290,13 +316,14 @@ function ArticleForm({
             defaultChecked={article?.isFeatured}
             className="h-4 w-4 accent-brand-700"
           />
-          מאמר מודגש
+          מאמר מומלץ — מוצג ראשון בעמוד הבית
         </label>
+        )}
       </div>
 
       <div className="mt-5 flex gap-2">
         <Button type="submit" variant="primary" size="md" loading={pending}>
-          {article ? "שמירת שינויים" : "יצירת מאמר"}
+          {article ? "שמירת שינויים" : copy.createCta}
         </Button>
         <Button type="button" variant="ghost" size="md" onClick={onCancel}>ביטול</Button>
       </div>

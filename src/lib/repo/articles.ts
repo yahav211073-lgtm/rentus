@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import { NEWS_CATEGORY, NEWS_IMPORTED_KEY } from "@/lib/news";
+import { starterNews } from "@/data/news";
 import type { Article } from "@/types/domain";
 
 /**
@@ -23,7 +25,7 @@ type Row = any;
 const SELECT = `
   id, slug, title, excerpt, content, cover_url, cover_alt,
   reading_min, published_at, status, is_featured,
-  category:article_categories(name),
+  category:article_categories(name, slug),
   author:profiles(full_name)
 `;
 
@@ -43,31 +45,56 @@ function mapArticle(row: Row): Article {
     coverUrl: row.cover_url,
     coverAlt: row.cover_alt ?? row.title,
     categoryName: row.category?.name ?? null,
+    isNews: row.category?.slug === NEWS_CATEGORY.slug,
+    isFeatured: Boolean(row.is_featured),
     authorName: row.author?.full_name ?? null,
     readingMin: row.reading_min,
     publishedAt: row.published_at,
   };
 }
 
-/**
- * עטוף ב-cache(): נקרא גם מהעמוד שמארח את GuidesSidebar (כדי לדעת
- * אם להציג את הסקשן בכלל) וגם מ-GuidesSidebar עצמו — בלי דה-דופליקציה
- * זו אותה שאילתה רצה פעמיים ברצף.
- */
-export const getArticles = cache(async (limit = 24): Promise<Article[]> => {
-  if (!isSupabaseConfigured) return [];
-  const supabase = createSupabasePublicClient();
-  if (!supabase) return [];
-
-  const { data } = await supabase
-    .from("articles")
-    .select(SELECT)
-    .eq("status", "published")
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .limit(limit);
-
-  return (data ?? []).map(mapArticle);
+const getNewsCategoryId = cache(async (): Promise<string | null> => {
+  const { data } = await createSupabasePublicClient()!
+    .from("article_categories").select("id").eq("slug", NEWS_CATEGORY.slug).maybeSingle();
+  return data?.id ?? null;
 });
+
+async function getPublished(section: "guides" | "news", limit: number): Promise<Article[]> {
+  const supabase = isSupabaseConfigured ? createSupabasePublicClient() : null;
+  if (!supabase) return [];
+  const newsId = await getNewsCategoryId();
+  if (section === "news" && !newsId) return [];
+
+  let query = supabase.from("articles").select(SELECT).eq("status", "published");
+  if (section === "news") query = query.eq("category_id", newsId!);
+  else if (newsId) query = query.or(`category_id.is.null,category_id.neq.${newsId}`);
+
+  const { data } = await query.order("published_at", { ascending: false, nullsFirst: false }).limit(limit);
+  return (data ?? []).map(mapArticle);
+}
+
+/** מדריכים בלבד. חדשות מוצגות ב-/news. */
+export const getArticles = cache((limit = 24) => getPublished("guides", limit));
+
+/** כתבות הפתיחה מוצגות עד שהמנהל מעביר אותן לניהול ב-/admin/news. */
+const getStarterNews = cache(async (): Promise<Article[]> => {
+  const supabase = isSupabaseConfigured ? createSupabasePublicClient() : null;
+  if (!supabase) return starterNews;
+  const { data, error } = await supabase.from("settings").select("key").eq("key", NEWS_IMPORTED_KEY).maybeSingle();
+  return data || error ? [] : starterNews;
+});
+
+export const getNews = cache(async (): Promise<Article[]> => {
+  const [live, starter] = await Promise.all([getPublished("news", 60), getStarterNews()]);
+  return [...live, ...starter.filter((s) => !live.some((a) => a.slug === s.slug))]
+    .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
+});
+
+export async function getNewsBySlug(slug: string): Promise<Article | null> {
+  const article = await getArticleBySlug(slug);
+  if (article) return article.isNews ? article : null;
+  return (await getStarterNews()).find((n) => n.slug === slug) ?? null;
+}
 
 /**
  * עטוף ב-cache(): נקרא גם מ-generateMetadata וגם מגוף העמוד
