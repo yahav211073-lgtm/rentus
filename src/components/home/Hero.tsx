@@ -48,13 +48,13 @@ export function Hero({
 
           {/* הבמה: בהירה וטיפוגרפית (בהשראת ההירו של Yelp/Houzz) — כותרת
               גדולה, חיפוש גדול, ותמונה בצורת קשת בצד בדסקטופ. */}
-          <div className="relative isolate overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_70px_-40px_rgb(12_29_64/0.35)] ring-1 ring-white">
+          <div className="relative isolate overflow-hidden rounded-[2rem] surface-card">
             <div aria-hidden="true" className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full bg-brand-100/70 blur-3xl" />
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 start-10 h-64 w-64 rounded-full bg-accent-100/60 blur-3xl" />
 
             <div className="relative grid items-center gap-8 px-5 pb-6 pt-8 sm:px-10 sm:pb-10 sm:pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 lg:px-14 lg:py-14">
               <div>
-                <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700">
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-navy-deep px-3 py-1.5 text-xs font-bold text-white">
                   <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                   האינדקס המוביל להשכרות בישראל
                 </p>
