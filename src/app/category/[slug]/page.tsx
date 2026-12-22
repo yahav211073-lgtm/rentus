@@ -96,7 +96,7 @@ export default async function CategoryPage({
     .slice(0, 8);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pb-4 pt-1.5 sm:px-6 lg:px-8 lg:pt-6">
+    <div className="mx-auto max-w-[1200px] px-4 pb-4 pt-1.5 sm:px-6 lg:px-8 lg:pt-6">
       <JsonLd category={category.name} slug={category.slug} count={result.total} />
       <ScrollMemory />
 

@@ -43,11 +43,11 @@ export function CategoryRail({
 
   return (
     <nav aria-label="קטגוריות">
-      <ul ref={listRef} className="no-scrollbar -mx-4 flex gap-2 border-b border-ink-200 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:gap-3 lg:px-0">
+      <ul ref={listRef} className="no-scrollbar -mx-4 flex gap-2 border-b border-ink-200 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:justify-center lg:gap-x-1 lg:gap-y-2 lg:overflow-visible lg:px-0">
         {items.map((item) => {
           const active = item.key === current;
           return (
-            <li key={item.key} className="w-[4.875rem] shrink-0 lg:w-24">
+            <li key={item.key} className="w-[4.875rem] shrink-0 lg:w-[5.75rem]">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}

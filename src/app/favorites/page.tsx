@@ -15,7 +15,7 @@ export default async function FavoritesPage() {
   const businesses = await getFavoriteBusinesses(user.id);
 
   return (
-    <div className="mx-auto min-h-[60vh] max-w-[1440px] px-4 pb-14 pt-4 sm:px-6 lg:px-8 lg:pt-8">
+    <div className="mx-auto min-h-[60vh] max-w-[1200px] px-4 pb-14 pt-4 sm:px-6 lg:px-8 lg:pt-8">
       <h1 className="mb-3 text-[1.375rem] text-ink-900 lg:mb-5 lg:text-3xl">המועדפים שלי</h1>
       {businesses.length === 0 ? (
         <EmptyState

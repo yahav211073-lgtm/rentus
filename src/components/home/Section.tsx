@@ -27,7 +27,7 @@ export function Section({ children, className, id }: SectionProps) {
        (96px מתוך 900) זה כמעט פי שניים — כלומר לא "פחות אוויר
        במובייל" אלא יותר. 40px שומר על ההפרדה ומחזיר את היחס. */
     <section id={id} className={cn("py-10 sm:py-16 lg:py-24", className)}>
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">{children}</div>
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">{children}</div>
     </section>
   );
 }

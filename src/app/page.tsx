@@ -28,11 +28,11 @@ import type { BusinessCard } from "@/types/domain";
 /**
  * עמוד הבית — מסך של מרקטפלייס, לא דף שיווקי.
  *
- * חיפוש → קטגוריות → באנר ומודעה → חברות מומלצות → קטגוריות נבחרות
- * עם מודעות ביניהן → כל החברות → ביקורות ומדריכים → הצטרפות.
+ * חיפוש → קטגוריות → באנר ומודעה → חברות מומלצות → שתי קטגוריות
+ * (ומודעות אמיתיות ביניהן) → כל החברות → ביקורות ומדריכים → הצטרפות.
  *
  * סקשן בלי תוכן אמיתי לא מרונדר. משבצות הפרסום נשלטות מהניהול לפי
- * placementKey: home_sidebar מתחת לבאנר, home_cta ו-side_* בין הקטגוריות.
+ * placementKey: home_sidebar מתחת לבאנר, home_cta ו-side_* בין הקרוסלות.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrandSettings();
@@ -54,7 +54,7 @@ export default async function HomePage() {
     getActiveAds(),
     searchBusinesses({ page: 1, sort: "rating" }),
   ]);
-  const sections = await getCategorySections(categories);
+  const sections = await getCategorySections(categories, 2, 8);
 
   /* "מומלצות" = מקודמות ידנית, ואחריהן המדורגות גבוה, בלי כפילויות. */
   const liveRecommended = [...featured, ...topRated]
@@ -75,17 +75,9 @@ export default async function HomePage() {
   const adCta = ad("home_cta");
   const sideAds = [ad("side_start"), ad("side_end")].filter((b) => b != null);
 
-  /* באנר תמונה לקטגוריה שאין לה קרוסלה משלה, אחרי הסקשן השני. */
-  const promo = categories.find((c) =>
-    c.imageUrl && (c.businessCount ?? 0) > 0 && !sections.some((s) => s.category.id === c.id));
-
-  /* מה מוצג אחרי כל סקשן. מה שלא קיבל מקום (מעט קטגוריות פעילות)
-     נדחק לסוף — מודעה פעילה לעולם לא נעלמת. */
+  /* רק מודעות אמיתיות מהניהול נכנסות בין הקרוסלות. */
   const between = [
     adCta && <CompactAdStrip key="cta" banner={adCta} />,
-    promo?.imageUrl && (
-      <PromotionalBanner key="promo" title={promo.name} imageUrl={promo.imageUrl} href={`/category/${promo.slug}`} actionLabel={`לחברות בתחום ${promo.name}`} />
-    ),
     sideAds.length > 0 && (
       /* מ-1840px אותן מודעות מוצגות בשולי המסך (SideBanner). */
       <div key="side" className="grid gap-3 sm:grid-cols-2 [@media(min-width:1840px)]:hidden">
@@ -99,7 +91,7 @@ export default async function HomePage() {
       <JsonLd brandName={brand.name} />
       <ScrollMemory />
 
-      <div className="mx-auto max-w-[1440px] px-4 pt-1.5 sm:px-6 lg:px-8 lg:pt-6">
+      <div className="mx-auto max-w-[1200px] px-4 pt-1.5 sm:px-6 lg:px-8 lg:pt-6">
         <GlobalSearch categories={flat} cities={cities} areas={areas} className="lg:mx-auto lg:max-w-3xl" />
 
         <div className="mt-3 lg:mt-5"><CategoryRail categories={categories} /></div>
@@ -123,22 +115,13 @@ export default async function HomePage() {
             </section>
           )}
 
-          {/* בדסקטופ קטגוריה עם שתי חברות תופסת חצי שורה, כדי שלא יישאר
-              חצי מסך ריק לצידה. */}
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-y-3 lg:grid-flow-row-dense lg:grid-cols-2 lg:gap-x-4 lg:gap-y-7">
-            {sections.map((section, i) => {
-              const half = section.businesses.length <= 2;
-              return (
-                <Fragment key={section.category.id}>
-                  <div className={half ? "min-w-0" : "min-w-0 lg:col-span-2"}>
-                    <CategoryCompanySection section={section} half={half} />
-                  </div>
-                  {between[i] && <div className="mb-4 lg:col-span-2">{between[i]}</div>}
-                </Fragment>
-              );
-            })}
-            {between.slice(sections.length).map((node, i) => <div key={i} className="mb-4 lg:col-span-2">{node}</div>)}
-          </div>
+          {sections.map((section, i) => (
+            <Fragment key={section.category.id}>
+              <CategoryCompanySection section={section} />
+              {between[i] && <div className="pb-4">{between[i]}</div>}
+            </Fragment>
+          ))}
+          {between.slice(sections.length).map((node, i) => <div key={i} className="pb-4">{node}</div>)}
         </div>
 
         <div className="mt-3 space-y-9 lg:mt-8 lg:space-y-14">

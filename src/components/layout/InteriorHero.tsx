@@ -30,7 +30,7 @@ export function InteriorHero({
       <Image src={imageUrl} alt="" fill priority sizes="100vw" className="object-cover object-[50%_45%] opacity-25 mix-blend-luminosity" />
       <div className="absolute inset-0 bg-gradient-to-b from-navy/85 to-navy-deep/90" aria-hidden="true" />
 
-      <div className={`relative mx-auto flex max-w-[1440px] flex-col gap-4 px-5 sm:gap-5 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8 ${compact ? "pb-10 pt-5 sm:pb-14 sm:pt-8" : "pb-12 pt-6 sm:pb-16 sm:pt-10"}`}>
+      <div className={`relative mx-auto flex max-w-[1200px] flex-col gap-4 px-5 sm:gap-5 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8 ${compact ? "pb-10 pt-5 sm:pb-14 sm:pt-8" : "pb-12 pt-6 sm:pb-16 sm:pt-10"}`}>
         <div className="max-w-3xl">
           {eyebrow && <p className="mb-1.5 text-2xs font-bold tracking-wide text-accent-300 sm:mb-2 sm:text-xs">{eyebrow}</p>}
           <h1 className="font-display text-3xl leading-tight text-white lg:text-4xl">{title}</h1>

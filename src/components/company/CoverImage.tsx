@@ -26,11 +26,11 @@ export function CoverImage({
 
   return (
     <>
-      {!fills && <Image src={src} alt="" fill sizes="64px" className="scale-110 object-fill blur-xl" aria-hidden="true" />}
+      {!fills && <Image src={src} alt="" fill sizes="64px" className="scale-110 object-fill blur-xl lg:hidden" aria-hidden="true" />}
       <Image
         ref={measure} src={src} alt={alt} fill sizes={sizes} preload={preload}
         onLoad={(e) => measure(e.currentTarget)}
-        className={cn(fills ? "object-cover" : "object-contain", className)}
+        className={cn(fills ? "object-cover" : "object-contain lg:bg-white lg:p-3", className)}
       />
     </>
   );

@@ -18,7 +18,7 @@ export function CompanyCard({ business: b }: { business: BusinessCard }) {
       data-business-id={b.id}
       className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-300 ease-[var(--ease-out-quint)] active:scale-[0.985] lg:hover:-translate-y-0.5 lg:hover:shadow-[var(--shadow-card-hover)]"
     >
-      <CompanyImage business={b} sizes="(max-width: 640px) 64vw, (max-width: 1024px) 40vw, 350px" className="aspect-[2.2/1]" />
+      <CompanyImage business={b} sizes="(max-width: 640px) 64vw, (max-width: 1024px) 40vw, 350px" className="aspect-[2.2/1] lg:aspect-[16/10]" />
       <CompanyFlag business={b} className="absolute start-2.5 top-2.5" />
       <SaveButton businessId={b.id} name={b.name} overlay className="absolute end-0.5 top-0.5" />
 

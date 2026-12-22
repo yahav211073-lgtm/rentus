@@ -40,7 +40,7 @@ export function Newsletter() {
 
   return (
     <section className="py-10 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Reveal scale>
           <div className="relative isolate overflow-hidden rounded-xl bg-brand-900 px-4 py-8 sm:px-12 sm:py-16">
             {/* רקע */}

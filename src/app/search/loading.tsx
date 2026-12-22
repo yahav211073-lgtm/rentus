@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
  */
 export default function SearchLoading() {
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pb-4 pt-1.5 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 pb-4 pt-1.5 sm:px-6 lg:px-8">
       <Skeleton className="mb-5 h-[3.25rem] w-full rounded-full lg:mx-auto lg:max-w-3xl" />
       <Skeleton className="mb-4 h-8 w-48" />
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">

@@ -61,7 +61,7 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
       />
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-[0.35]" aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-[1440px] px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-16 lg:px-8">
+      <div className="relative mx-auto max-w-[1200px] px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-16 lg:px-8">
         {/* בדסקטופ נשמרות שלוש עמודות הקישורים. במובייל אותו HTML
             הופך לאקורדיונים סגורים, כך שהפוטר לא נהיה קיר של עשרות
             קישורים ועדיין נשאר סמנטי וסריק בלי JavaScript. */}

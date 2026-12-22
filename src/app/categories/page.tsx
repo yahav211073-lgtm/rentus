@@ -47,13 +47,13 @@ export default async function CategoriesPage() {
       />
 
       {/* כמו בהדמיה: חיפוש קטגוריה ורשת מיד מתחת לכותרת. */}
-      <div className="mx-auto max-w-[1440px] px-4 pt-2 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 pt-2 sm:px-6 lg:px-8">
         <CategoryGridSearch items={flat} />
       </div>
 
       {/* משבצת הפרסום אחרי הרשת — גלוי מספיק כדי להימכר, בלי לדחוק
           את הקטגוריות מתחת לקיפול. */}
-      <div className="mx-auto max-w-[1440px] px-4 pt-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 pt-10 sm:px-6 lg:px-8">
         <AdSlot banner={adTop} variant="wide" />
       </div>
 

@@ -67,7 +67,7 @@ export function Header(props: HeaderProps) {
 
         <MobileHeader {...props} initial={initial} menuOpen={menuOpen} onMenu={() => setMenuOpen(true)} />
 
-        <div className="mx-auto hidden h-[68px] max-w-[1440px] items-center gap-6 px-8 lg:flex">
+        <div className="mx-auto hidden h-[68px] max-w-[1200px] items-center gap-6 px-8 lg:flex">
           <Logo {...props} />
           <nav className="flex flex-1 items-center gap-0.5" aria-label="ניווט ראשי">
             <div

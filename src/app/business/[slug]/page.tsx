@@ -113,7 +113,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
           ולוואטסאפ נאספים גלובלית ומשויכים דרך data-business-id. */}
       <TrackEvent event="business_view" data={{ businessId: b.id }} per="day" />
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         {/* --- פירורי לחם --- */}
         <nav aria-label="פירורי לחם" className="hidden py-4 lg:block">
           <ol className="flex flex-wrap items-center gap-1.5 text-xs text-ink-400">

@@ -78,7 +78,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const hasFilters = Boolean(filters.category || filters.area || filters.city || filters.tags?.length || filters.minRating || filters.verifiedOnly || filters.priceRange?.length);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pb-4 pt-1.5 sm:px-6 lg:px-8 lg:pt-6">
+    <div className="mx-auto max-w-[1200px] px-4 pb-4 pt-1.5 sm:px-6 lg:px-8 lg:pt-6">
       <ScrollMemory />
       {/* מדידה: חיפוש נספר פעם בסשן לכל צירוף; חיפוש ללא תוצאות נספר
           בנפרד — זו רשימת המשימות של צוות התוכן. */}

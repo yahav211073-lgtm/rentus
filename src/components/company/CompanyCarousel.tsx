@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CompanyCard } from "@/components/company/CompanyCard";
-import { cn } from "@/lib/utils";
 import type { BusinessCard } from "@/types/domain";
 
 /**
@@ -16,14 +15,8 @@ import type { BusinessCard } from "@/types/domain";
  * את הגולש לכרטיס שממנו יצא. scrollLeft שלילי ב-RTL ונשמר כמו שהוא.
  */
 export function CompanyCarousel({
-  id, businesses, ariaLabel, half = false,
-}: {
-  id: string;
-  businesses: BusinessCard[];
-  ariaLabel: string;
-  /** חצי רוחב בדסקטופ: שני כרטיסים בשורה במקום ארבעה */
-  half?: boolean;
-}) {
+  id, businesses, ariaLabel,
+}: { id: string; businesses: BusinessCard[]; ariaLabel: string }) {
   const ref = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
   const key = `rentus:rail:${id}`;
@@ -75,7 +68,7 @@ export function CompanyCarousel({
         {businesses.map((b) => (
           <li
             key={b.id}
-            className={cn("w-[clamp(13.75rem,64vw,17.5rem)] shrink-0 snap-start", half ? "lg:w-[calc((100%-1rem)/2)]" : "lg:w-[calc((100%-3rem)/4)]")}
+            className="w-[clamp(13.75rem,64vw,17.5rem)] shrink-0 snap-start lg:w-[calc((100%-3rem)/4)]"
           >
             <CompanyCard business={b} />
           </li>
