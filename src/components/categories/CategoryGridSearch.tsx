@@ -51,27 +51,24 @@ export function CategoryGridSearch({ items }: { items: CarouselCategory[] }) {
         <RevealStagger className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {filtered.map((cat) => (
             <RevealItem key={cat.id}>
+              {/* כרטיס בסגנון Houzz: תמונה גבוהה בצורת 3:4 עם גלולה לבנה
+                  בתחתית — השם והספירה בתוך הגלולה. */}
               <Link
                 href={`/category/${cat.slug}`}
-                className="group flex h-full flex-col overflow-hidden surface-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_20px_45px_-24px_rgba(11,59,117,.4)] motion-reduce:transform-none"
+                className="group relative block aspect-[3/4] overflow-hidden rounded-[1.75rem] bg-ink-100 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transform-none"
               >
-                <span className="relative block aspect-[4/3] w-full overflow-hidden bg-brand-50">
-                  <CategoryThumb
-                    imageUrl={cat.imageUrl}
-                    icon={cat.icon}
-                    name=""
-                    sizes="(max-width: 640px) 46vw, (max-width: 1024px) 46vw, 330px"
-                    iconClassName="h-10 w-10 sm:h-12 sm:w-12"
-                    className="absolute inset-0 h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transform-none"
-                  />
-                </span>
-                <span className="flex flex-1 flex-col justify-between gap-1 p-3 sm:p-4">
-                  {cat.parentName && (
-                    <span className="block truncate text-2xs font-bold text-brand-600">{cat.parentName}</span>
-                  )}
-                  <span className="block font-display text-sm font-extrabold leading-tight text-ink-900 sm:text-lg">{cat.name}</span>
-                  <span className="block text-xs font-semibold text-ink-500">
-                    {businessCountLabel(cat.businessCount)}
+                <CategoryThumb
+                  imageUrl={cat.imageUrl}
+                  icon={cat.icon}
+                  name=""
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 46vw, 330px"
+                  iconClassName="h-12 w-12"
+                  className="absolute inset-0 h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] motion-reduce:transform-none"
+                />
+                <span className="absolute inset-x-3 bottom-3 rounded-full bg-white px-4 py-2.5 shadow-[0_6px_20px_-8px_rgb(0_0_0/0.35)] sm:inset-x-4 sm:bottom-4 sm:py-3">
+                  <span className="block truncate text-sm font-bold leading-tight text-ink-900 sm:text-lg">{cat.name}</span>
+                  <span className="block truncate text-2xs text-ink-500 sm:text-xs">
+                    <span className="hidden sm:inline">{cat.parentName ? `${cat.parentName} · ` : ""}</span>{businessCountLabel(cat.businessCount)}
                   </span>
                 </span>
               </Link>
