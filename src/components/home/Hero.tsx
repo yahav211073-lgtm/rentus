@@ -58,10 +58,10 @@ export function Hero({
                   <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                   האינדקס המוביל להשכרות בישראל
                 </p>
-                <h1 className="font-display text-[2.6rem] leading-[1.05] tracking-tight text-ink-900 sm:text-6xl lg:text-7xl">
+                <h1 className="font-display font-light text-[2.6rem] leading-[1.05] tracking-tight text-ink-900 sm:text-6xl lg:text-7xl">
                   מוצאים את
                   <br />
-                  <span className="text-brand-600">מי שמשכיר</span>
+                  <span className="font-medium text-brand-600">מי שמשכיר</span>
                   <br />
                   בדיוק מה שצריך
                 </h1>

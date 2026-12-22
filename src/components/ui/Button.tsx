@@ -26,20 +26,22 @@ type VariantMap = Record<Variant, string>;
    לפעולה מותגית (primary), וזכוכית חלבית לפעולות משניות (secondary /
    glass). כל הכפתורים בצורת גלולה — הצורה של הרפרנס ושל הסרגל הצף. */
 const VARIANTS: VariantMap = {
+  /* כהה זכוכיתי — כמו כפתורי "Get Started" / הצ'יפ הפעיל ברפרנסים */
   primary: cn(
-    "bg-gradient-to-b from-brand-600 to-brand-800 text-white",
-    "shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_10px_24px_-10px_rgba(10,69,144,0.7)]",
-    "hover:from-brand-500 hover:to-brand-700",
+    "bg-gradient-to-b from-navy to-navy-deep text-white",
+    "shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(0,0,0,0.3),0_14px_28px_-12px_rgba(8,19,44,0.7)]",
+    "hover:from-brand-700 hover:to-navy-deep",
   ),
   /* כתום מלא עם טקסט לבן — הפעולה הראשית, כמו בהדמיות. */
   accent: "cta font-bold",
+  /* Liquid Glass: שקוף חלבי, קצה לבן, טשטוש מאחור */
   secondary: cn(
-    "glass-tint text-brand-800",
-    "hover:border-brand-300 hover:text-brand-700",
+    "glass-tint text-ink-900 backdrop-blur-xl",
+    "hover:bg-white/90",
   ),
   glass: cn(
-    "glass text-brand-800",
-    "hover:text-brand-700",
+    "glass-tint text-ink-900 backdrop-blur-xl",
+    "hover:bg-white/90",
   ),
   outline: cn(
     "bg-transparent text-brand-800 border-2 border-brand-800/25",
