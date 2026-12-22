@@ -205,7 +205,7 @@ function MadeBy() {
     <p className="mt-6 flex items-center gap-3 ps-14 text-[0.8125rem] text-white/72 lg:ps-0">
       <span>עיצוב ופיתוח על ידי</span>
       <a
-        href="https://rimov-technologies.vercel.app/"
+        href="https://rimov-technologies.com"
         target="_blank"
         rel="noopener"
         aria-label="לאתר של מעצבי ומפתחי האתר, RIMOV Technologies (נפתח בלשונית חדשה)"
