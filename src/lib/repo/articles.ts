@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { NEWS_CATEGORY, NEWS_IMPORTED_KEY } from "@/lib/news";
 import { licensedImage } from "@/lib/licensed-images";
 import { starterNews } from "@/data/news";
+import { replacedNews } from "@/lib/replaced-news";
 import type { Article } from "@/types/domain";
 
 /**
@@ -51,20 +52,22 @@ function toParagraphs(content: unknown): string[] {
 }
 
 function mapArticle(row: Row): Article {
+  const content = toParagraphs(row.content);
+  const news = replacedNews(row.slug, content);
   return {
     id: row.id,
     slug: row.slug,
-    title: row.title,
-    excerpt: row.excerpt,
-    content: toParagraphs(row.content).map(cleanCopy),
+    title: news?.title ?? row.title,
+    excerpt: news?.excerpt ?? row.excerpt,
+    content: news?.content ?? content.map(cleanCopy),
     coverUrl: licensedImage(row.cover_url),
-    coverAlt: row.cover_alt ?? row.title,
+    coverAlt: (news ? news.title : row.cover_alt) ?? row.title,
     categoryName: row.category?.name ?? null,
     isNews: row.category?.slug === NEWS_CATEGORY.slug,
     isFeatured: Boolean(row.is_featured),
     authorName: row.author?.full_name ?? null,
-    readingMin: row.reading_min,
-    publishedAt: row.published_at,
+    readingMin: news?.readingMin ?? row.reading_min,
+    publishedAt: news?.publishedAt ?? row.published_at,
   };
 }
 
