@@ -81,7 +81,7 @@ export function BusinessGallery({
                 src={image.url}
                 alt={image.alt || `תמונה מהגלריה של ${businessName}`}
                 fill
-                sizes={index === 0 ? "(max-width: 640px) 100vw, 460px" : "(max-width: 640px) 50vw, 230px"}
+                quality={90} sizes={index === 0 ? "(max-width: 640px) 100vw, 460px" : "(max-width: 640px) 50vw, 230px"}
                 className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
               />
               {/* המשבצת האחרונה מציגה כמה עוד נשארו, במקום לחתוך בשקט */}
@@ -137,7 +137,7 @@ export function BusinessGallery({
                   src={active.url}
                   alt={active.alt || `תמונה מהגלריה של ${businessName}`}
                   fill
-                  sizes="100vw"
+                  sizes="100vw" quality={90}
                   className="object-contain"
                 />
               </motion.div>

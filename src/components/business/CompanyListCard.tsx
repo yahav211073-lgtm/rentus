@@ -84,8 +84,9 @@ export function CompanyListCard({
             src={b.coverUrl}
             alt=""
             fill
-            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 340px"
-            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 480px"
+            quality={90}
+            className="object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
           />
         ) : (
           /* בלי תמונת שער: הלוגו במסגרת עם object-contain ומרווח, או
