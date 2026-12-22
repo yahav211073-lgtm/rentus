@@ -13,29 +13,29 @@
      נייבי כהה-עמוק כמו הרפרנס (Rentus): הדר/הירו כמעט שחור-כחול,
      לא כחול-שמים בהיר. הבקשה המפורשת השתנתה — התאמה מדויקת לתמונת
      הרפרנס גוברת על ההחלטה הקודמת של כחול בהיר.                              */
-  --color-brand-50:  #F7F7F7;
-  --color-brand-100: #EBEBEB;
-  --color-brand-200: #DDDDDD;
-  --color-brand-300: #B0B0B0;
-  --color-brand-400: #717171;
-  --color-brand-500: #484848;
-  --color-brand-600: #333333;  /* משני */
-  --color-brand-700: #2B2B2B;
-  --color-brand-800: #222222;  /* ראשי */
-  --color-brand-900: #1A1A1A;
-  --color-brand-950: #111111;
+  --color-brand-50:  #EEF2FA;
+  --color-brand-100: #D6E0F1;
+  --color-brand-200: #AFC1DE;
+  --color-brand-300: #7C97C9;
+  --color-brand-400: #4A6FB2;
+  --color-brand-500: #2A4F97;
+  --color-brand-600: #1D3B78;  /* משני */
+  --color-brand-700: #142B5C;
+  --color-brand-800: #0C1D40;  /* ראשי */
+  --color-brand-900: #08132C;
+  --color-brand-950: #050C1C;
 
   /* --- מבטא ---------------------------------------------------------------
      כתום — כפתור הפעולה הראשי ("הצטרפות לחברות", "שליחת בקשה") בדיוק
      כמו ברפרנס. שמור לפעולה הראשית בלבד, לא לתגיות משניות.                    */
-  --color-accent-50:  #FFF0F3;
-  --color-accent-100: #FFE1E8;
-  --color-accent-200: #FFC2D0;
-  --color-accent-300: #FF8FA8;
-  --color-accent-400: #E61E4D;
-  --color-accent-500: #D70466;
-  --color-accent-600: #BD1E59;
-  --color-accent-700: #92102F;
+  --color-accent-50:  #FFF3EB;
+  --color-accent-100: #FFE1CC;
+  --color-accent-200: #FFC299;
+  --color-accent-300: #FF9D5C;
+  --color-accent-400: #F6741E;
+  --color-accent-500: #E85D0A;
+  --color-accent-600: #C24A05;
+  --color-accent-700: #963A06;
 
   /* --- טורקיז (Liquid Glass) ----------------------------------------------
      צבע הפעולה הראשי בשפה החדשה: כפתורי "חיפוש", "התקשרות", "הצגת
@@ -53,8 +53,8 @@
   /* נייבי של הסרגל והרצועות — קבוע בקוד ולא נדרס מהאדמין, כדי שהסרגל
      העליון והרצועות הפנימיות יישארו בגוון של ההדמיות גם כשצבע המותג
      (brand-800) משתנה. */
-  --color-navy: #222222;
-  --color-navy-deep: #141414;
+  --color-navy: #14284A;
+  --color-navy-deep: #0E1D38;
 
   --color-star-400: #FBBF24;
   --color-star-500: #F59E0B;
@@ -70,17 +70,17 @@
 
   /* --- ניטרליים ------------------------------------------------------------
      לא אפור טהור. יש בהם טיפה כחול כדי שיישבו נכון ליד צבעי המותג.          */
-  --color-ink-50:  #F7F7F7;   /* רקע האתר */
-  --color-ink-100: #F2F2F2;
-  --color-ink-200: #EBEBEB;
-  --color-ink-300: #DDDDDD;
-  --color-ink-400: #8A8A8A;
-  --color-ink-500: #717171;
-  --color-ink-600: #484848;
-  --color-ink-700: #333333;
-  --color-ink-800: #262626;
-  --color-ink-900: #222222;
-  --color-ink-950: #111111;
+  --color-ink-50:  #F7F9FC;   /* רקע האתר */
+  --color-ink-100: #EFF3F9;
+  --color-ink-200: #E1E8F1;
+  --color-ink-300: #C9D4E3;
+  --color-ink-400: #94A3B8;
+  --color-ink-500: #64748B;
+  --color-ink-600: #475569;
+  --color-ink-700: #334155;
+  --color-ink-800: #1E293B;
+  --color-ink-900: #0F172A;
+  --color-ink-950: #060B16;
 
   /* --- מצבים -------------------------------------------------------------- */
   --color-success-50:  #ECFDF5;
@@ -146,12 +146,12 @@
   /* --- צללים --------------------------------------------------------------
      שכבתיים ובגוון כחול, לא שחור. צל שחור על רקע כחלחל נראה מלוכלך.
      כל רמה = צל קרוב חד + צל רחוק רך, כמו אור אמיתי.                         */
-  --shadow-xs:    0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-sm:    0 1px 3px 0 rgb(0 0 0 / 0.07), 0 1px 2px -1px rgb(0 0 0 / 0.05);
-  --shadow-md:    0 4px 12px -2px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-  --shadow-lg:    0 12px 28px -6px rgb(0 0 0 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.06);
-  --shadow-xl:    0 24px 48px -12px rgb(0 0 0 / 0.18), 0 8px 16px -8px rgb(0 0 0 / 0.08);
-  --shadow-2xl:   0 40px 80px -20px rgb(0 0 0 / 0.25);
+  --shadow-xs:    0 1px 2px 0 rgb(12 29 64 / 0.05);
+  --shadow-sm:    0 1px 3px 0 rgb(12 29 64 / 0.07), 0 1px 2px -1px rgb(12 29 64 / 0.05);
+  --shadow-md:    0 4px 12px -2px rgb(12 29 64 / 0.08), 0 2px 4px -2px rgb(12 29 64 / 0.05);
+  --shadow-lg:    0 12px 28px -6px rgb(12 29 64 / 0.12), 0 4px 10px -4px rgb(12 29 64 / 0.06);
+  --shadow-xl:    0 24px 48px -12px rgb(12 29 64 / 0.18), 0 8px 16px -8px rgb(12 29 64 / 0.08);
+  --shadow-2xl:   0 40px 80px -20px rgb(12 29 64 / 0.25);
   --shadow-glow:  0 0 0 1px rgb(255 193 7 / 0.35), 0 8px 32px -8px rgb(255 193 7 / 0.45);
   --shadow-inner-t: inset 0 1px 0 0 rgb(255 255 255 / 0.6);
 
@@ -214,8 +214,8 @@
   --spacing-tabbar: 0px;
 
   /* --- Liquid Glass ------------------------------------------------------ */
-  --shadow-glass:    inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(0 0 0 / 0.06), 0 10px 30px -14px rgb(0 0 0 / 0.30);
-  --shadow-glass-lg: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 18px 44px -18px rgb(0 0 0 / 0.38), 0 2px 6px -2px rgb(0 0 0 / 0.10);
+  --shadow-glass:    inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(10 69 144 / 0.06), 0 10px 30px -14px rgb(10 69 144 / 0.30);
+  --shadow-glass-lg: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(10 69 144 / 0.08), 0 18px 44px -18px rgb(10 69 144 / 0.38), 0 2px 6px -2px rgb(10 69 144 / 0.10);
   --radius-pill: 999px;
 }
 
@@ -248,7 +248,7 @@
   :root {
     /* רקע שמנת בהיר, כמו בהדמיות: הכרטיסים הלבנים יושבים עליו
        ומקבלים גוף בלי מסגרות כבדות. */
-    --page-bg: #FFFFFF;
+    --page-bg: #F1F3F8;
     --page-fg: var(--color-ink-900);
     --surface: #ffffff;
     --surface-muted: var(--color-ink-100);
@@ -284,7 +284,11 @@
   }
 
   body {
-    background: var(--page-bg);
+    background:
+      radial-gradient(900px 520px at 85% -8%, rgb(205 220 247 / 0.65), transparent 70%),
+      radial-gradient(800px 480px at 5% 30%, rgb(231 222 245 / 0.55), transparent 70%),
+      var(--page-bg);
+    background-attachment: fixed;
     color: var(--page-fg);
     font-family: var(--font-sans);
     font-size: var(--text-base);
@@ -475,8 +479,8 @@ html[data-cursor="big"], html[data-cursor="big"] * {
      לסרגלים בלבד. */
   .glass-tint {
     background: #fff;
-    border: 1px solid rgb(0 0 0 / 0.12);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 6px 16px -12px rgb(0 0 0 / 0.25);
+    border: 1px solid rgb(12 29 64 / 0.12);
+    box-shadow: 0 1px 2px rgb(12 29 64 / 0.05), 0 6px 16px -12px rgb(12 29 64 / 0.25);
   }
   /* סרגלים ומגירות: אטום יותר, כי טקסט יושב עליו מעל תוכן משתנה */
   .glass-strong {
@@ -485,18 +489,18 @@ html[data-cursor="big"], html[data-cursor="big"] * {
     box-shadow: var(--shadow-glass-lg);
   }
   .glass-dark {
-    background: linear-gradient(140deg, rgb(0 0 0 / 0.62), rgb(10 45 96 / 0.50));
+    background: linear-gradient(140deg, rgb(8 19 44 / 0.62), rgb(10 45 96 / 0.50));
     border: 1px solid rgb(255 255 255 / 0.16);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 34px -16px rgb(0 0 0 / 0.6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 34px -16px rgb(5 12 28 / 0.6);
   }
 
   /* כרטיס תוכן על הרקע הלבן: אטום (טקסט ארוך), עם מסגרת כחלחלה
      דקה וצל הזכוכית — אותה משפחה כמו הסרגלים, בלי עלות טשטוש. */
   .surface-card {
-    background: #fff;
-    border: 1px solid #EBEBEB;
-    border-radius: 1.5rem;
-    box-shadow: 0 2px 16px rgb(0 0 0 / 0.06);
+    background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.88));
+    border: 1px solid rgb(255 255 255 / 0.9);
+    border-radius: 1.75rem;
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(12 29 64 / 0.04), 0 18px 40px -22px rgb(12 29 64 / 0.28);
   }
 
   /* שדה טופס בגימור זכוכית: לבן חלבי, מסגרת כחלחלה, וטבעת טורקיז
@@ -504,14 +508,14 @@ html[data-cursor="big"], html[data-cursor="big"] * {
      השדות בלי סימון פוקוס ברור. */
   .field-glass {
     background: rgb(255 255 255 / 0.88);
-    border: 1px solid rgb(0 0 0 / 0.16);
+    border: 1px solid rgb(10 69 144 / 0.16);
     border-radius: 0.95rem;
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+    box-shadow: inset 0 1px 2px rgb(10 69 144 / 0.06);
     transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
   }
   .field-glass:focus, .field-glass:focus-visible {
     border-color: var(--color-brand-600);
-    box-shadow: 0 0 0 3px rgb(29 59 120 / 0.22), inset 0 1px 2px rgb(0 0 0 / 0.06);
+    box-shadow: 0 0 0 3px rgb(29 59 120 / 0.22), inset 0 1px 2px rgb(10 69 144 / 0.06);
     outline: none;
   }
   .field-glass[aria-invalid="true"] { border-color: var(--color-danger-500); }
@@ -531,9 +535,9 @@ html[data-cursor="big"], html[data-cursor="big"] * {
      החיפוש. הכתום מעט עמוק מהמבטא עצמו כדי שטקסט לבן יעמוד ב-AA
      (המבטא נבחר באדמין, ולכן הערבוב ולא ערך קבוע). */
   .cta {
-    background: linear-gradient(90deg, #E61E4D 0%, #D70466 100%);
+    background: color-mix(in srgb, var(--color-accent-400) 52%, #9A2A00);
     color: #fff;
-    box-shadow: 0 8px 20px -10px rgb(215 4 102 / 0.55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 8px 20px -10px rgb(194 74 5 / 0.65);
   }
   .cta:hover { filter: brightness(1.05); }
   /* מסגרת כתומה על לבן — "יש לכם מודעה לפרסם?" */
@@ -546,16 +550,16 @@ html[data-cursor="big"], html[data-cursor="big"] * {
   .capsule-navy {
     background: var(--color-navy);
     color: #fff;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 6px 16px -8px rgb(0 0 0 / 0.6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 6px 16px -8px rgb(8 19 44 / 0.6);
   }
   /* זכוכית נייבי לסרגל העליון — כמו הרצועה הכהה בהדמיות, עם טשטוש
      שמשאיר את התוכן זולג מתחתיה בגלילה. */
   .glass-navy {
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
     backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-    background: rgb(34 34 34 / 0.95);
+    background: rgb(20 40 74 / 0.94);
     border-bottom: 1px solid rgb(255 255 255 / 0.08);
-    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.7);
+    box-shadow: 0 10px 30px -18px rgb(5 12 28 / 0.7);
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -612,7 +616,7 @@ html[data-cursor="big"], html[data-cursor="big"] * {
   }
 
   .bg-dots {
-    background-image: radial-gradient(rgb(0 0 0 / 0.09) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(12 29 64 / 0.09) 1px, transparent 1px);
     background-size: 22px 22px;
   }
 }
@@ -760,17 +764,6 @@ html[data-modal="open"] [data-floating-ui] {
   --color-ink-800: #1D2525;
   --color-ink-900: #101828;
 
-  --color-accent-50:  #EEF3FD;
-  --color-accent-100: #DCE6FB;
-  --color-accent-200: #BCD0F7;
-  --color-accent-300: #8FB0F0;
-  --color-accent-400: #1D459C;
-  --color-accent-500: #183770;
-  --color-accent-600: #183770;
-  --color-accent-700: #112450;
-  --color-navy: #183770;
-  --color-navy-deep: #112450;
-
   --radius-xs: 10px;
   --radius-sm: 12px;
   --radius-md: 14px;
@@ -842,6 +835,3 @@ html[data-modal="open"] [data-floating-ui] {
 .adm-dash { animation: adm-dash-in 1s var(--ease-out-quint); }
 .adm-pillbar { animation: adm-rise .7s var(--ease-out-quint) backwards; }
 .adm-enter { animation: adm-fade-up .5s var(--ease-out-quint) backwards; }
-
-.adm .cta { background: linear-gradient(180deg, #1D459C 0%, #112450 100%); box-shadow: 0 8px 18px -8px rgb(17 36 80 / .6); }
-.adm .glass-navy { background: rgb(24 55 112 / .95); }

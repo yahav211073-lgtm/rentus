@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, ImageOff, LogOut, Menu, Search, UserRound, X } from "lucide-react";
+import { Bell, ChevronDown, ImageOff, LogOut, Menu, Search, UserRound, X } from "lucide-react";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { TopUtilityBar } from "@/components/layout/TopUtilityBar";
@@ -52,7 +52,7 @@ const NAV_LINKS = [
 const DESKTOP_LINKS_AFTER_MEGA = NAV_LINKS.slice(2);
 
 export function Header({
-  user, brandName, tagline, logoUrl, categories, phone,
+  user, brandName, tagline, logoUrl, categories, phone, unread = 0,
 }: {
   user: CurrentUser | null;
   brandName: string;
@@ -60,6 +60,7 @@ export function Header({
   logoUrl?: string | null;
   categories: Category[];
   phone: string;
+  unread?: number;
 }) {
   const scrolled = useScrolledPast(24);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -192,13 +193,30 @@ export function Header({
               {/* אייקון החיפוש הוא מובייל בלבד. בדסקטופ שורת החיפוש
                   המלאה יושבת בהירו מיד מתחת, ואייקון שמוביל לאותו
                   מקום רק גונב תשומת לב משני כפתורי הפעולה שלצידו. */}
-              <Link
-                href="/search"
-                aria-label="חיפוש"
-                className="grid h-11 w-11 place-items-center rounded-full text-white transition-colors hover:bg-white/10 lg:hidden"
-              >
-                <Search className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
-              </Link>
+              {/* מובייל: שלוש עיגולים לבנים (חיפוש / התראות / פרופיל) כמו
+                  ברפרנס — עיגול לבן, צל רך, ותג מספר אדום להתראות. */}
+              <div className="flex items-center gap-2 lg:hidden">
+                <Link href="/search" aria-label="חיפוש"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-white text-brand-900 shadow-[0_6px_16px_-8px_rgb(0_0_0/0.5)] transition-transform active:scale-95">
+                  <Search className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
+                </Link>
+                {user && (
+                  <Link href={dashboardHrefFor(user.role)} aria-label={unread > 0 ? `${unread} התראות חדשות` : "התראות"}
+                    className="relative grid h-10 w-10 place-items-center rounded-full bg-white text-brand-900 shadow-[0_6px_16px_-8px_rgb(0_0_0/0.5)] transition-transform active:scale-95">
+                    <Bell className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
+                    {unread > 0 && (
+                      <span className="absolute -end-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-danger-500 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-navy">
+                        {unread > 9 ? "9+" : unread}
+                      </span>
+                    )}
+                  </Link>
+                )}
+                <Link href={user ? dashboardHrefFor(user.role) : "/login"} aria-label={user ? "האזור האישי" : "כניסה לאזור האישי"}
+                  className="grid h-10 w-10 place-items-center rounded-full bg-white text-brand-900 shadow-[0_6px_16px_-8px_rgb(0_0_0/0.5)] transition-transform active:scale-95">
+                  {user && initial ? <span aria-hidden="true" className="text-sm font-bold leading-none">{initial}</span>
+                    : <UserRound className="h-[1.1rem] w-[1.1rem]" strokeWidth={2.2} aria-hidden="true" />}
+                </Link>
+              </div>
 
               {user ? (
                 <div className="hidden items-center gap-1 lg:flex">
@@ -261,9 +279,9 @@ export function Header({
                 onClick={() => setMobileOpen(true)}
                 aria-label="פתיחת תפריט"
                 aria-expanded={mobileOpen}
-                className="grid h-11 w-11 place-items-center rounded-full text-white transition-colors hover:bg-white/10 lg:hidden"
+                className="grid h-10 w-10 place-items-center rounded-2xl bg-navy-deep text-white ring-1 ring-white/25 shadow-[0_8px_18px_-8px_rgb(0_0_0/0.7)] transition-transform active:scale-95 lg:hidden"
               >
-                <Menu className="h-[1.3rem] w-[1.3rem]" aria-hidden="true" />
+                <Menu className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
               </button>
             </div>
           </div>

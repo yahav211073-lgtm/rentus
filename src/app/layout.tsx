@@ -18,6 +18,16 @@ import { getContactDetails } from "@/lib/repo/settings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import "./globals.css";
 
+/** מספר ההתראות שלא נקראו של המשתמש (תג הפעמון בהדר). */
+async function countUnreadNotifications(userId: string): Promise<number> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return 0;
+  const { count } = await supabase
+    .from("notifications").select("id", { count: "exact", head: true })
+    .eq("user_id", userId).is("read_at", null);
+  return count ?? 0;
+}
+
 /**
  * האם המשתמש בעל עסק, לצורך מיקוד פרסום (audience: "business_owners").
  * לא נשענים על profiles.role — יש טריגר שנועל שינוי role למנהלים
@@ -132,8 +142,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#222222" },
-    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+    { media: "(prefers-color-scheme: light)", color: "#0C1D40" },
+    { media: "(prefers-color-scheme: dark)", color: "#050C1C" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -145,20 +155,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     getCurrentUser(), getActiveAds(), getBrandSettings(), getCategoriesWithCounts(), getContactDetails(),
   ]);
   const isBusinessOwner = await checkIsBusinessOwner(user?.id);
+  const unread = user ? await countUnreadNotifications(user.id) : 0;
 
   // צבעי מותג מ-settings דורסים את הטוקנים בדף עצמו — זו הדרך
   // שבה שינוי צבע באדמין משתקף באתר בלי דיפלוי (ראו globals.css
   // לתיעוד המנגנון: --color-brand-800/600 ו---color-accent-400
   // הם בדיוק הגוונים שרוב הרכיבים משתמשים בהם בפועל).
-  /* ערכי ברירת המחדל הישנים (נייבי/כתום) שנשמרו במסד לא נדרסים:
-     הפלטה החדשה מוגדרת בטוקנים. רק צבע שהמנהל שינה במפורש לערך אחר
-     ממשיך לדרוס. */
-  const LEGACY = new Set(["#0c1d40", "#1d3b78", "#f6741e", "#0a4590", "#0d63d6", "#ffffff"]);
-  const custom = (v: string) => (v && !LEGACY.has(v.toLowerCase()) ? v : undefined);
   const brandStyle = {
-    "--color-brand-800": custom(brand.colors.primary),
-    "--color-brand-600": custom(brand.colors.secondary),
-    "--color-accent-400": custom(brand.colors.accent),
+    "--color-brand-800": brand.colors.primary,
+    "--color-brand-600": brand.colors.secondary,
+    "--color-accent-400": brand.colors.accent,
     /* --page-bg לא נדרס מהאדמין: הרקע הלבן הוא חלק מהשפה העיצובית
        (Liquid Glass על לבן), ורקע צבעוני שנשמר במסד היה מעלים את
        הזכוכית. כחול ונגיעת המבטא נשארים בשליטת האדמין. */
@@ -224,6 +230,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           logoUrl={brand.logoUrl}
           categories={categories}
           phone={contact.phone}
+          unread={unread}
         />
         {/* הריפוד התחתון הוא גובה סרגל הניווט התחתון (0 בדסקטופ, ראו
             --spacing-tabbar ב-globals.css). בלעדיו השורה האחרונה של
