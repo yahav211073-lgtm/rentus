@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Bell, ChevronDown, ImageOff, LogOut, Menu, Search, UserRound, X } from "lucide-react";
+import { Bell, BookOpen, ChevronDown, Home, ImageOff, Info, LayoutGrid, LogOut, Menu, Newspaper, Phone, Search, UserRound, X, type LucideIcon } from "lucide-react";
 
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import { TopUtilityBar } from "@/components/layout/TopUtilityBar";
 import { useScrolledPast } from "@/lib/hooks/browser-state";
 import { useDialogFocus, useModalLock } from "@/lib/hooks/modal";
@@ -132,7 +132,7 @@ export function Header({
               ) : (
                 <>
                   <span className="flex min-w-0 flex-col leading-none">
-                    <span className="truncate font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                    <span className="truncate font-display text-xl font-extrabold tracking-tight text-brand-900 lg:text-white sm:text-2xl">
                       {brandName.toUpperCase()}
                     </span>
                     <span className="mt-1 hidden truncate text-2xs font-medium text-white/60 sm:block">
@@ -197,22 +197,22 @@ export function Header({
                   ברפרנס — עיגול לבן, צל רך, ותג מספר אדום להתראות. */}
               <div className="flex items-center gap-2 lg:hidden">
                 <Link href="/search" aria-label="חיפוש"
-                  className="grid h-10 w-10 place-items-center rounded-full bg-white text-brand-900 shadow-[0_6px_16px_-8px_rgb(0_0_0/0.5)] transition-transform active:scale-95">
+                  className="grid h-10 w-10 place-items-center rounded-full bg-white text-brand-900 shadow-[0_8px_18px_-10px_rgb(12_29_64/0.45)] ring-1 ring-white transition-transform active:scale-95">
                   <Search className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
                 </Link>
                 {user && (
                   <Link href={dashboardHrefFor(user.role)} aria-label={unread > 0 ? `${unread} התראות חדשות` : "התראות"}
-                    className="relative grid h-10 w-10 place-items-center rounded-full bg-white text-brand-900 shadow-[0_6px_16px_-8px_rgb(0_0_0/0.5)] transition-transform active:scale-95">
+                    className="relative grid h-10 w-10 place-items-center rounded-full bg-white text-brand-900 shadow-[0_8px_18px_-10px_rgb(12_29_64/0.45)] ring-1 ring-white transition-transform active:scale-95">
                     <Bell className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
                     {unread > 0 && (
-                      <span className="absolute -end-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-danger-500 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-navy">
+                      <span className="absolute -end-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-danger-500 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white">
                         {unread > 9 ? "9+" : unread}
                       </span>
                     )}
                   </Link>
                 )}
                 <Link href={user ? dashboardHrefFor(user.role) : "/login"} aria-label={user ? "האזור האישי" : "כניסה לאזור האישי"}
-                  className="grid h-10 w-10 place-items-center rounded-full bg-white text-brand-900 shadow-[0_6px_16px_-8px_rgb(0_0_0/0.5)] transition-transform active:scale-95">
+                  className="grid h-10 w-10 place-items-center rounded-full bg-white text-brand-900 shadow-[0_8px_18px_-10px_rgb(12_29_64/0.45)] ring-1 ring-white transition-transform active:scale-95">
                   {user && initial ? <span aria-hidden="true" className="text-sm font-bold leading-none">{initial}</span>
                     : <UserRound className="h-[1.1rem] w-[1.1rem]" strokeWidth={2.2} aria-hidden="true" />}
                 </Link>
@@ -279,7 +279,7 @@ export function Header({
                 onClick={() => setMobileOpen(true)}
                 aria-label="פתיחת תפריט"
                 aria-expanded={mobileOpen}
-                className="grid h-10 w-10 place-items-center rounded-2xl bg-navy-deep text-white ring-1 ring-white/25 shadow-[0_8px_18px_-8px_rgb(0_0_0/0.7)] transition-transform active:scale-95 lg:hidden"
+                className="grid h-10 w-10 place-items-center rounded-full bg-navy-deep text-white shadow-[0_10px_20px_-8px_rgb(12_29_64/0.6)] transition-transform active:scale-95 lg:hidden"
               >
                 <Menu className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
               </button>
@@ -410,12 +410,27 @@ function MegaMenu({ categories }: { categories: Category[] }) {
    תפריט מובייל
    ============================================================================ */
 
+const MENU_ICONS: Record<string, LucideIcon> = {
+  "/": Home, "/categories": LayoutGrid, "/search": Search, "/blog": BookOpen,
+  "/news": Newspaper, "/about": Info, "/contact": Phone,
+};
+
+/**
+ * סרגל צד מזכוכית (Liquid Glass) — בהשראת "Glassy Sidebar V10":
+ * לוח זכוכית כהה בצבעי המותג, פריטים כגלולות זכוכית, והפריט הפעיל
+ * הופך ללשונית לבנה שמתמזגת בעמודה הלבנה שבקצה, עם כפתור הסגירה
+ * בראשה ותווית אנכית בתחתיתה.
+ */
 function MobileMenu({
   open, onClose, user, categories,
 }: { open: boolean; onClose: () => void; user: CurrentUser | null; categories: Category[] }) {
   const reduced = useReducedMotion();
+  const pathname = usePathname();
   const panelRef = useRef<HTMLDivElement>(null);
   useDialogFocus(open, panelRef, onClose);
+
+  const activeLink = NAV_LINKS.find((l) => (l.href === "/" ? pathname === "/" : pathname.startsWith(l.href)));
+  const initialLetter = (user?.fullName?.trim()?.[0] ?? user?.email?.trim()?.[0] ?? "").toUpperCase();
 
   return (
     <AnimatePresence>
@@ -427,10 +442,7 @@ function MobileMenu({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            /* מעל סרגל הניווט התחתון (z-70): מגירה שנפתחת מלוא הגובה
-               אבל נחתכת ב-58px התחתונים בגלל סרגל שיושב מעליה נראית
-               כמו באג רינדור. */
-            className="fixed inset-0 z-[84] bg-brand-950/35 backdrop-blur-[3px] lg:hidden"
+            className="fixed inset-0 z-[84] bg-brand-950/40 backdrop-blur-[6px] lg:hidden"
             aria-hidden="true"
           />
 
@@ -440,92 +452,135 @@ function MobileMenu({
             aria-modal="true"
             aria-label="תפריט ניווט"
             tabIndex={-1}
-            initial={{ x: reduced ? 0 : "100%", opacity: reduced ? 0 : 1 }}
+            initial={{ x: reduced ? 0 : "-110%", opacity: reduced ? 0 : 1 }}
             animate={{ x: 0, opacity: 1 }}
-            exit={{ x: reduced ? 0 : "100%", opacity: reduced ? 0 : 1 }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="glass-strong fixed inset-y-0 z-[85] flex w-[min(92vw,400px)] flex-col rounded-s-[1.5rem] pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)] lg:hidden"
-            style={{ insetInlineEnd: 0 }}
+            exit={{ x: reduced ? 0 : "-110%", opacity: reduced ? 0 : 1 }}
+            transition={{ type: "spring", damping: 32, stiffness: 320 }}
+            className="fixed bottom-3 left-3 top-3 z-[85] flex w-[min(88vw,360px)] overflow-hidden rounded-[2rem] bg-gradient-to-b from-navy/95 via-navy-deep/95 to-brand-950/95 text-white shadow-[0_30px_80px_-20px_rgb(5_12_28/0.8),inset_0_1px_0_rgb(255_255_255/0.25)] ring-1 ring-white/25 backdrop-blur-2xl lg:hidden"
+            style={{ marginTop: "env(safe-area-inset-top, 0px)" }}
           >
-            <div className="flex items-center justify-between border-b border-ink-100 p-4">
-              <span className="font-display text-lg font-extrabold text-brand-900">תפריט</span>
+            {/* תוכן */}
+            <div className="flex min-w-0 flex-1 flex-col pb-3 pe-1 ps-3 pt-3">
+              <div className="flex items-center gap-3 pe-1">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/30 shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]">
+                  <Home className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="flex min-w-0 flex-col leading-tight">
+                  <span className="font-display text-base font-extrabold">אינדקס</span>
+                  <span className="truncate text-xs text-white/60">כל מה שמשכירים, במקום אחד</span>
+                </span>
+              </div>
+
+              <Link
+                href="/search"
+                className="mt-3 flex h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm text-white/70 ring-1 ring-white/15 transition-colors hover:bg-white/15"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+                חיפוש חברות…
+              </Link>
+
+              <nav className="mt-3 flex-1 overflow-y-auto overscroll-contain pe-1" aria-label="ניווט נייד">
+                <ul className="space-y-1.5">
+                  {NAV_LINKS.map((l) => {
+                    const Icon = MENU_ICONS[l.href] ?? Home;
+                    const isActive = activeLink?.href === l.href;
+                    return (
+                      <li key={l.href} className="relative">
+                        <Link
+                          href={l.href}
+                          aria-current={isActive ? "page" : undefined}
+                          className={cn(
+                            "relative flex min-h-12 items-center gap-3 px-4 text-[0.95rem] font-bold transition-colors",
+                            isActive
+                              ? "z-10 -me-3 rounded-s-full bg-white text-brand-900 pe-7"
+                              : "rounded-full bg-white/10 text-white ring-1 ring-white/10 hover:bg-white/15",
+                          )}
+                        >
+                          <Icon className="h-[1.15rem] w-[1.15rem] shrink-0" aria-hidden="true" />
+                          {l.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <p className="mb-2 mt-5 px-2 text-2xs font-bold tracking-widest text-white/50">קטגוריות</p>
+                <ul className="space-y-1.5">
+                  {categories.map((cat) => (
+                    <li key={cat.id}>
+                      <Link
+                        href={`/category/${cat.slug}`}
+                        className="flex items-center gap-3 rounded-full bg-white/[0.07] p-1.5 pe-4 ring-1 ring-white/10 transition-colors hover:bg-white/15"
+                      >
+                        <span className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white/15">
+                          {cat.imageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={cat.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                          ) : (
+                            <span className="grid h-full w-full place-items-center text-white/70" aria-hidden="true">
+                              <ImageOff className="h-4 w-4" strokeWidth={1.8} />
+                            </span>
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{cat.name}</span>
+                        <span className="rounded-full bg-white/15 px-2 py-0.5 text-2xs font-bold tabular-nums">
+                          {cat.businessCount ?? 0}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              {/* כרטיס משתמש / הצטרפות */}
+              <div className="mt-3 space-y-2 pe-1">
+                {user ? (
+                  <div className="flex items-center gap-3 rounded-full bg-white/10 p-1.5 pe-3 ring-1 ring-white/15">
+                    <Link
+                      href={dashboardHrefFor(user.role)}
+                      className="flex min-w-0 flex-1 items-center gap-3"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent-300 to-accent-500 text-sm font-extrabold">
+                        {initialLetter || <UserRound className="h-4 w-4" aria-hidden="true" />}
+                      </span>
+                      <span className="flex min-w-0 flex-col leading-tight">
+                        <span className="truncate text-sm font-bold">{user.fullName ?? "האזור האישי"}</span>
+                        <span className="truncate text-2xs text-white/60">{user.email}</span>
+                      </span>
+                    </Link>
+                    <form action="/api/auth/signout" method="post">
+                      <button type="submit" aria-label="התנתקות" className="grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/10">
+                        <LogOut className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link href="/login" className="grid min-h-11 place-items-center rounded-full bg-white/12 text-sm font-bold ring-1 ring-white/20">
+                      כניסה
+                    </Link>
+                    <Link href="/business/register" className="grid min-h-11 place-items-center rounded-full bg-gradient-to-br from-accent-300 to-accent-500 text-sm font-extrabold text-brand-950 shadow-lg shadow-accent-500/30">
+                      הצטרפות לחברות
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* העמודה הלבנה בקצה: כפתור סגירה למעלה ותווית אנכית למטה */}
+            <div className="relative flex w-14 shrink-0 flex-col items-center rounded-e-[2rem] bg-white pb-4 pt-3 text-brand-900">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="סגירת תפריט"
                 data-dialog-autofocus
-                className="grid h-11 w-11 place-items-center rounded-xs text-ink-500 transition-colors hover:bg-ink-100"
+                className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-navy to-navy-deep text-white shadow-lg shadow-navy-deep/40 transition-transform active:scale-95"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
-            </div>
-
-            <nav className="flex-1 overflow-y-auto overscroll-contain p-4" aria-label="ניווט נייד">
-              <ul className="grid grid-cols-2 gap-2">
-                {NAV_LINKS.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="flex min-h-11 items-center justify-center rounded-full bg-white px-3 text-center text-sm font-bold text-ink-800 shadow-[0_6px_16px_-10px_rgb(12_29_64/0.4)] transition-colors hover:bg-brand-50"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="my-4 h-px bg-ink-100" />
-
-              <p className="mb-2 text-2xs font-bold tracking-wide text-ink-400">קטגוריות</p>
-              <ul className="space-y-1">
-                {categories.map((cat) => (
-                  <li key={cat.id}>
-                    <Link
-                      href={`/category/${cat.slug}`}
-                      className="flex items-center gap-3 rounded-sm p-2.5 transition-colors hover:bg-brand-50"
-                    >
-                      <span className="h-11 w-14 shrink-0 overflow-hidden rounded-sm bg-ink-100">
-                        {cat.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={cat.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-                        ) : (
-                          <span className="grid h-full w-full place-items-center bg-brand-50 text-brand-400" aria-hidden="true">
-                            <ImageOff className="h-4 w-4" strokeWidth={1.8} />
-                          </span>
-                        )}
-                      </span>
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-base font-bold text-ink-800">{cat.name}</span>
-                        <span className="text-xs text-ink-400">{businessCountLabel(cat.businessCount ?? 0)}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <div className="grid gap-2 border-t border-ink-100 p-4">
-              {user ? (
-                <>
-                  <ButtonLink href={dashboardHrefFor(user.role)} variant="primary" size="lg" fullWidth>
-                    {user.fullName ?? "האזור האישי"}
-                  </ButtonLink>
-                  <form action="/api/auth/signout" method="post">
-                    <Button type="submit" variant="ghost" size="lg" fullWidth icon={<LogOut className="h-4.5 w-4.5" />}>
-                      התנתקות
-                    </Button>
-                  </form>
-                </>
-              ) : (
-                <>
-                  <ButtonLink href="/login" variant="primary" size="lg" fullWidth>
-                    כניסה לחשבון
-                  </ButtonLink>
-                  <ButtonLink href="/business/register" variant="accent" size="lg" fullWidth>
-                    הצטרפות לחברות
-                  </ButtonLink>
-                </>
-              )}
+              <span className="mt-auto text-xs font-extrabold tracking-[0.3em] text-ink-300 [writing-mode:vertical-rl]">
+                {activeLink?.label ?? "תפריט"}
+              </span>
             </div>
           </motion.div>
         </>

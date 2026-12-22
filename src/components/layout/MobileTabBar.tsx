@@ -61,14 +61,17 @@ export function MobileTabBar({
   return (
     <nav
       aria-label="ניווט מהיר"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] px-3 lg:hidden"
-      style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] px-4 lg:hidden"
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
     >
+      {/* גלולת זכוכית לבנה; הפריט הפעיל מקבל בועה צבעונית שבולטת מעל
+          הקו העליון וגולשת בין הפריטים (layoutId) — כמו ברפרנס. */}
       <ul
         className={cn(
-          "pointer-events-auto mx-auto flex max-w-md items-stretch justify-between rounded-full bg-navy-deep/95 p-1.5 shadow-[0_18px_40px_-12px_rgb(5_12_28/0.6)] ring-1 ring-white/10 backdrop-blur-xl",
-          "transition-[height,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-          compact ? "h-[52px] translate-y-1" : "h-[62px]",
+          "pointer-events-auto relative mx-auto flex max-w-md items-stretch justify-between rounded-full bg-white/85 px-2 ring-1 ring-white backdrop-blur-2xl",
+          "shadow-[inset_0_1px_0_rgb(255_255_255),0_20px_44px_-16px_rgb(12_29_64/0.35)]",
+          "transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          compact ? "h-[54px]" : "h-[66px]",
         )}
       >
         {ITEMS.map(({ href, label, Icon }) => {
@@ -83,29 +86,31 @@ export function MobileTabBar({
                 href={target}
                 aria-label={label}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex w-full flex-col items-center justify-center gap-0.5 rounded-full text-2xs font-bold",
-                  "transition-[color,transform] duration-200 active:scale-[0.94]",
-                  active ? "text-white" : "text-white/60",
-                )}
+                className="relative flex w-full flex-col items-center justify-end gap-1 pb-2 text-2xs font-bold transition-transform duration-200 active:scale-[0.94]"
               >
-                {active && (
-                  <motion.span
-                    layoutId="tabbar-capsule"
-                    transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 460, damping: 36 }}
-                    className="absolute inset-0 rounded-full bg-white/15 ring-1 ring-white/20"
+                <span className="relative grid h-7 w-7 place-items-center">
+                  {active && (
+                    <motion.span
+                      layoutId="tabbar-bubble"
+                      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 30 }}
+                      className="absolute -top-8 left-1/2 -ml-[1.625rem] h-[3.25rem] w-[3.25rem] rounded-full bg-gradient-to-br from-accent-300 to-accent-500 shadow-lg shadow-accent-500/45 ring-[5px] ring-white/80"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Icon
+                    className={cn(
+                      "relative h-[1.3rem] w-[1.3rem] transition-transform duration-300",
+                      active ? "-translate-y-5 text-white" : "text-ink-500",
+                    )}
+                    strokeWidth={active ? 2.3 : 1.9}
                     aria-hidden="true"
                   />
-                )}
-                <Icon
-                  className="relative h-5 w-5"
-                  strokeWidth={active ? 2.4 : 2}
-                  aria-hidden="true"
-                />
+                </span>
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "relative leading-none transition-[opacity,max-height] duration-200",
+                    "leading-none transition-[opacity,max-height] duration-200",
+                    active ? "text-brand-900" : "text-ink-500",
                     compact ? "max-h-0 opacity-0" : "max-h-4 opacity-100",
                   )}
                 >

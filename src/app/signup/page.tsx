@@ -8,7 +8,7 @@ import { UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { InteriorHero } from "@/components/layout/InteriorHero";
+import { AuthShell } from "@/components/auth/AuthShell";
 
 /**
  * הרשמה — Google או אימייל+סיסמה.
@@ -92,10 +92,7 @@ function SignupPageContent() {
   }
 
   return (
-    <div className="pb-20">
-      <InteriorHero eyebrow="מצטרפים ל-Rentus" title="יצירת חשבון" description="חשבון אחד לחיפוש, ביקורות וניהול חברה." compact />
-    <div className="mx-auto -mt-5 max-w-md px-4 sm:px-6">
-      <div className="relative surface-card p-6 sm:p-8">
+    <AuthShell>
       <h1 className="mb-1.5 font-display text-2xl text-ink-900">יצירת חשבון</h1>
       <p className="mb-7 text-sm text-ink-500">
         כבר יש לכם חשבון? <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-bold text-brand-700 hover:text-brand-500">כניסה</Link>
@@ -125,7 +122,7 @@ function SignupPageContent() {
         />
 
         <Button
-          type="submit" variant="primary" size="lg" fullWidth
+          type="submit" variant="accent" size="lg" fullWidth
           loading={state === "loading"}
           icon={<UserPlus className="h-4.5 w-4.5" />}
         >
@@ -140,9 +137,7 @@ function SignupPageContent() {
       <p className="mt-5 text-2xs leading-relaxed text-ink-400">
         בהרשמה אתם מאשרים את תנאי השימוש ומדיניות הפרטיות.
       </p>
-      </div>
-    </div>
-    </div>
+    </AuthShell>
   );
 }
 
