@@ -8,6 +8,9 @@
    כמשתני CSS על <html> ודורסות את מה שכאן) בלי דיפלוי.
    ============================================================================ */
 
+/* רשום כמספר כדי שאטימות הזכוכית תעבור בהדרגה ולא תקפוץ. */
+@property --glass-body { syntax: "<number>"; inherits: false; initial-value: 0.68; }
+
 @theme {
   /* --- מותג ---------------------------------------------------------------
      נייבי כהה-עמוק כמו הרפרנס (Rentus): הדר/הירו כמעט שחור-כחול,
@@ -97,7 +100,7 @@
      Heebo לעברית, Inter ללטינית. Heebo ראשון — רוב התוכן עברי, והדפדפן
      נופל ל-Inter רק לתווים ש-Heebo לא מכסה.                                  */
   --font-sans:    var(--font-heebo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-secular), var(--font-heebo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heebo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* הסולם מכויל לגובה אופטי, לא מועתק במספרים.
      ----------------------------------------------------------------
@@ -178,9 +181,11 @@
   --spacing-mobile-gutter: 1rem;
   --spacing-section-mobile: 2rem;
   --size-touch: 44px;
-  --radius-sheet: 18px;
+  --radius-sheet: 24px;
+  --radius-card: 16px;     /* כרטיס חברה */
+  --radius-banner: 20px;   /* באנר ומודעה */
   --container-page: 1280px;
-  --container-wide: 1480px;
+  --container-wide: 1440px;
 
   /* --- מדרגות רספונסיביות -------------------------------------------------
      שלוש מדרגות אמיתיות ולא אחת: פלאפון קטן (עד 389), פלאפון רגיל
@@ -217,6 +222,14 @@
   --shadow-glass:    inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(10 69 144 / 0.06), 0 10px 30px -14px rgb(10 69 144 / 0.30);
   --shadow-glass-lg: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(10 69 144 / 0.08), 0 18px 44px -18px rgb(10 69 144 / 0.38), 0 2px 6px -2px rgb(10 69 144 / 0.10);
   --radius-pill: 999px;
+
+  /* --- מרקטפלייס ----------------------------------------------------------
+     כרטיס: קו שיער ניטרלי + צל רך אחד. בלי טשטוש — כרטיסים נגללים, וזכוכית
+     על כל אחד מהם היא בדיוק מה שמפיל את קצב הפריימים בספארי.              */
+  --color-field: #F0F2F5;            /* שדה החיפוש: אפור-חלבי */
+  --shadow-card: 0 0 0 1px rgb(12 29 64 / 0.05), 0 6px 18px -10px rgb(12 29 64 / 0.18);
+  --shadow-card-hover: 0 0 0 1px rgb(12 29 64 / 0.07), 0 14px 30px -14px rgb(12 29 64 / 0.28);
+  --shadow-float: 0 1px 2px rgb(12 29 64 / 0.06), 0 16px 36px -14px rgb(12 29 64 / 0.32);
 }
 
 /* עוצמת הטשטוש: נמוכה במובייל לטובת גלילה חלקה בספארי */
@@ -225,30 +238,19 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .glass, .glass-tint, .glass-strong { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  .glass-dark, .glass-navy { background: var(--color-navy) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-}
-
-/* מובייל: הסרגל העליון זכוכית בהירה (Liquid Glass) ולא פס נייבי.
-   מ-lg הוא חוזר לנייבי. הטקסט בתוכו נצבע בהתאם בקומפוננטה. */
-@media (max-width: 1023px) {
-  .glass-navy {
-    background: rgb(255 255 255 / 0.55);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-    border-bottom: 1px solid rgb(255 255 255 / 0.7);
-    box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.5), 0 10px 30px -20px rgb(12 29 64 / 0.35);
-  }
+  .liquid-glass, .glass-panel, .glass-bar { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .glass-dark { background: var(--color-navy) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 
 @media (max-width: 639px) {
-  :root { --spacing-header: calc(56px + var(--safe-area-top)); }  /* סרגל נייבי של 56 מקצה לקצה */
+  :root { --spacing-header: calc(56px + var(--safe-area-top)); }  /* סרגל בהיר של 56 */
 }
 
 /* הסרגל התחתון קיים רק מתחת ל-lg. מעליו הטוקן חוזר לאפס, כך שריפודים
    שנגזרים ממנו נעלמים מעצמם בדסקטופ במקום להשאיר חלל מת. */
 @media (max-width: 1023px) {
-  /* סרגל צף: 62 גובה + 10 מרווח תחתון + 8 נשימה מעליו + אזור הבטיחות */
-  :root { --spacing-tabbar: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  /* סרגל צף: 66 גובה + 12 מרווח תחתון + 8 נשימה מעליו + אזור הבטיחות */
+  :root { --spacing-tabbar: calc(86px + env(safe-area-inset-bottom, 0px)); }
 }
 
 
@@ -258,9 +260,8 @@
 
 @layer base {
   :root {
-    /* רקע שמנת בהיר, כמו בהדמיות: הכרטיסים הלבנים יושבים עליו
-       ומקבלים גוף בלי מסגרות כבדות. */
-    --page-bg: #F1F3F8;
+    /* לבן-חלבי ניטרלי: הכרטיסים הלבנים נבדלים ממנו בלי מסגרות. */
+    --page-bg: #F8F9FB;
     --page-fg: var(--color-ink-900);
     --surface: #ffffff;
     --surface-muted: var(--color-ink-100);
@@ -296,12 +297,7 @@
   }
 
   body {
-    background:
-      radial-gradient(700px 520px at 95% 4%, rgb(255 205 175 / 0.55), transparent 70%),
-      radial-gradient(900px 640px at 0% 0%, rgb(190 205 245 / 0.85), transparent 70%),
-      radial-gradient(800px 600px at 100% 100%, rgb(200 195 240 / 0.6), transparent 70%),
-      linear-gradient(180deg, #E3E9F8 0%, #EDEFFA 55%, #F3EFF6 100%);
-    background-attachment: fixed;
+    background: var(--page-bg);
     color: var(--page-fg);
     font-family: var(--font-sans);
     font-size: var(--text-base);
@@ -319,26 +315,19 @@
      באותיות עבריות, שאין להן עולים ויורדים שמפרידים ביניהן ממילא,
      הוא רק מדביק את האותיות זו לזו ופוגע בקריאות בגדלים גדולים.
      line-height 1.2 בכל הגדלים, גם כמו שם.                                  */
-  /* Secular One רק ל-h1/h2 — הוא גופן תצוגה, וטקסט רץ בו מתעייף.
-     h3 ומטה נשארים ב-Heebo, בדיוק כמו שברפרנס Anomalia שמור לשתי
-     הרמות העליונות ו-Ploni נושא את כל השאר. */
   h1, h2, h3, h4, h5, h6 {
     line-height: 1.2;
     letter-spacing: normal;
     text-wrap: balance;
   }
 
-  /* משקל 400 ולא 800: ל-Secular One יש משקל אחד, והוא כבד מעצם
-     תכנונו. בקשת 800 ממנו מפעילה הדגשה סינתטית של הדפדפן — קווים
-     מרוחים שנראים כמו טעות רינדור. */
-  /* טיפוגרפיה בהשראת הרפרנס: Heebo במשקל בינוני-קל, גדול, עם ריווח
-     הדוק — במקום Secular One הכבד. */
+  /* כותרות ב-Heebo 700, כמו בממשקי מרקטפלייס: קצרות, חזקות, לא ענקיות. */
   h1, h2 {
     font-family: var(--font-sans);
-    font-weight: 500;
-    letter-spacing: -0.025em;
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
-  .font-display { font-family: var(--font-sans); font-weight: 500; letter-spacing: -0.025em; }
+  .font-display { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.015em; }
 
   h3, h4, h5, h6 {
     font-family: var(--font-sans);
@@ -406,7 +395,7 @@ html[data-contrast="high"] {
   --border-subtle: #000000;
 }
 html[data-contrast="high"] :where(p, span, li, td, dd, dt) { color: #000; }
-html[data-contrast="high"] :is(.glass, .glass-tint, .glass-strong) {
+html[data-contrast="high"] :is(.glass, .glass-tint, .glass-strong, .liquid-glass, .glass-panel, .glass-bar) {
   background: #fff !important; border-color: #000 !important;
   backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
 }
@@ -513,18 +502,93 @@ html[data-cursor="big"], html[data-cursor="big"] * {
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 34px -16px rgb(5 12 28 / 0.6);
   }
 
-  /* כרטיס תוכן על הרקע הלבן: אטום (טקסט ארוך), עם מסגרת כחלחלה
-     דקה וצל הזכוכית — אותה משפחה כמו הסרגלים, בלי עלות טשטוש. */
+  /* כרטיס תוכן: לבן מלא, קו שיער וצל רך. בלי טשטוש. */
   .surface-card {
-    background: linear-gradient(150deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.42));
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
-    backdrop-filter: blur(22px) saturate(170%);
-    border: 1px solid rgb(255 255 255 / 0.85);
-    border-radius: 1.75rem;
+    background: var(--surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ---------------------------------------------------------------------
+     Liquid Glass — סרגל הניווט התחתון (LiquidGlassBottomNav)
+     ---------------------------------------------------------------------
+     ארבע שכבות, כי טשטוש לבדו נראה כמו מלבן לבן שקוף:
+       1. גוף: לבן שקוף בגרדיאנט אנכי + blur/saturate של מה שמאחור.
+       2. שפה: קו לבן בהיר למעלה, והצללה כחלחלה דקה למטה — עובי.
+       3. ::before — השתקפות האור בחצי העליון.
+       4. ::after — טבעת שבורה (בהיר/שקוף/בהיר) שמדמה שבירת אור בקצה.
+     האטימות (‎--glass-body‎) גבוהה מספיק כדי שטקסט יישאר קריא מעל
+     תמונה כהה; כשיש תוכן מתחת לסרגל הוא מתבהר (data-over). */
+  .liquid-glass {
+    --glass-body: 0.68;
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg,
+      rgb(255 255 255 / calc(var(--glass-body) + 0.14)),
+      rgb(246 249 253 / var(--glass-body)));
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.95),
-      inset 0 -1px 0 rgb(255 255 255 / 0.35),
-      0 24px 50px -28px rgb(40 50 110 / 0.35);
+      inset 0 -1px 1px rgb(12 29 64 / 0.07),
+      inset 0 0 14px rgb(255 255 255 / 0.45),
+      0 0 0 1px rgb(12 29 64 / 0.05),
+      0 2px 6px -2px rgb(12 29 64 / 0.12),
+      0 18px 40px -14px rgb(12 29 64 / 0.34);
+    transition: --glass-body var(--duration-slow);
+  }
+  .liquid-glass[data-over="true"] { --glass-body: 0.78; }
+  .liquid-glass::before, .liquid-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .liquid-glass::before {
+    inset: 1px 10px auto;
+    height: 46%;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0));
+  }
+  .liquid-glass::after {
+    padding: 1.25px;
+    background: conic-gradient(from 215deg,
+      rgb(255 255 255 / 1), rgb(255 255 255 / 0.15) 22%, rgb(198 212 236 / 0.55) 36%,
+      rgb(255 255 255 / 1) 52%, rgb(255 255 255 / 0.15) 74%, rgb(198 212 236 / 0.45) 88%, rgb(255 255 255 / 1));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  /* העדשה שמאחורי הפריט הפעיל — משטח זכוכית נפרד, כהה בגוון אחד
+     מהסרגל כדי שייקרא כשכבה מתחת לאייקון ולא כחור לבן. */
+  .liquid-lens {
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(12 29 64 / 0.05)), rgb(255 255 255 / 0.35);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255),
+      inset 0 -1px 2px rgb(12 29 64 / 0.10),
+      0 0 0 1px rgb(12 29 64 / 0.05),
+      0 6px 14px -8px rgb(12 29 64 / 0.35);
+  }
+  /* סרגל עליון: לבן נקי בראש העמוד, זכוכית חלבית ברגע שגוללים. */
+  .glass-bar {
+    background: var(--surface);
+    transition: background-color var(--duration-normal), box-shadow var(--duration-normal);
+  }
+  .glass-bar[data-scrolled="true"] {
+    background: rgb(255 255 255 / 0.76);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: inset 0 -1px 0 rgb(12 29 64 / 0.07), 0 10px 26px -22px rgb(12 29 64 / 0.5);
+  }
+  /* תפריט הצד: זכוכית חלבית אטומה יותר — רשימת קישורים יושבת עליה. */
+  .glass-panel {
+    background: linear-gradient(200deg, rgb(255 255 255 / 0.90), rgb(240 245 252 / 0.80));
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+    box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 30px 70px -24px rgb(12 29 64 / 0.5);
   }
 
   /* שדה טופס בגימור זכוכית: לבן חלבי, מסגרת כחלחלה, וטבעת טורקיז
@@ -544,26 +608,13 @@ html[data-cursor="big"], html[data-cursor="big"] * {
   }
   .field-glass[aria-invalid="true"] { border-color: var(--color-danger-500); }
 
-  /* שורת החיפוש בהירו: שדות נפרדים במובייל, זכוכית רציפה מ-768. */
-  @media (min-width: 768px) {
-    .search-hero {
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-      backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-      background: linear-gradient(140deg, rgb(255 255 255 / 0.92), rgb(246 244 240 / 0.84));
-      border: 1px solid rgb(255 255 255 / 0.85);
-      box-shadow: var(--shadow-glass-lg);
-    }
-  }
-
   /* כפתור פעולה כתום — "לפרופיל הספק", "התקשרו", "לפרסם", כפתור
      החיפוש. הכתום מעט עמוק מהמבטא עצמו כדי שטקסט לבן יעמוד ב-AA
      (המבטא נבחר באדמין, ולכן הערבוב ולא ערך קבוע). */
   .cta {
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%),
-      color-mix(in srgb, var(--color-accent-400) 52%, #9A2A00);
+    background: color-mix(in srgb, var(--color-accent-400) 60%, #A83200);
     color: #fff;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 12px 24px -10px rgb(194 74 5 / 0.65);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 18px -10px rgb(194 74 5 / 0.6);
   }
   .cta:hover { filter: brightness(1.05); }
   /* מסגרת כתומה על לבן — "יש לכם מודעה לפרסם?" */
@@ -578,20 +629,11 @@ html[data-cursor="big"], html[data-cursor="big"] * {
     color: #fff;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 6px 16px -8px rgb(8 19 44 / 0.6);
   }
-  /* זכוכית נייבי לסרגל העליון — כמו הרצועה הכהה בהדמיות, עם טשטוש
-     שמשאיר את התוכן זולג מתחתיה בגלילה. */
-  .glass-navy {
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-    background: rgb(20 40 74 / 0.94);
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
-    box-shadow: 0 10px 30px -18px rgb(5 12 28 / 0.7);
-  }
-
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass, .glass-strong { background: rgb(255 255 255 / 0.97); }
     .glass-tint { background: var(--color-brand-50); }
-    .glass-dark, .glass-navy { background: var(--color-navy); }
+    .glass-dark { background: var(--color-navy); }
+    .liquid-glass, .glass-panel, .glass-bar[data-scrolled="true"] { background: rgb(255 255 255 / 0.97); }
   }
 
   /* טקסט בגרדיאנט הוסר בכוונה.
@@ -808,7 +850,7 @@ html[data-modal="open"] [data-floating-ui] {
   color: var(--adm-ink);
   font-family: var(--font-sans);
 }
-/* כותרות הניהול במשקל 600-700 (בלי Secular One הכבד) */
+/* כותרות הניהול במשקל 600-700 */
 .adm h1, .adm h2, .adm h3, .adm .font-display { font-weight: 700; letter-spacing: -.01em; }
 
 /* כרטיס — #FBFBF9, רדיוס 20, בלי מסגרת כהה, צל רך מאוד */

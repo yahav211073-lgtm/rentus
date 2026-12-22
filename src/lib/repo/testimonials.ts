@@ -91,31 +91,3 @@ export async function getTestimonialStats(): Promise<{ avg: number; count: numbe
     count: ratings.length,
   };
 }
-
-/**
- * התפלגות הדירוגים — כמה ביקורות בכל דרגה מ-5 עד 1.
- *
- * מוחזר תמיד כחמש שורות, גם כשדרגה מסוימת ריקה: פס ההתפלגות אמור
- * להראות חמישה פסים קבועים, ודילוג על דרגה בלי ביקורות היה מזיז
- * את כל השאר ומשנה את משמעות התצוגה.
- */
-export async function getRatingBreakdown(): Promise<{ stars: number; count: number }[]> {
-  const empty = [5, 4, 3, 2, 1].map((stars) => ({ stars, count: 0 }));
-  if (!isSupabaseConfigured) return empty;
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return empty;
-
-  const { data } = await supabase
-    .from("testimonials")
-    .select("rating")
-    .eq("status", "approved")
-    .eq("is_active", true)
-    .not("rating", "is", null);
-
-  const tally = new Map<number, number>();
-  for (const r of data ?? []) {
-    const n = Number(r.rating);
-    if (n >= 1 && n <= 5) tally.set(n, (tally.get(n) ?? 0) + 1);
-  }
-  return empty.map(({ stars }) => ({ stars, count: tally.get(stars) ?? 0 }));
-}

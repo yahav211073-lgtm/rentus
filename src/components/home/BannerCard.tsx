@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Banner } from "@/types/domain";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +29,10 @@ export function BannerCard({
   const trackedRef = useRef(false);
   const ref = useRef<HTMLDivElement>(null);
   const [ratio, setRatio] = useState<number | null>(null);
+
+  const measure = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalHeight) setRatio(img.naturalWidth / img.naturalHeight);
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
@@ -80,10 +84,9 @@ export function BannerCard({
           alt={banner.alt}
           loading="lazy"
           decoding="async"
-          onLoad={(e) => {
-            const img = e.currentTarget;
-            if (img.naturalWidth && img.naturalHeight) setRatio(img.naturalWidth / img.naturalHeight);
-          }}
+          /* ref בנוסף ל-onLoad: תמונה שנטענה לפני ההידרציה לא יורה onLoad */
+          ref={measure}
+          onLoad={(e) => measure(e.currentTarget)}
           className="h-full w-full rounded-[0.9rem] object-contain"
         />
       </picture>

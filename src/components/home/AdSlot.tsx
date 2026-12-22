@@ -22,11 +22,16 @@ export function AdSlot({
   variant?: "square" | "wide" | "compact";
   className?: string;
   /** מתחת ל-lg: באנר אמיתי מוצג כמלבן נמוך שנפתח לחלון, ובלי באנר
-   *  לא מוצג כלום (ההזמנה לפרסם כבר מופיעה בהירו). */
+   *  מוצגת הזמנה לפרסם באותו גובה. */
   mobileCompact?: boolean;
 }) {
   if (mobileCompact) {
-    if (!banner?.assetUrl) return <HouseAd variant={variant} className={cn("hidden lg:flex", className)} />;
+    if (!banner?.assetUrl) return (
+      <>
+        <HouseAd variant="compact" className="lg:hidden" />
+        <HouseAd variant={variant} className={cn("hidden lg:flex", className)} />
+      </>
+    );
     return (
       <>
         <CompactAdStrip banner={banner} className="lg:hidden" />

@@ -376,6 +376,53 @@ async function searchBusinessesLegacy(
   };
 }
 
+/** כרטיסים לפי מזהים, בסדר שבו המזהים הגיעו. רק חברות מפורסמות. */
+export async function getBusinessCardsByIds(ids: string[]): Promise<BusinessCard[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return [];
+  const { data } = await supabase.from("businesses").select(CARD_SELECT).in("id", ids).eq("status", "published");
+  const byId = new Map((data ?? []).map((row: Row) => [row.id as string, mapCard(row)]));
+  return ids.map((id) => byId.get(id)).filter((b): b is BusinessCard => Boolean(b));
+}
+
+export interface BusinessSuggestion {
+  slug: string;
+  name: string;
+  sub: string;
+  logoUrl: string | null;
+}
+
+/**
+ * השלמה אוטומטית לשמות חברות. ilike ולא search_vector: החיפוש המלא
+ * מתאים מילים שלמות, ובהשלמה הגולש עוד באמצע המילה.
+ */
+export async function suggestBusinesses(q: string, limit = 5): Promise<BusinessSuggestion[]> {
+  const toSuggestion = (b: BusinessCard): BusinessSuggestion => ({
+    slug: b.slug,
+    name: b.name,
+    sub: [b.primaryCategory?.name, b.city?.name].filter(Boolean).join(" · "),
+    logoUrl: b.logoUrl ?? null,
+  });
+
+  if (!isSupabaseConfigured) {
+    return seedBusinesses.filter((b) => norm(b.name).includes(norm(q))).slice(0, limit).map(toSuggestion);
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return [];
+  // % ו-_ הם תווים כלליים ב-LIKE; בלי ההברחה חיפוש של "%" מחזיר הכול
+  const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  const { data } = await supabase
+    .from("businesses")
+    .select(CARD_SELECT)
+    .eq("status", "published")
+    .ilike("name", pattern)
+    .order("rating_avg", { ascending: false })
+    .limit(limit);
+  return (data ?? []).map((row: Row) => toSuggestion(mapCard(row)));
+}
+
 export async function searchBusinesses(filters: SearchFilters): Promise<SearchResult> {
   if (isSupabaseConfigured) {
     return searchBusinessesSupabase(filters);

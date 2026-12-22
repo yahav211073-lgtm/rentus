@@ -52,7 +52,7 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
   const popularCities = cities.slice(0, 8);
 
   return (
-    <footer className="relative mt-12 overflow-hidden bg-gradient-to-b from-navy to-navy-deep text-white/75 sm:mt-20 lg:mt-24">
+    <footer className="relative mt-10 overflow-hidden bg-gradient-to-b from-navy to-navy-deep text-white/75 lg:mt-14">
       {/* זוהר עדין בקצה העליון — מרכך את המעבר מהתוכן הבהיר */}
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-40"
@@ -61,7 +61,7 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
       />
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-[0.35]" aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-[1480px] px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-16 lg:px-8">
+      <div className="relative mx-auto max-w-[1440px] px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-16 lg:px-8">
         {/* בדסקטופ נשמרות שלוש עמודות הקישורים. במובייל אותו HTML
             הופך לאקורדיונים סגורים, כך שהפוטר לא נהיה קיר של עשרות
             קישורים ועדיין נשאר סמנטי וסריק בלי JavaScript. */}
@@ -71,7 +71,7 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
             <Link href="/" className="mb-5 inline-flex items-center gap-2.5">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={logoUrl} alt={brandName} className="h-10 w-auto max-w-[190px] object-contain brightness-0 invert" />
+                <img src={logoUrl} alt={brandName} className="h-16 w-auto max-w-[190px] rounded-2xl bg-white object-contain p-1" />
               ) : (
                 <>
                   <span className="relative grid h-10 w-10 place-items-center rounded-sm bg-gradient-to-br from-brand-500 to-brand-700">

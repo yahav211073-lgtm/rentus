@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 /**
  * בורר מיון.
  *
- * select ילידי מוסתר מעל תצוגה מעוצבת — אותה תבנית כמו ב-SearchBar.
+ * select ילידי מוסתר מעל תצוגה מעוצבת.
  * התפריט שנפתח הוא של מערכת ההפעלה, כלומר נגיש, נוח במגע, ותומך
  * בהקלדה לחיפוש. תפריט מותאם היה נראה זהה ועובד פחות טוב.
  */
@@ -21,18 +21,18 @@ const OPTIONS = [
   { value: "name", label: "לפי שם א׳–ת׳" },
 ];
 
-export function SortSelect() {
+export function SortSelect({ defaultSort = "relevance" }: { defaultSort?: "relevance" | "rating" }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
-  const current = params.get("sort") ?? "relevance";
+  const current = params.get("sort") ?? defaultSort;
   const label = OPTIONS.find((o) => o.value === current)?.label ?? OPTIONS[0].label;
 
   function onChange(value: string) {
     const next = new URLSearchParams(params.toString());
-    if (value === "relevance") next.delete("sort");
+    if (value === defaultSort) next.delete("sort");
     else next.set("sort", value);
     next.delete("page");
     startTransition(() => router.push(`${pathname}?${next.toString()}`, { scroll: false }));
@@ -40,13 +40,12 @@ export function SortSelect() {
 
   return (
     <div className={cn(
-      "glass-tint relative inline-flex min-h-11 items-center gap-2 rounded-full px-4",
+      "relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3.5 focus-within:ring-2 focus-within:ring-accent-500",
       isPending && "opacity-60",
     )}>
-      <ArrowUpDown className="h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />
-      <span className="text-sm text-ink-400">מיון:</span>
-      <span className="text-sm font-bold text-ink-800">{label}</span>
-      <ChevronDown className="h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />
+      <ArrowUpDown className="h-4 w-4 shrink-0 text-ink-500" aria-hidden="true" />
+      <span className="whitespace-nowrap text-[0.8125rem] font-semibold text-ink-700">{label}</span>
+      <ChevronDown className="h-4 w-4 shrink-0 text-ink-500" aria-hidden="true" />
 
       <select
         value={current}

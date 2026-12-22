@@ -416,15 +416,6 @@ export const seedPartners: Partner[] = [
   { id: "p6", name: "לשכת רואי החשבון", logoUrl: "" },
 ];
 
-export const seedTrendingSearches = [
-  "גנרטור לאירוע",
-  "השכרת רכב מסחרי",
-  "כלי עבודה ליום",
-  "אוהל לאירוע",
-  "מצלמה להשכרה",
-  "חדר ישיבות בתל אביב",
-];
-
 export const seedPopups: PopupBanner[] = [
   {
     id: "pop1",

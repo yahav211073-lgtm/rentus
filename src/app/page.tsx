@@ -1,34 +1,38 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { Hero } from "@/components/home/Hero";
+import { CategoryCompanySection } from "@/components/home/CategoryCompanySection";
 import { CategoryRail } from "@/components/home/CategoryRail";
-import { BenefitsStrip } from "@/components/home/BenefitsStrip";
-import { BusinessCarousel } from "@/components/business/BusinessCarousel";
-import { StatsBand } from "@/components/home/StatsBand";
+import { GuidesStrip } from "@/components/home/GuidesStrip";
+import { OwnerCta } from "@/components/home/OwnerCta";
+import { PromotionalBanner } from "@/components/home/PromotionalBanner";
+import { ReviewsSection } from "@/components/home/ReviewsSection";
+import { SectionHeader } from "@/components/home/SectionHeader";
+import { AdSlot } from "@/components/home/AdSlot";
+import { CompactAdStrip } from "@/components/ads/CompactAdStrip";
+import { CompanyCarousel } from "@/components/company/CompanyCarousel";
+import { CompanyListCard } from "@/components/company/CompanyListCard";
+import { GlobalSearch } from "@/components/search/GlobalSearch";
+import { ScrollMemory } from "@/components/search/ScrollMemory";
+import { ButtonLink } from "@/components/ui/Button";
 import { env } from "@/lib/env";
-import { countProfiles, earliestBusinessYear, getHomeBusinessSlices } from "@/lib/repo/businesses";
+import { getCategorySections, getHomeBusinessSlices } from "@/lib/repo/businesses";
 import { getBrandSettings } from "@/lib/repo/branding";
 import { getCategoriesWithCounts } from "@/lib/repo/categories";
-import { getCities } from "@/lib/repo/taxonomy";
+import { getAreas, getCities, getFlatCategories } from "@/lib/repo/taxonomy";
 import { getActiveAds } from "@/lib/repo/ads";
 import { searchBusinesses } from "@/lib/repo/search";
-import { GuidesSidebar } from "@/components/home/GuidesSidebar";
-import { GuidesStrip } from "@/components/home/GuidesStrip";
-import { AdSlot } from "@/components/home/AdSlot";
-import { ReviewsSection } from "@/components/home/ReviewsSection";
 import { seedBusinesses } from "@/data/seed";
-import { jsonLd } from "@/lib/utils";
+import { formatNumber, jsonLd } from "@/lib/utils";
+import type { BusinessCard } from "@/types/domain";
 
 /**
- * עמוד הבית.
+ * עמוד הבית — מסך של מרקטפלייס, לא דף שיווקי.
  *
- * סדר הסקציות בנוי סביב שאלה אחת: מה הגולש צריך כדי להתקדם.
- *   חיפוש → קטגוריות → עסקים מומלצים → למה לסמוך עלינו →
- *   פופולריים → מדריכים → ביקורות על האתר.
+ * חיפוש → קטגוריות → באנר ומודעה → חברות מומלצות → קטגוריות נבחרות
+ * עם מודעות ביניהן → כל החברות → ביקורות ומדריכים → הצטרפות.
  *
- * סקציה שאין לה תוכן אמיתי לא מרונדרת בכלל (מומלצים, ממומנים,
- * מדריכים, ביקורות). כותרת סקציה מעל אזור ריק גרועה מהיעדר הסקציה.
+ * סקשן בלי תוכן אמיתי לא מרונדר. משבצות הפרסום נשלטות מהניהול לפי
+ * placementKey: home_sidebar מתחת לבאנר, home_cta ו-side_* בין הקטגוריות.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrandSettings();
@@ -40,177 +44,135 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [{ topRated, featured }, brand, categories, cities, ads, all, userCount, foundedYear] = await Promise.all([
+  const [{ topRated, featured }, brand, categories, flat, cities, areas, ads, all] = await Promise.all([
     getHomeBusinessSlices(),
     getBrandSettings(),
     getCategoriesWithCounts(),
+    getFlatCategories(),
     getCities(),
+    getAreas(),
     getActiveAds(),
-    /* "כל החברות" בעמוד הבית היא תצוגה מקדימה, לא תחליף ל-/search:
-       שמונה כרטיסים ואז קישור. רשימה מלאה עם עימוד בעמוד הבית
-       מכפילה את עמוד החיפוש ומעמיסה את ה-LCP בלי להוסיף כלום. */
     searchBusinesses({ page: 1, sort: "rating" }),
-    countProfiles(),
-    earliestBusinessYear(),
   ]);
+  const sections = await getCategorySections(categories);
 
-  /* "מומלצות" = מקודמות ידנית, ואחריהן המדורגות גבוה. הסינון מוודא
-     שעסק שנמצא בשתי הרשימות לא ייספר פעמיים. ההדמיה מציגה ארבע. */
-  /* לא חותכים ל-4 כאן. BusinessCarousel מציג רשת סטטית עד ארבעה
-     ועובר לקרוסלה מעליהם — כלומר הוספת עסק מומלץ חמישי בניהול
-     משנה את ההתנהגות בלי שינוי קוד. */
+  /* "מומלצות" = מקודמות ידנית, ואחריהן המדורגות גבוה, בלי כפילויות. */
   const liveRecommended = [...featured, ...topRated]
-    .filter((b, i, all) => all.findIndex((c) => c.id === b.id) === i)
+    .filter((b, i, list) => list.findIndex((c) => c.id === b.id) === i)
     .slice(0, 12);
 
-  /* סביבת הפיתוח מחוברת כרגע למסד שאין בו עדיין עסקים. במצב כזה
-     אסור שכל החלק שמתחת לקטגוריות ייעלם: מציגים את תוכן ההדגמה
-     שכבר קיים בפרויקט, עד שהעסק הראשון מתפרסם במסד. ברגע שיש
-     אפילו עסק חי אחד, נתוני המסד הם מקור האמת היחיד. */
-  const fallbackRecommended = seedBusinesses
-    .filter((business) => business.isFeatured)
-    .sort((a, b) => b.ratingAvg - a.ratingAvg);
-  const hasLiveBusinesses = all.total > 0;
-  const recommended = hasLiveBusinesses
-    ? (liveRecommended.length > 0 ? liveRecommended : all.items).slice(0, 12)
-    : fallbackRecommended.slice(0, 12);
+  /* מסד בלי אף עסק מפורסם (סביבת פיתוח): מציגים את תוכן ההדגמה. ברגע
+     שיש עסק חי אחד, המסד הוא מקור האמת היחיד. */
+  const hasLive = all.total > 0;
+  const recommended = hasLive
+    ? fillUp(liveRecommended, all.items)
+    : seedBusinesses.filter((b) => b.isFeatured).slice(0, 12);
+  const total = hasLive ? all.total : seedBusinesses.length;
+  const allBusinesses = (hasLive ? all.items : seedBusinesses).slice(0, 12);
 
-  const yearsActive = foundedYear ? Math.max(1, new Date().getFullYear() - foundedYear) : 0;
+  const ad = (key: string) => ads.banners.find((b) => b.placementKey === key && b.isActive && b.assetUrl);
+  const adSidebar = ad("home_sidebar");
+  const adCta = ad("home_cta");
+  const sideAds = [ad("side_start"), ad("side_end")].filter((b) => b != null);
 
-  const adStart = ads.banners.find((b) => b.placementKey === "side_start" && b.isActive);
-  const adEnd = ads.banners.find((b) => b.placementKey === "side_end" && b.isActive);
-  const adSidebar = ads.banners.find((b) => b.placementKey === "home_sidebar" && b.isActive);
-  const adCta = ads.banners.find((b) => b.placementKey === "home_cta" && b.isActive);
+  /* באנר תמונה לקטגוריה שאין לה קרוסלה משלה, אחרי הסקשן השני. */
+  const promo = categories.find((c) =>
+    c.imageUrl && (c.businessCount ?? 0) > 0 && !sections.some((s) => s.category.id === c.id));
 
-  /* "כל החברות" היא חלון הראווה המלא של תוצאות עמוד הבית, כולל
-     החברות המומלצות. כך החצים עוברים ברצף על כל התוצאות שנשלפו,
-     והכותרת לא מבטיחה "הכול" בזמן שחלק מהעסקים הוסרו ממנה. */
-  const businessTotal = hasLiveBusinesses ? all.total : seedBusinesses.length;
-  const allBusinesses = (hasLiveBusinesses ? all.items : seedBusinesses).slice(0, 12);
+  /* מה מוצג אחרי כל סקשן. מה שלא קיבל מקום (מעט קטגוריות פעילות)
+     נדחק לסוף — מודעה פעילה לעולם לא נעלמת. */
+  const between = [
+    adCta && <CompactAdStrip key="cta" banner={adCta} />,
+    promo?.imageUrl && (
+      <PromotionalBanner key="promo" title={promo.name} imageUrl={promo.imageUrl} href={`/category/${promo.slug}`} actionLabel={`לחברות בתחום ${promo.name}`} />
+    ),
+    sideAds.length > 0 && (
+      /* מ-1840px אותן מודעות מוצגות בשולי המסך (SideBanner). */
+      <div key="side" className="grid gap-3 sm:grid-cols-2 [@media(min-width:1840px)]:hidden">
+        {sideAds.map((b) => <CompactAdStrip key={b.id} banner={b} />)}
+      </div>
+    ),
+  ].filter(Boolean);
 
   return (
     <>
       <JsonLd brandName={brand.name} />
+      <ScrollMemory />
 
-      <Hero
-        categories={categories}
-        cities={cities}
-        imageUrl={brand.heroImageUrl}
-        adStart={adStart}
-        adEnd={adEnd}
-      />
-      <CategoryRail />
+      <div className="mx-auto max-w-[1440px] px-4 pt-1.5 sm:px-6 lg:px-8 lg:pt-6">
+        <GlobalSearch categories={flat} cities={cities} areas={areas} className="lg:mx-auto lg:max-w-3xl" />
 
-      {/* ---- חברות מומלצות + סיידבר מדריכים ----
-          שורה אחת בהדמיה, ולכן רשת אחת ולא שתי סקציות: הסיידבר
-          צריך להיות באותו גובה כמו העמודה שלצידו, וזה מה שרשת
-          אחת נותנת בחינם. */}
-      {recommended.length > 0 && (
-        <section className="pt-5">
-          <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-              {/* עמודת הצד: מדריכים ומתחתיהם משבצת פרסום מרובעת.
-                  קיצור המדריכים הוא מה שפינה את המקום לזה — קודם
-                  הפאנל לבדו היה גבוה מהרשת שלצידו. */}
-              {/* בטלפון העמודה הזו יורדת אחרי החברות (order-last), המדריכים
-                  עוברים לפס בסוף העמוד, והמודעה מוצגת כמלבן נמוך שנפתח
-                  לחלון — כך החברות המומלצות מופיעות כבר בגלילה הראשונה. */}
-              <div className="order-last flex min-w-0 flex-col gap-4 lg:order-none">
-                <GuidesSidebar className="hidden lg:block" />
-                <AdSlot banner={adSidebar} mobileCompact />
-              </div>
+        <div className="mt-3 lg:mt-5"><CategoryRail categories={categories} /></div>
 
-              <div className="flex min-w-0 flex-col gap-4">
-                <div className="surface-card p-4 sm:p-5">
-                  {/* wrap ולא nowrap: "חברות מומלצות" ו"צפו בכל החברות"
-                      לא נכנסים יחד ב-375px, ובלי זה הכותרת נשברת לשתי
-                      שורות בזמן שהקישור נשאר תלוי לצידה. */}
-                  <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
-                    <h2 className="font-display text-2xl text-ink-900 sm:text-3xl">
-                      חברות מומלצות
-                    </h2>
-                    <Link
-                      href="/search"
-                      className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-brand-700 transition-colors hover:text-brand-800"
-                    >
-                      צפו בכל החברות
-                      <ArrowLeft
-                        className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </Link>
+        <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-4">
+          <PromotionalBanner
+            heading
+            title={<>מוצאים את<br />מי שמשכיר</>}
+            imageUrl={brand.heroImageUrl}
+            href="/categories"
+            actionLabel="מוצאים את מי שמשכיר — לכל הקטגוריות"
+          />
+          <AdSlot banner={adSidebar} mobileCompact />
+        </div>
+
+        <div className="mt-7 space-y-3 lg:mt-10 lg:space-y-7">
+          {recommended.length > 0 && (
+            <section aria-labelledby="recommended">
+              <SectionHeader id="recommended" title="חברות מומלצות" href="/search" linkLabel="לכל החברות" />
+              <CompanyCarousel id="recommended" businesses={recommended} ariaLabel="חברות מומלצות" />
+            </section>
+          )}
+
+          {/* בדסקטופ קטגוריה עם שתי חברות תופסת חצי שורה, כדי שלא יישאר
+              חצי מסך ריק לצידה. */}
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-y-3 lg:grid-flow-row-dense lg:grid-cols-2 lg:gap-x-4 lg:gap-y-7">
+            {sections.map((section, i) => {
+              const half = section.businesses.length <= 2;
+              return (
+                <Fragment key={section.category.id}>
+                  <div className={half ? "min-w-0" : "min-w-0 lg:col-span-2"}>
+                    <CategoryCompanySection section={section} half={half} />
                   </div>
-
-                  {/* מספר העמודות נגזר ממספר הכרטיסים בפועל. רשת של
-                      ארבע עם שני כרטיסים משאירה שני חורים לבנים, וזה
-                      נקרא כתקלה ולא כאתר עם מעט תוכן. */}
-                  <BusinessCarousel businesses={recommended} ariaLabel="חברות מומלצות" />
-                </div>
-
-                {/* רצועת המספרים יושבת בתוך העמודה הראשית ומיושרת עם
-                    רשת הכרטיסים שמעליה — כמו בהדמיה, ולא כפס שנוגע
-                    בקצות המסך. */}
-                {/* בטלפון מוסתר: המספרים חוזרים בסקשן הביקורות, וכאן הם רק
-                    מרחיקים את "כל החברות". */}
-                <div className="hidden lg:block">
-                  <StatsBand />
-                </div>
-              </div>
-            </div>
+                  {between[i] && <div className="mb-4 lg:col-span-2">{between[i]}</div>}
+                </Fragment>
+              );
+            })}
+            {between.slice(sections.length).map((node, i) => <div key={i} className="mb-4 lg:col-span-2">{node}</div>)}
           </div>
-        </section>
-      )}
+        </div>
 
-      {allBusinesses.length > 0 && (
-        <section className="pt-4">
-          <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-            <div className="surface-card p-4 sm:p-5">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
-                <h2 className="font-display text-2xl text-ink-900 sm:text-3xl">כל החברות</h2>
-                <Link
-                  href="/search"
-                  className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-brand-700 transition-colors hover:text-brand-800"
-                >
-                  {`לכל ${businessTotal} החברות`}
-                  <ArrowLeft
-                    className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </div>
-
-              <BusinessCarousel businesses={allBusinesses} ariaLabel="כל החברות" />
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* תועלות + משבצת הפרסום הרחבה, ובטלפון גם המדריכים — אחרי
-          החברות ולא לפניהן. */}
-      <BenefitsStrip banner={adCta} />
-      <GuidesStrip className="lg:hidden" />
-
-      {/* המספרים ברצועה התחתונה של סקשן הביקורות נספרים מהמסד ולא
-          נכתבים בקוד. שנות הפעילות נגזרות מהעסק הוותיק ביותר —
-          זו העובדה היחידה שיש למערכת על "מאז מתי". */}
-      <ReviewsSection
-        businessCount={businessTotal}
-        userCount={userCount}
-        yearsActive={yearsActive}
-      />
-
-      {/* ריווח תחתון לפני הפוטר. יושב כאן ולא כ-padding על כל סקציה,
-          כדי שהמרווח בין הרצועות יישאר אחיד לאורך כל העמוד. */}
-      <div className="h-10 sm:h-12" />
+        <div className="mt-3 space-y-9 lg:mt-8 lg:space-y-14">
+          {allBusinesses.length > 0 && (
+            <section aria-labelledby="all-companies">
+              <SectionHeader id="all-companies" title="כל החברות" href="/search?sort=rating" linkLabel={`${formatNumber(total)} חברות`} />
+              <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 lg:gap-4">
+                {allBusinesses.map((b) => <li key={b.id}><CompanyListCard business={b} /></li>)}
+              </ul>
+              {total > allBusinesses.length && (
+                <div className="mt-4 text-center">
+                  <ButtonLink href="/search?sort=rating&page=2" variant="primary" size="md">לעוד חברות</ButtonLink>
+                </div>
+              )}
+            </section>
+          )}
+          <ReviewsSection />
+          <GuidesStrip />
+          <OwnerCta />
+        </div>
+      </div>
     </>
   );
 }
 
-/* הכרטיס אופקי ורחב, ולכן שתי עמודות הן המקסימום — ארבע עמודות של
-   כרטיס אופקי מכווצות את שם העסק לשורה וחצי ואת התיאור לאפס.
-
-   מחלקות מלאות ולא מחרוזת מורכבת: Tailwind סורק את הקוד כטקסט,
-   ו-`lg:grid-cols-${n}` פשוט לא ייוצר. */
+/**
+ * כשיש מעט חברות מקודמות או מדורגות, הקרוסלה מושלמת בחברות פעילות
+ * נוספות — קודם אלה עם תמונה. התג "מומלץ" נשאר רק למה שסומן בניהול.
+ */
+function fillUp(list: BusinessCard[], pool: BusinessCard[], min = 8): BusinessCard[] {
+  if (list.length >= min) return list;
+  const rest = pool.filter((b) => !list.some((x) => x.id === b.id));
+  return [...list, ...rest.filter((b) => b.coverUrl), ...rest.filter((b) => !b.coverUrl)].slice(0, min);
+}
 
 /**
  * נתונים מובנים לעמוד הבית: Organization ו-WebSite עם SearchAction

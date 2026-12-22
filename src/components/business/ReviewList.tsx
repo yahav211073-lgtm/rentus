@@ -47,6 +47,7 @@ export function ReviewList({ reviews, businessName, ratingAvg, reviewCount }: Pr
 
       {reviews.length === 0 ? (
         <EmptyState
+          tone="bare"
           icon={<MessageSquareQuote className="h-6 w-6" />}
           title="עדיין אין ביקורות"
           description={`היו הראשונים לספר על החוויה שלכם עם ${businessName} — זה מה שעוזר למי שמחפש אחריכם.`}

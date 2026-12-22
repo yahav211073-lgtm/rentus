@@ -24,7 +24,7 @@ export async function BlogSection() {
 
   return (
     <section className="pt-8 sm:pt-10">
-      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-end justify-between gap-4">
           <h2 className="font-display text-2xl text-ink-900 sm:text-3xl">
             מדריכים וטיפים

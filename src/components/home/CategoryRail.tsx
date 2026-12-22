@@ -1,70 +1,90 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
-import { getCategoriesWithCounts } from "@/lib/repo/categories";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { LayoutGrid } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { Category } from "@/types/domain";
 
 /**
- * "קטגוריות פופולריות" — רשת אריחים מתחת להירו, כמו בהדמיות.
+ * סרגל הקטגוריות — מתחת לחיפוש בעמוד הבית ובעמודי הקטגוריה.
  *
- * כל אריח: צילום הקטגוריה מלמעלה (cover, 4:3) ושורת שם לבנה מתחתיו
- * עם אייקון. בטלפון פס גלילה אופקי, בדסקטופ רשת של שש.
- *
- * התמונות מגיעות מ-categories.image_url (מהאדמין). קטגוריה בלי תמונה
- * נופלת לאייקון על רקע מותג — נקי, וגם סימן למנהל איפה חסרה תמונה.
+ * אותו סרגל בשני המקומות, ולכן בחירה מרגישה כמו החלפת לשונית: הקו
+ * הכתום זז מיד עם הלחיצה (עוד לפני שהעמוד נטען) והפריט הפעיל נגלל
+ * לתוך התצוגה. בלי הגבלת כמות — כל קטגוריות-העל מהמערכת.
  */
-export async function CategoryRail() {
-  const categories = (await getCategoriesWithCounts()).slice(0, 10);
+export function CategoryRail({
+  categories, activeSlug,
+}: { categories: Pick<Category, "id" | "slug" | "name" | "icon" | "imageUrl">[]; activeSlug?: string }) {
+  const pathname = usePathname();
+  const reduced = useReducedMotion();
+  const listRef = useRef<HTMLUListElement>(null);
+  const [pressed, setPressed] = useState<{ key: string; from: string } | null>(null);
+  const current = pressed && pressed.from === pathname ? pressed.key : (activeSlug ?? "all");
+
+  useEffect(() => {
+    const list = listRef.current;
+    const item = list?.querySelector<HTMLElement>("[aria-current]");
+    if (!list || !item) return;
+    const delta = item.getBoundingClientRect().left + item.offsetWidth / 2
+      - (list.getBoundingClientRect().left + list.clientWidth / 2);
+    list.scrollLeft += delta;
+  }, [activeSlug]);
+
   if (categories.length === 0) return null;
+  const items = [
+    { key: "all", href: "/", name: "הכל", icon: null, imageUrl: null },
+    ...categories.map((c) => ({ key: c.slug, href: `/category/${c.slug}`, name: c.name, icon: c.icon, imageUrl: c.imageUrl })),
+  ];
 
   return (
-    <section className="pt-4 sm:pt-8">
-      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-3 flex items-end justify-between gap-4 sm:mb-4">
-          <h2 className="font-display text-xl text-brand-900 sm:text-3xl">קטגוריות פופולריות</h2>
-          <Link
-            href="/categories"
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-accent-600 hover:underline"
-          >
-            לכל הקטגוריות
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {/* בטלפון פס אחד שגוללים לצדדים — חוסך כמעט מסך שלם של גובה, כדי
-            שהחברות המומלצות יופיעו כבר בגלילה הראשונה. מ-lg רשת של שש. */}
-        <ul className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 pt-1">
-          {categories.map((cat, i) => (
-            <li key={cat.id} className={`w-[4.9rem] shrink-0 snap-start sm:w-28 lg:w-auto ${i >= 6 ? "lg:hidden" : ""}`}>
+    <nav aria-label="קטגוריות">
+      <ul ref={listRef} className="no-scrollbar -mx-4 flex gap-2 border-b border-ink-200 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:gap-3 lg:px-0">
+        {items.map((item) => {
+          const active = item.key === current;
+          return (
+            <li key={item.key} className="w-[4.875rem] shrink-0 lg:w-24">
               <Link
-                href={`/category/${cat.slug}`}
-                className="group flex h-full flex-col items-center gap-2 lg:rounded-[1.75rem] lg:bg-white lg:shadow-[0_18px_40px_-22px_rgb(12_29_64/0.28)] lg:items-stretch lg:gap-0 lg:overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-1 lg:hover:shadow-[var(--shadow-lg)] motion-reduce:transform-none"
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setPressed({ key: item.key, from: pathname })}
+                className="group relative flex h-[5.5rem] flex-col items-center gap-1.5 pt-1 transition-transform active:scale-95"
               >
-                <span className="relative block aspect-square w-[4.25rem] overflow-hidden rounded-full bg-white shadow-[0_8px_20px_-10px_rgb(12_29_64/0.35)] ring-1 ring-white sm:w-20 lg:aspect-[4/3] lg:w-full lg:rounded-none lg:shadow-none lg:ring-0">
-                  {cat.imageUrl ? (
-                    <Image
-                      src={cat.imageUrl}
-                      alt=""
-                      fill
-                      sizes="(max-width: 640px) 124px, (max-width: 1024px) 160px, 220px"
-                      className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transform-none"
-                    />
+                <span className={cn(
+                  "relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-[0.875rem] transition-colors duration-200",
+                  active ? "bg-accent-50 text-accent-600" : "bg-field text-brand-800 group-hover:bg-ink-200",
+                )}>
+                  {item.imageUrl ? (
+                    <Image src={item.imageUrl} alt="" fill sizes="92px" className="object-cover" />
+                  ) : item.key === "all" ? (
+                    <LayoutGrid className="h-[1.4rem] w-[1.4rem]" strokeWidth={1.9} aria-hidden="true" />
                   ) : (
-                    <span className="grid h-full w-full place-items-center text-brand-700">
-                      <CategoryIcon name={cat.icon} className="h-8 w-8 sm:h-10 sm:w-10" />
-                    </span>
+                    <CategoryIcon name={item.icon} className="h-[1.4rem] w-[1.4rem]" />
                   )}
                 </span>
-                <span className="flex items-start justify-center gap-1.5 text-center lg:min-h-11 lg:items-center lg:justify-start lg:px-3 lg:py-3 lg:text-start">
-                  <CategoryIcon name={cat.icon} className="hidden h-5 w-5 shrink-0 text-brand-800 lg:block" />
-                  <span className="line-clamp-2 min-w-0 text-[11px] font-bold leading-tight text-ink-800 sm:text-xs lg:text-base lg:flex-1">{cat.name}</span>
+                <span className={cn(
+                  "line-clamp-2 text-center text-xs leading-[1.15] transition-colors",
+                  active ? "font-bold text-accent-600" : "font-medium text-ink-700",
+                )}>
+                  {item.name}
                 </span>
+                {active && (
+                  <motion.span
+                    layoutId="category-rail-line"
+                    transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 36 }}
+                    className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-accent-500"
+                    aria-hidden="true"
+                  />
+                )}
               </Link>
             </li>
-          ))}
-        </ul>
-
-      </div>
-    </section>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

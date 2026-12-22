@@ -2,18 +2,17 @@
 
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { BannerCard } from "@/components/home/BannerCard";
 import { useDialogFocus, useModalLock } from "@/lib/hooks/modal";
 import { cn } from "@/lib/utils";
 import type { Banner } from "@/types/domain";
 
 /**
- * מודעה בגרסה שלא תופסת מקום (מובייל).
+ * מודעה בגרסה שלא תופסת מקום .
  *
- * באנר מרובע בזרימת עמוד הבית דחף את החברות המומלצות שני מסכים
- * למטה. כאן הוא מלבן נמוך (בערך 76px): תמונה ממוזערת שלמה (contain),
- * תג "ממומן" ושם המודעה. לחיצה פותחת חלון עם הבאנר המלא ביחס המקורי
+ * רצועה של 100px: הקריאייטיב מימין, שם המודעה וסימון "ממומן" במרכז,
+ * וחץ בשמאל. לחיצה פותחת חלון עם הבאנר המלא ביחס המקורי
  * שלו, ושם הקישור למפרסם — כך שהקריאייטיב עדיין מוצג בשלמותו, רק לא
  * על חשבון גובה העמוד.
  *
@@ -36,25 +35,27 @@ export function CompactAdStrip({ banner, className }: { banner: Banner; classNam
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         className={cn(
-          "surface-card flex min-h-[4.75rem] w-full items-center gap-3 p-2 text-start transition-transform active:scale-[0.99]",
+          "group surface-card flex h-[6.25rem] w-full items-center gap-3 overflow-hidden rounded-[var(--radius-banner)] pe-3 text-start transition-transform active:scale-[0.99]",
           className,
         )}
       >
         {thumb && (
-          <span className="grid h-[3.75rem] w-[3.75rem] shrink-0 place-items-center overflow-hidden rounded-xl bg-ink-50 ring-1 ring-ink-100">
+          /* הקריאייטיב שלם ולא חתוך, על רקע מטושטש של עצמו — כך כל
+             יחס ממלא את המשבצת בלי לאבד טקסט. */
+          <span className="relative h-full w-[7.5rem] shrink-0 overflow-hidden bg-ink-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={thumb} alt="" loading="lazy" className="h-full w-full object-contain" />
+            <img src={thumb} alt="" loading="lazy" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-lg" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={thumb} alt="" loading="lazy" className="relative h-full w-full object-contain" />
           </span>
         )}
-        <span className="min-w-0 flex-1">
-          <span className="mb-1 inline-block rounded-full bg-accent-50 px-2 py-0.5 text-2xs font-bold text-accent-700 ring-1 ring-accent-100">
-            ממומן
-          </span>
-          <span className="line-clamp-2 block text-sm font-bold leading-tight text-ink-900">{label}</span>
+        <span className="min-w-0 flex-1 ps-1">
+          <span className="line-clamp-2 block text-[0.9375rem] font-bold leading-snug text-ink-900">{label}</span>
+          <span className="mt-1 block text-xs text-ink-600">ממומן</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-bold text-accent-600">
-          לצפייה
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        <span className="cta grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform group-hover:-translate-x-0.5">
+          <ArrowLeft className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+          <span className="sr-only">לצפייה במודעה</span>
         </span>
       </button>
 

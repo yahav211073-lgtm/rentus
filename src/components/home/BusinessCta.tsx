@@ -37,7 +37,7 @@ const CHECKLIST = [
 export function BusinessCta() {
   return (
     <section className="py-10 sm:py-16 lg:py-24">
-      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
           <Reveal direction="start">
             <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-accent-50 px-3 py-1.5 text-2xs font-bold uppercase tracking-wider text-accent-700">

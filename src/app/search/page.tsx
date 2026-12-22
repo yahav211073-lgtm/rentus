@@ -3,13 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { parseSearchParams, searchBusinesses, PAGE_SIZE } from "@/lib/repo/search";
-import { SearchBar } from "@/components/search/SearchBar";
-import { ActiveFilterChips, FilterRail } from "@/components/search/FilterRail";
-import { SortSelect } from "@/components/search/SortSelect";
-import { CompanyListCard } from "@/components/business/CompanyListCard";
-import { RevealItem, RevealStagger } from "@/components/motion/Reveal";
+import { GlobalSearch } from "@/components/search/GlobalSearch";
+import { FilterBar } from "@/components/search/FilterBar";
+import { FilterRail } from "@/components/search/FilterRail";
+import { CompanyListCard } from "@/components/company/CompanyListCard";
 import { ButtonLink } from "@/components/ui/Button";
-import { getFlatCategories, getCities } from "@/lib/repo/taxonomy";
+import { getAreas, getFlatCategories, getCities } from "@/lib/repo/taxonomy";
 import { formatNumber } from "@/lib/utils";
 import { Pagination, pageHref } from "@/components/search/Pagination";
 import { ScrollMemory } from "@/components/search/ScrollMemory";
@@ -47,7 +46,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 
   return {
     title,
-    description: "חיפוש מתקדם בין אלפי חברות מאומתות — לפי קטגוריה, עיר, דירוג ומאפיינים.",
+    description: "חיפוש מתקדם בין חברות השכרה — לפי קטגוריה, עיר, דירוג ומאפיינים.",
     robots: { index: !hasFilters && !f.q, follow: true },
     alternates: { canonical: "/search" },
   };
@@ -56,10 +55,11 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   const raw = await searchParams;
   const filters = parseSearchParams(raw);
-  const [result, categories, cities] = await Promise.all([
+  const [result, categories, cities, areas] = await Promise.all([
     searchBusinesses(filters),
     getFlatCategories(),
     getCities(),
+    getAreas(),
   ]);
 
   const totalPages = Math.ceil(result.total / PAGE_SIZE);
@@ -70,8 +70,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     redirect(pageHref("/search", raw, totalPages));
   }
 
+  const current = new URLSearchParams();
+  for (const [k, v] of Object.entries(raw)) if (v != null) current.set(k, Array.isArray(v) ? v.join(",") : v);
+  const place = areas.find((a) => a.slug === filters.area)?.name ?? cities.find((c) => c.slug === filters.city)?.name;
+  const heading = filters.q ? `תוצאות עבור «${filters.q}»`
+    : [categories.find((c) => c.slug === filters.category)?.name ?? "חברות להשכרה", place].filter(Boolean).join(" · ");
+  const hasFilters = Boolean(filters.category || filters.area || filters.city || filters.tags?.length || filters.minRating || filters.verifiedOnly || filters.priceRange?.length);
+
   return (
-    <div className="pb-24 sm:pb-20">
+    <div className="mx-auto max-w-[1440px] px-4 pb-4 pt-1.5 sm:px-6 lg:px-8 lg:pt-6">
       <ScrollMemory />
       {/* מדידה: חיפוש נספר פעם בסשן לכל צירוף; חיפוש ללא תוצאות נספר
           בנפרד — זו רשימת המשימות של צוות התוכן. */}
@@ -82,54 +89,32 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           scope={`${filters.q ?? ""}|${filters.category ?? ""}|${filters.city ?? ""}`}
         />
       )}
-      {/* --- כותרת וחיפוש ---
-          רצועה נייבי שממשיכה את הסרגל העליון, והתוצאות נכנסות מתחתיה
-          כגיליון עם פינות מעוגלות — כמו במסכים הפנימיים בהדמיות. */}
-      <div className="relative isolate bg-navy pb-10 pt-4 sm:pb-14 sm:pt-7">
-        <div className="relative mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
-          <h1 className="mb-3 font-display text-3xl text-white sm:mb-5">
-            {filters.q ? <>תוצאות עבור &laquo;{filters.q}&raquo;</> : "חיפוש חברות"}
-          </h1>
-          <SearchBar variant="compact" defaultQuery={filters.q ?? ""} categories={categories} cities={cities} />
-        </div>
-        <div className="absolute inset-x-0 bottom-0 h-6 rounded-t-[1.5rem] bg-[var(--page-bg)] sm:h-8 sm:rounded-t-[2rem]" aria-hidden="true" />
+      <GlobalSearch
+        key={filters.q ?? ""} defaultQuery={filters.q ?? ""} params={current.toString()} filterButton={false}
+        categories={categories} cities={cities} areas={areas} className="lg:mx-auto lg:max-w-3xl"
+      />
+
+      <div className="mt-4 flex items-baseline justify-between gap-3 lg:mt-7">
+        <h1 className="min-w-0 truncate text-[1.375rem] leading-tight text-ink-900 lg:text-3xl">{heading}</h1>
+        <p className="shrink-0 text-sm text-ink-600" aria-live="polite">
+          {result.total === 1 ? "חברה אחת" : `${formatNumber(result.total)} חברות`}
+        </p>
       </div>
 
-      <div className="mx-auto max-w-[1480px] px-4 pt-1 sm:px-6 sm:pt-2 lg:px-8">
+      <div className="mt-2.5 lg:mt-4">
         <div className="flex gap-7">
-          <FilterRail facets={result.facets} total={result.total} categories={categories} cities={cities}>
-          </FilterRail>
+          <FilterRail facets={result.facets} categories={categories} cities={cities} areas={areas} />
 
           <div className="min-w-0 flex-1">
-            {/* שורת סיכום ומיון */}
-            {/* שורה אחת גם במובייל: הספירה והמיון הם שני פריטים קצרים,
-                וערימה שלהם יצרה שתי שורות בגובה 90px לפני התוצאה
-                הראשונה. */}
-            <div className="mb-4 flex flex-row items-center justify-between gap-3 sm:mb-5">
-              <p className="text-xs text-ink-500 sm:text-sm" aria-live="polite">
-                נמצאו <strong className="font-bold text-ink-900">{formatNumber(result.total)}</strong> חברות
-                {result.total > PAGE_SIZE && (
-                  <> · עמוד {result.page} מתוך {totalPages}</>
-                )}
-              </p>
-              <SortSelect />
-            </div>
-
-            <ActiveFilterChips categories={categories} cities={cities} />
+            <FilterBar className="mb-3" withRail categories={categories} cities={cities} areas={areas} />
 
             {result.items.length === 0 ? (
-              <EmptyState query={filters.q} categories={categories} raw={raw} hasCity={Boolean(filters.city)} hasFilters={Boolean(filters.category || filters.city || filters.tags?.length || filters.minRating || filters.verifiedOnly)} />
+              <EmptyState query={filters.q} categories={categories} raw={raw} hasCity={Boolean(filters.city || filters.area)} hasFilters={hasFilters} />
             ) : (
               <>
-                {/* key לפי העמוד והמסננים: כל עמוד הוא רשת חדשה שמונפשת
-                    מחדש, ולא כרטיסים חדשים בתוך מיכל שכבר "נחשף". */}
-                <RevealStagger key={pageHref("/search", raw, result.page)} className="grid gap-3 sm:gap-5 xl:grid-cols-2">
-                  {result.items.map((b) => (
-                    <RevealItem key={b.id}>
-                      <CompanyListCard business={b} variant="tile" />
-                    </RevealItem>
-                  ))}
-                </RevealStagger>
+                <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 lg:gap-4">
+                  {result.items.map((b) => <li key={b.id}><CompanyListCard business={b} /></li>)}
+                </ul>
 
                 {totalPages > 1 && (
                   <Pagination current={result.page} total={totalPages} params={raw} basePath="/search" />
@@ -163,7 +148,7 @@ function EmptyState({
      תוצאות, כי רוב הספקים נותנים שירות מחוץ לעיר המושב שלהם. */
   const widen = new URLSearchParams();
   for (const [k, v] of Object.entries(raw)) {
-    if (k === "city" || k === "page" || v == null) continue;
+    if (k === "city" || k === "area" || k === "page" || v == null) continue;
     widen.set(k, Array.isArray(v) ? v.join(",") : v);
   }
   const widenHref = `/search${widen.toString() ? `?${widen.toString()}` : ""}`;
@@ -177,7 +162,7 @@ function EmptyState({
         <X className="absolute h-6 w-6 text-accent-500" style={{ top: 33, left: 33 }} strokeWidth={3} aria-hidden="true" />
       </span>
 
-      <h2 className="mb-2 font-display text-xl text-ink-900 sm:text-2xl">
+      <h2 className="mb-2 text-xl text-ink-900 sm:text-2xl">
         {query ? <>לא מצאנו ספקים עבור &laquo;{query}&raquo;</> : hasCity ? "לא נמצא ספק באזור הזה" : "אין תוצאות עם המסננים האלה"}
       </h2>
       <p className="mx-auto mb-6 max-w-md text-base leading-relaxed text-ink-600">

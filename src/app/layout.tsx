@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Heebo, Inter, Secular_One } from "next/font/google";
+import { Heebo, Inter } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { MobileTabBar } from "@/components/layout/MobileTabBar";
+import { LiquidGlassBottomNav } from "@/components/layout/LiquidGlassBottomNav";
+import { FavoritesProvider } from "@/components/favorites/FavoritesProvider";
 import { AccessibilityToolbar } from "@/components/a11y/AccessibilityToolbar";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { PopupManager } from "@/components/ads/PopupManager";
@@ -14,6 +15,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { getActiveAds } from "@/lib/repo/ads";
 import { getBrandSettings } from "@/lib/repo/branding";
 import { getCategoriesWithCounts } from "@/lib/repo/categories";
+import { getFavoriteIds } from "@/lib/repo/favorites";
+import { getAreas, getCities } from "@/lib/repo/taxonomy";
 import { getContactDetails } from "@/lib/repo/settings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import "./globals.css";
@@ -44,43 +47,11 @@ async function checkIsBusinessOwner(userId: string | undefined): Promise<boolean
 }
 
 /**
- * Heebo לגוף, Secular One לכותרות — נבחרו במדידה, לא בהתרשמות.
- *
- * המטרה הייתה להתקרב כמה שאפשר ל-bizspace.digital, שרץ על Ploni
- * (גוף) ו-Anomalia UltraBold (כותרות). שתיהן משפחות מסחריות בתשלום
- * ולכן אינן בפרויקט. במקומן נמדדו המטריקות של שתיהן מול כל הגופנים
- * העבריים החופשיים, והושוו שתי תכונות שקובעות איך טקסט *נראה*
- * בגודל נתון: גובה ה-x ורוחב האות העברית הממוצע, שניהם כאחוז מה-em.
- *
- *   Ploni Regular        גובה x 47.5%   רוחב ממוצע 52.0%
- *   Heebo Regular        גובה x 52.8%   רוחב ממוצע 53.2%
- *
- *   Anomalia UltraBold   גובה x 55.0%   רוחב ממוצע 59.1%
- *   Secular One          גובה x 51.5%   רוחב ממוצע 52.7%
- *
- * Heebo הוא הגרוטסק החופשי עם היחס הקרוב ביותר ל-Ploni, והוא גם
- * מה ש-bizspace עצמו מגדיר בשרשרת הפולבאק שלו. Secular One הוא
- * גופן התצוגה העברי החופשי היחיד שנושא את התפקיד של Anomalia —
- * כבד, רחב ומיועד לכותרות ולא לטקסט רץ.
- *
- * הפער שנשאר בגובה ה-x מתוקן בסולם הטיפוגרפי ב-globals.css ולא כאן:
- * הגדלים שם מוכפלים כך שהטקסט יתפוס בדיוק את אותו גובה אופטי כמו
- * ברפרנס. ראו את ההסבר המלא ליד הסולם.
- *
- * ל-Secular One יש משקל אחד בלבד (400) והוא כבד מטבעו. h1/h2
- * מוגדרים ל-400 ב-globals.css; כפיית 800 עליו מייצרת הדגשה
- * סינתטית מרוחה.
+ * Heebo לגוף ולכותרות (700). הסולם הטיפוגרפי ב-globals.css מכוון למטריקות שלו.
  *
  * display: "swap" ולא "optional" — עדיף טקסט בגופן חלופי לרגע מאשר
  * טקסט בלתי נראה. subsets כולל hebrew, אחרת הדפדפן מוריד רק לטינית.
  */
-const secular = Secular_One({
-  variable: "--font-secular",
-  subsets: ["hebrew", "latin"],
-  weight: ["400"],
-  display: "swap",
-});
-
 const heebo = Heebo({
   variable: "--font-heebo",
   subsets: ["hebrew", "latin"],
@@ -142,7 +113,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0C1D40" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
     { media: "(prefers-color-scheme: dark)", color: "#050C1C" },
   ],
   width: "device-width",
@@ -151,11 +122,15 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [user, ads, brand, categories, contact] = await Promise.all([
+  const [user, ads, brand, categories, contact, areas, cities] = await Promise.all([
     getCurrentUser(), getActiveAds(), getBrandSettings(), getCategoriesWithCounts(), getContactDetails(),
+    getAreas(), getCities(),
   ]);
-  const isBusinessOwner = await checkIsBusinessOwner(user?.id);
-  const unread = user ? await countUnreadNotifications(user.id) : 0;
+  const [isBusinessOwner, unread, favoriteIds] = await Promise.all([
+    checkIsBusinessOwner(user?.id),
+    user ? countUnreadNotifications(user.id) : 0,
+    user ? getFavoriteIds(user.id) : [],
+  ]);
 
   // צבעי מותג מ-settings דורסים את הטוקנים בדף עצמו — זו הדרך
   // שבה שינוי צבע באדמין משתקף באתר בלי דיפלוי (ראו globals.css
@@ -183,7 +158,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       dir="rtl"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${heebo.variable} ${secular.variable} ${inter.variable}`}
+      className={`${heebo.variable} ${inter.variable}`}
       style={brandStyle}
     >
       <head>
@@ -229,17 +204,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           tagline={brand.tagline}
           logoUrl={brand.logoUrl}
           categories={categories}
+          areas={areas}
+          cities={cities}
           phone={contact.phone}
           unread={unread}
         />
         {/* הריפוד התחתון הוא גובה סרגל הניווט התחתון (0 בדסקטופ, ראו
             --spacing-tabbar ב-globals.css). בלעדיו השורה האחרונה של
             הפוטר יושבת מתחת לסרגל ולא ניתן להגיע אליה. */}
-        <main id="main" className="flex-1" style={{ paddingTop: "var(--spacing-header)" }}>{children}</main>
+        <main id="main" className="flex-1" style={{ paddingTop: "var(--spacing-header)" }}>
+          <FavoritesProvider savedIds={favoriteIds} isLoggedIn={Boolean(user)}>{children}</FavoritesProvider>
+        </main>
         <Footer brandName={brand.name} logoUrl={brand.logoUrl} />
-        <div aria-hidden="true" style={{ height: "var(--spacing-tabbar)" }} />
+        <div aria-hidden="true" className="bg-navy-deep" style={{ height: "var(--spacing-bottom-inset)" }} />
 
-        <MobileTabBar isLoggedIn={Boolean(user)} userRole={user?.role} />
+        <LiquidGlassBottomNav userRole={user?.role} />
 
         <AccessibilityToolbar />
         <CookieConsent />

@@ -1,15 +1,13 @@
 "use client";
 
-import { useCallback, useRef, useState, useTransition } from "react";
+import { useCallback, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { BadgeCheck, RotateCcw, SlidersHorizontal, Star, X } from "lucide-react";
+import { BadgeCheck, RotateCcw, SlidersHorizontal, Star } from "lucide-react";
 import type { SearchResult } from "@/types/domain";
 import { seedTags } from "@/data/seed";
-import { Button } from "@/components/ui/Button";
+import { Chip, FilterGroup, PRICE_OPTIONS, RATING_OPTIONS } from "@/components/search/filter-ui";
 import { cn } from "@/lib/utils";
-import { useDialogFocus, useModalLock } from "@/lib/hooks/modal";
-import type { FlatCategory, SimpleCity } from "@/lib/repo/taxonomy";
+import type { FlatCategory, SimpleArea, SimpleCity } from "@/lib/repo/taxonomy";
 
 /**
  * מסננים.
@@ -23,36 +21,21 @@ import type { FlatCategory, SimpleCity } from "@/lib/repo/taxonomy";
  * ומתעמעמת קלות בזמן הטעינה, במקום להיעלם ולהחליף את עצמה
  * בשלד. זה מה שגורם לסינון להרגיש מיידי גם כשהוא לא.
  *
- * במובייל הפאנל נפתח כמגירה תחתונה — שם האגודל נמצא.
+ * דסקטופ בלבד. במובייל אותם פרמטרים נשלטים מ-FilterBar + FilterBottomSheet.
  */
 
 interface Props {
   facets: SearchResult["facets"];
-  total: number;
   categories: FlatCategory[];
   cities: SimpleCity[];
-  /** תוכן נוסף מתחת לתיבת המסננים בעמודת הצד — למשל מדריכים מומלצים. דסקטופ בלבד. */
-  children?: React.ReactNode;
+  areas: SimpleArea[];
 }
 
-const RATING_OPTIONS = [4.5, 4, 3.5];
-const PRICE_OPTIONS = [
-  { value: 1, label: "₪" },
-  { value: 2, label: "₪₪" },
-  { value: 3, label: "₪₪₪" },
-  { value: 4, label: "₪₪₪₪" },
-];
-
-export function FilterRail({ facets, total, categories, cities, children }: Props) {
+export function FilterRail({ facets, categories, cities, areas }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [isPending, startTransition] = useTransition();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  useModalLock(mobileOpen);
-  useDialogFocus(mobileOpen, sheetRef, () => setMobileOpen(false));
 
   /** כותב ערך ל-URL. null מוחק את הפרמטר. תמיד מאפס לעמוד 1. */
   const setParam = useCallback((key: string, value: string | null) => {
@@ -76,13 +59,14 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
   const activeTags = params.get("tags")?.split(",").filter(Boolean) ?? [];
   const activePrices = params.get("price")?.split(",").filter(Boolean) ?? [];
   const activeCity = params.get("city") ?? "";
+  const activeArea = params.get("area") ?? "";
   const activeCategory = params.get("category") ?? "";
   const activeRating = params.get("minRating") ?? "";
   const verifiedOnly = params.get("verified") === "1";
 
   const activeCount =
     activeTags.length + activePrices.length +
-    (activeCity ? 1 : 0) + (activeCategory ? 1 : 0) +
+    (activeCity ? 1 : 0) + (activeArea ? 1 : 0) + (activeCategory ? 1 : 0) +
     (activeRating ? 1 : 0) + (verifiedOnly ? 1 : 0);
 
   function clearAll() {
@@ -113,6 +97,18 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
           ))}
         </ScrollList>
       </FilterGroup>
+
+      {areas.length > 0 && (
+        <FilterGroup title="אזור">
+          <div className="flex flex-wrap gap-2">
+            {areas.map((a) => (
+              <Chip key={a.slug} active={activeArea === a.slug} onClick={() => setParam("area", activeArea === a.slug ? null : a.slug)}>
+                {a.name}
+              </Chip>
+            ))}
+          </div>
+        </FilterGroup>
+      )}
 
       <FilterGroup title="עיר">
         <ScrollList>
@@ -202,8 +198,6 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
   );
 
   return (
-    <>
-      {/* דסקטופ — עמודה דביקה */}
       <aside
         className="hidden lg:block lg:w-[276px] lg:shrink-0"
         aria-label="מסנני חיפוש"
@@ -220,213 +214,14 @@ export function FilterRail({ facets, total, categories, cities, children }: Prop
           </div>
           {content}
         </div>
-        {children && <div className="mt-5">{children}</div>}
       </aside>
 
-      {/* מובייל — גלולה צפה מעל סרגל הניווט התחתון + מגירה תחתונה.
-          קודם היא ישבה ב-bottom-5 בפינה, כלומר בדיוק מתחת לסרגל
-          הניווט שנוסף — ולא נראתה בכלל. עכשיו היא ממורכזת ויושבת
-          מעליו: זו הפעולה השנייה בחשיבותה בעמוד תוצאות, והמרכז
-          התחתון הוא המקום שהאגודל מגיע אליו בלי לשנות אחיזה. */}
-      <button
-        type="button"
-        onClick={() => setMobileOpen(true)}
-        data-floating-ui
-        className="glass-strong fixed z-[72] inline-flex min-h-12 -translate-x-1/2 items-center gap-2 rounded-full px-5 text-sm font-bold text-brand-900 transition-transform active:scale-95 lg:hidden"
-        /* left פיזי ולא insetInlineStart: ב-RTL הקיצור מתמפה ל-right,
-           ואילו translateX(-50%) הוא חסר-כיוון תמיד — הצירוף שלהם
-           הזיז את הגלולה חצי-רוחב שמאלה מהמרכז במקום למרכז. */
-        style={{ left: "50%", bottom: "calc(var(--spacing-bottom-inset) + 0.75rem)" }}
-      >
-        <SlidersHorizontal className="h-4 w-4" />
-        סינון
-        {activeCount > 0 && (
-          <span className="capsule-navy grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-2xs font-bold">
-            {activeCount}
-          </span>
-        )}
-      </button>
-
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-[80] bg-brand-950/35 backdrop-blur-[3px] lg:hidden"
-              aria-hidden="true"
-            />
-            <motion.div
-              ref={sheetRef}
-              role="dialog" aria-modal="true" aria-label="מסנני חיפוש"
-              tabIndex={-1}
-              initial={{ y: reduced ? 0 : "100%", opacity: reduced ? 0 : 1 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: reduced ? 0 : "100%", opacity: reduced ? 0 : 1 }}
-              transition={{ type: "spring", damping: 32, stiffness: 320 }}
-              /* max-h ב-dvh ולא vh: בספארי vh כולל את שורת הכתובת, והמגירה
-                 נחתכה מתחת לה. dvh עוקב גם אחרי פתיחת המקלדת. */
-              className="glass-strong fixed inset-x-2 bottom-2 z-[81] flex max-h-[86dvh] flex-col overflow-hidden rounded-[1.75rem] lg:hidden"
-              style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
-            >
-              <span className="mx-auto mt-2.5 h-1.5 w-11 shrink-0 rounded-full bg-brand-200" aria-hidden="true" />
-              <div className="flex items-center justify-between px-4 pb-3 pt-2">
-                <h2 className="font-display text-xl text-brand-900">סינון תוצאות</h2>
-                <button
-                  type="button" onClick={() => setMobileOpen(false)}
-                  aria-label="סגירת מסננים"
-                  data-dialog-autofocus
-                  className="glass-tint grid h-11 w-11 place-items-center rounded-full text-brand-800"
-                >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{content}</div>
-              <div className="grid gap-2 border-t border-brand-100/70 p-3">
-                <Button variant="accent" size="lg" fullWidth onClick={() => setMobileOpen(false)}>
-                  הצגת {total} תוצאות
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  fullWidth
-                  disabled={activeCount === 0}
-                  onClick={clearAll}
-                  icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
-                >
-                  איפוס סינון
-                </Button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
-
-/**
- * תקציר המסננים הפעילים שמופיע מעל התוצאות במובייל.
- *
- * במגירה סגורה אי אפשר היה לדעת למה מתקבלות שלוש תוצאות בלבד.
- * ה־chips משאירים את הסיבה גלויה ומאפשרים להסיר מסנן בנגיעה אחת,
- * בלי לפתוח שוב את כל ה־sheet.
- */
-export function ActiveFilterChips({
-  categories, cities,
-}: { categories: FlatCategory[]; cities: SimpleCity[] }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const [pending, startTransition] = useTransition();
-
-  const listValues = (key: string) => params.get(key)?.split(",").filter(Boolean) ?? [];
-  const chips: { key: string; value: string; label: string }[] = [];
-  const category = params.get("category");
-  const city = params.get("city");
-  const rating = params.get("minRating");
-
-  if (category) {
-    chips.push({
-      key: "category",
-      value: category,
-      label: categories.find((item) => item.slug === category)?.name ?? category,
-    });
-  }
-  if (city) {
-    chips.push({
-      key: "city",
-      value: city,
-      label: cities.find((item) => item.slug === city)?.name ?? city,
-    });
-  }
-  if (rating) chips.push({ key: "minRating", value: rating, label: `דירוג ${rating}+` });
-  for (const value of listValues("price")) {
-    chips.push({
-      key: "price",
-      value,
-      label: PRICE_OPTIONS.find((item) => String(item.value) === value)?.label ?? value,
-    });
-  }
-  for (const value of listValues("tags")) {
-    chips.push({
-      key: "tags",
-      value,
-      label: seedTags.find((item) => item.slug === value)?.name ?? value,
-    });
-  }
-  if (params.get("verified") === "1") {
-    chips.push({ key: "verified", value: "1", label: "מאומתות בלבד" });
-  }
-
-  if (chips.length === 0) return null;
-
-  function navigate(next: URLSearchParams) {
-    next.delete("page");
-    const query = next.toString();
-    startTransition(() => router.push(`${pathname}${query ? `?${query}` : ""}`, { scroll: false }));
-  }
-
-  function remove(key: string, value: string) {
-    const next = new URLSearchParams(params.toString());
-    if (key === "price" || key === "tags") {
-      const remaining = listValues(key).filter((item) => item !== value);
-      if (remaining.length) next.set(key, remaining.join(","));
-      else next.delete(key);
-    } else {
-      next.delete(key);
-    }
-    navigate(next);
-  }
-
-  function clear() {
-    const next = new URLSearchParams();
-    const query = params.get("q");
-    if (query) next.set("q", query);
-    navigate(next);
-  }
-
-  return (
-    <div className={cn("mb-4 lg:hidden", pending && "opacity-60")} aria-label="מסננים פעילים">
-      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1">
-        {chips.map((chip) => (
-          <button
-            key={`${chip.key}-${chip.value}`}
-            type="button"
-            onClick={() => remove(chip.key, chip.value)}
-            aria-label={`הסרת המסנן ${chip.label}`}
-            className="glass-tint inline-flex h-11 shrink-0 snap-start items-center gap-2 rounded-full px-3.5 text-xs font-bold text-brand-800 transition-colors active:bg-brand-50"
-          >
-            {chip.label}
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={clear}
-          className="h-11 shrink-0 snap-start px-2 text-xs font-bold text-brand-700 underline-offset-2 hover:underline"
-        >
-          ניקוי הכול
-        </button>
-      </div>
-    </div>
   );
 }
 
 /* ============================================================================
    רכיבי עזר
    ============================================================================ */
-
-function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <fieldset>
-      <legend className="mb-2.5 text-2xs font-bold uppercase tracking-wide text-ink-400">
-        {title}
-      </legend>
-      {children}
-    </fieldset>
-  );
-}
 
 /** רשימה גלילה עם גובה מוגבל — מונע מ-12 ערים לדחוף את כל השאר. */
 function ScrollList({ children }: { children: React.ReactNode }) {
@@ -443,12 +238,12 @@ function RadioRow({
       aria-pressed={checked}
       className={cn(
         "flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3.5 py-2 text-start text-sm transition-colors",
-        checked ? "bg-brand-50 font-bold text-brand-900 ring-1 ring-brand-200" : "text-ink-600 hover:bg-brand-50/60",
+        checked ? "bg-accent-50 font-bold text-accent-700" : "text-ink-600 hover:bg-brand-50/60",
       )}
     >
       <span className="truncate">{label}</span>
       {count != null && (
-        <span className="shrink-0 text-2xs tabular-nums text-ink-400">{count}</span>
+        <span className="shrink-0 text-2xs tabular-nums text-ink-500">{count}</span>
       )}
     </button>
   );
@@ -473,28 +268,8 @@ function CheckRow({
         {label}
       </span>
       {count != null && (
-        <span className="shrink-0 text-2xs tabular-nums text-ink-400">{count}</span>
+        <span className="shrink-0 text-2xs tabular-nums text-ink-500">{count}</span>
       )}
     </label>
-  );
-}
-
-function Chip({
-  children, active, onClick,
-}: { children: React.ReactNode; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors",
-        active
-          ? "capsule-navy border-transparent"
-          : "border-brand-100 bg-white text-ink-700 hover:border-brand-300 hover:bg-brand-50",
-      )}
-    >
-      {children}
-    </button>
   );
 }

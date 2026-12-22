@@ -308,7 +308,7 @@ function PopupView({
             <X className="h-4.5 w-4.5" />
           </button>
 
-          <div className={cn(isBar && "mx-auto flex max-w-[1480px] items-center gap-5 p-4")}>
+          <div className={cn(isBar && "mx-auto flex max-w-[1440px] items-center gap-5 p-4")}>
             {/* תמונה — לא בפס תחתון (אין שם מקום), ולא כשאין תמונה.
                 מסגרת ריקה במקום קריאייטיב היא בדיוק מה שגורם לפופאפ
                 להיראות שבור; פופאפ טקסטואלי נקי עדיף על מלבן ריק. */}

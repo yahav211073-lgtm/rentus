@@ -2,7 +2,7 @@ import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { seedBusinesses, seedBusinessDetail, seedReviews } from "@/data/seed";
-import type { Business, BusinessCard, Review } from "@/types/domain";
+import type { Business, BusinessCard, Category, Review } from "@/types/domain";
 
 /**
  * שכבת הנתונים לעסקים בודדים ולרצועות עמוד הבית.
@@ -321,31 +321,57 @@ export async function getHomeBusinessSlices(): Promise<HomeBusinessSlices> {
   };
 }
 
-/** מספר המשתמשים הרשומים — לרצועת המספרים בסקשן הביקורות. */
-export async function countProfiles(): Promise<number> {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return 0;
-  const { count } = await supabase.from("profiles").select("id", { count: "exact", head: true });
-  return count ?? 0;
+export interface CategorySection {
+  category: Pick<Category, "id" | "slug" | "name">;
+  businesses: BusinessCard[];
 }
 
 /**
- * שנת ההקמה המוקדמת ביותר מבין העסקים המפורסמים.
+ * סקשני הקטגוריות של עמוד הבית: רק קטגוריות-על עם שתי חברות פעילות
+ * לפחות, מהגדולה לקטנה. קרוסלה עם כרטיס יחיד נראית כתקלה, ולקטגוריה
+ * כזו יש ממילא מקום בסרגל הקטגוריות וב"כל החברות".
  *
- * זו העובדה היחידה שיש למערכת על "כמה זמן אנחנו פה", והיא נגזרת
- * מתוכן אמיתי ולא ממספר שנכתב בקוד. כשאין נתון — מוחזר null,
- * והרצועה פשוט לא מציגה את הפריט הזה.
+ * לא דרך searchBusinesses: שם כל קריאה מחשבת גם פאסטים, וכאן יש כמה
+ * קטגוריות במקביל ואין צורך בספירות.
  */
-export async function earliestBusinessYear(): Promise<number | null> {
+export async function getCategorySections(
+  categories: Category[], maxSections = 6, perSection = 10,
+): Promise<CategorySection[]> {
+  const active = categories
+    .filter((c) => (c.businessCount ?? 0) >= 2)
+    .sort((a, b) => (b.businessCount ?? 0) - (a.businessCount ?? 0))
+    .slice(0, maxSections);
+
+  if (!isSupabaseConfigured) {
+    return active
+      .map((category) => {
+        const slugs = [category.slug, ...(category.children ?? []).map((c) => c.slug)];
+        return {
+          category,
+          businesses: seedBusinesses
+            .filter((b) => b.primaryCategory && slugs.includes(b.primaryCategory.slug))
+            .slice(0, perSection),
+        };
+      })
+      .filter((s) => s.businesses.length >= 2);
+  }
+
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return null;
-  const { data } = await supabase
-    .from("businesses")
-    .select("founded_year")
-    .eq("status", "published")
-    .not("founded_year", "is", null)
-    .order("founded_year", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  return data?.founded_year ?? null;
+  if (!supabase) return [];
+
+  const sections = await Promise.all(active.map(async (category) => {
+    const ids = [category.id, ...(category.children ?? []).map((c) => c.id)];
+    const { data } = await supabase
+      .from("businesses")
+      .select(CARD_SELECT.replace("business_categories(", "business_categories!inner("))
+      .eq("status", "published")
+      .in("business_categories.category_id", ids)
+      .order("is_sponsored", { ascending: false })
+      .order("rating_avg", { ascending: false })
+      .order("review_count", { ascending: false })
+      .order("id", { ascending: true })
+      .limit(perSection);
+    return { category, businesses: (data ?? []).map(mapCard) };
+  }));
+  return sections.filter((s) => s.businesses.length >= 2);
 }
