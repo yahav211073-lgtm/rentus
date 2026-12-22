@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { seedBusinesses, seedBusinessDetail, seedReviews } from "@/data/seed";
 import type { Business, BusinessCard, Category, Review } from "@/types/domain";
+import { sanitizeWebUrl } from "@/lib/uploads";
 
 /**
  * שכבת הנתונים לעסקים בודדים ולרצועות עמוד הבית.
@@ -67,7 +68,7 @@ function mapCard(row: Row): BusinessCard {
     priceRange: row.price_range,
     phone: row.phone,
     whatsapp: row.whatsapp,
-    website: row.website,
+    website: sanitizeWebUrl(row.website),
     social: row.social ?? {},
     address: row.address,
     latitude: row.latitude,
@@ -109,7 +110,7 @@ function mapDetail(row: Row): Business {
     phoneSecondary: row.phone_secondary,
     whatsapp: row.whatsapp,
     email: row.email,
-    website: row.website,
+    website: sanitizeWebUrl(row.website),
     social: row.social ?? {},
     logoUrl: row.logo_url,
     coverUrl: row.cover_url,

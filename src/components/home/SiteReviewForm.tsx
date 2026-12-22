@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, MessageSquarePlus, Send, Star } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { FormNotice } from "@/components/legal/FormNotice";
 
 /**
  * כתיבת ביקורת על הפלטפורמה.
@@ -156,6 +157,8 @@ export function SiteReviewForm({
         <label htmlFor="sr-company">אל תמלאו שדה זה</label>
         <input id="sr-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
+
+      <FormNotice purpose="לפרסם את הביקורת" shared="הדירוג, הטקסט, השם והתיאור יוצגו לכולם." />
 
       <div className="flex flex-wrap gap-2">
         <Button

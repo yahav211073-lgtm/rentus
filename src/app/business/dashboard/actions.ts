@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { resolveImageField } from "@/lib/uploads";
+import { getCurrentUser } from "@/lib/auth";
+import { checkWebUrl, resolveImageField } from "@/lib/uploads";
+
+const MAX_LENGTH = { name: 120, tagline: 160, description: 4000, address: 200, phone: 20, whatsapp: 20, email: 254 };
 
 /**
  * עדכון פרטי עסק מהדשבורד של הבעלים. משתמשים בלקוח המחובר לסשן
@@ -23,6 +26,21 @@ export async function updateBusiness(businessId: string, formData: FormData) {
     return typeof v === "string" && v.trim() ? v.trim() : null;
   };
 
+  /* ההעלאה לאחסון רצה עם service_role ולכן RLS לא מגן עליה: בלי בדיקת
+     בעלות כאן, כל מי שקורא לפעולה ישירות היה יכול להעלות קבצים. */
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "צריך להתחבר מחדש כדי לשמור." };
+  const { data: owned } = await supabase
+    .from("businesses").select("id").eq("id", businessId).eq("owner_id", user.id).maybeSingle();
+  if (!owned) return { ok: false, error: "אין הרשאה לערוך את החברה הזו." };
+
+  if (!field("name")) return { ok: false, error: "שם החברה הוא שדה חובה." };
+  for (const [key, max] of Object.entries(MAX_LENGTH)) {
+    if ((field(key)?.length ?? 0) > max) return { ok: false, error: "אחד השדות ארוך מדי." };
+  }
+  const website = checkWebUrl(field("website") && !/^[a-z]+:/i.test(field("website")!) ? `https://${field("website")}` : field("website"));
+  if (!website.ok) return { ok: false, error: "כתובת האתר אינה תקינה." };
+
   const cover = await resolveImageField(formData, {
     fileKey: "cover", urlKey: "__none__", clearKey: "coverClear", folder: `owner/${businessId}`,
   });
@@ -41,7 +59,7 @@ export async function updateBusiness(businessId: string, formData: FormData) {
     phone: field("phone"),
     whatsapp: field("whatsapp"),
     email: field("email"),
-    website: field("website"),
+    website: website.url,
   };
   // undefined = לא נגעו בשדה התמונה; שומרים על הערך הקיים.
   if (cover.url !== undefined) update.cover_url = cover.url;

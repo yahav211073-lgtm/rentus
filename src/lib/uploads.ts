@@ -1,12 +1,27 @@
 import { randomUUID } from "crypto";
+import { safeNext } from "@/lib/safe-redirect";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const ACCEPTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/svg+xml"]);
+const ACCEPTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const BUCKET = "business-images";
 
 export const ACCEPT_ATTR = "image/jpeg,image/png,image/webp,image/avif";
 export const MAX_IMAGE_MB = 5;
+
+/**
+ * הסוג נקבע מתחילת הקובץ ולא מ-file.type, שמגיע מהדפדפן וניתן לזיוף.
+ * SVG לא נתמך בכוונה: הוא מסמך שיכול להכיל סקריפט.
+ */
+async function sniffImageType(file: File): Promise<string | null> {
+  const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const text = (from: number, to: number) => String.fromCharCode(...b.slice(from, to));
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x89 && text(1, 4) === "PNG") return "image/png";
+  if (text(0, 4) === "RIFF" && text(8, 12) === "WEBP") return "image/webp";
+  if (text(4, 8) === "ftyp" && ["avif", "avis", "mif1"].includes(text(8, 12))) return "image/avif";
+  return null;
+}
 
 export type UploadResult =
   | { ok: true; url: string }
@@ -26,7 +41,7 @@ export type UploadResult =
 export function sanitizeWebUrl(raw: unknown): string | null {
   const value = String(raw ?? "").trim();
   if (!value) return null;
-  if (value.startsWith("/")) return value;
+  if (value.startsWith("/")) return safeNext(value) === "/" && value !== "/" ? null : value;
   try {
     const parsed = new URL(value);
     return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.toString() : null;
@@ -65,21 +80,22 @@ export async function uploadPublicImage(
   folder: string,
 ): Promise<UploadResult> {
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "יש לבחור קובץ תמונה." };
-  if (!ACCEPTED_IMAGE_TYPES.has(file.type)) {
+  const type = await sniffImageType(file);
+  if (!type || !ACCEPTED_IMAGE_TYPES.has(file.type)) {
     return { ok: false, error: "אפשר להעלות JPG, PNG, WebP או AVIF בלבד." };
   }
   if (file.size > MAX_IMAGE_BYTES) {
     return { ok: false, error: `גודל התמונה המירבי הוא ${MAX_IMAGE_MB}MB.` };
   }
 
-  const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+  const extension = type === "image/jpeg" ? "jpg" : type.split("/")[1];
   const path = `${folder}/${randomUUID()}.${extension}`;
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "שירות ההעלאות אינו מוגדר." };
 
   const { error } = await supabase.storage
     .from(BUCKET)
-    .upload(path, file, { contentType: file.type, upsert: false, cacheControl: "31536000" });
+    .upload(path, file, { contentType: type, upsert: false, cacheControl: "31536000" });
 
   if (error) return { ok: false, error: "העלאת התמונה נכשלה. נסו שוב." };
 

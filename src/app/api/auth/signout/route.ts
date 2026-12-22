@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { safeNext } from "@/lib/safe-redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -16,6 +17,6 @@ export async function POST(request: Request) {
   await supabase?.auth.signOut();
 
   const url = new URL(request.url);
-  const redirectTo = url.searchParams.get("next") ?? "/";
+  const redirectTo = safeNext(url.searchParams.get("next"));
   return NextResponse.redirect(new URL(redirectTo, url.origin));
 }

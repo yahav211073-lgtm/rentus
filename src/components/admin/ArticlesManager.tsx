@@ -205,7 +205,10 @@ function ArticleForm({
 }) {
   const copy = COPY[section];
   const isNews = section === "news";
-  const { body, source } = splitSource(article?.content);
+  // בטופס יש שדה למקור אחד. מקורות נוספים נשארים כשורות בגוף ונשמרים איתו.
+  const { sources } = splitSource(article?.content);
+  const source = sources.at(-1);
+  const body = source ? article!.content!.slice(0, -1) : (article?.content ?? []);
   return (
     <form
       action={onSubmit}

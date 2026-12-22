@@ -91,6 +91,10 @@ export async function submitBusinessRequest(formData: FormData) {
   const user = await getCurrentUser();
   if (!user) return { ok: false as const, error: "צריך להתחבר כדי להגיש בקשה." };
 
+  if (formData.get("rights") !== "1") {
+    return { ok: false as const, error: "צריך לאשר שיש לכם זכות לפרסם את הפרטים והתמונות." };
+  }
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { ok: false as const, error: "אין חיבור למסד הנתונים." };
 

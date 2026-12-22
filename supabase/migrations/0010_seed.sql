@@ -59,8 +59,7 @@ on conflict do nothing;
 
 insert into public.ad_placements (key, label, description, width, height) values
   ('side_start',     'באנר צדדי — ימין',  'צף ודביק. מוצג רק ממסכים רחבים מ-1600px.', 160, 500),
-  ('side_end',       'באנר צדדי — שמאל',  'צף ודביק. מוצג רק ממסכים רחבים מ-1600px.', 160, 500),
-
+  ('side_end',       'באנר צדדי — שמאל',  'צף ודביק. מוצג רק ממסכים רחבים מ-1600px.', 160, 500)
 on conflict (key) do update
   set label = excluded.label, description = excluded.description;
 

@@ -23,10 +23,10 @@ export function TopUtilityBar({ brandName, tagline, phone }: { brandName: string
             </a>
           )}
           <span className="truncate">
-            אתר מספר 1 בישראל להשכרת ציוד לאירועים, עבודה, תעשייה ובנייה
+            חברות להשכרת ציוד לאירועים, עבודה, תעשייה ובנייה, במקום אחד
           </span>
           {tagline && (
-            <span className="hidden truncate text-white/40 xl:inline">· {brandName} — {tagline}</span>
+            <span className="hidden truncate text-white/60 xl:inline">· {brandName} — {tagline}</span>
           )}
         </div>
 

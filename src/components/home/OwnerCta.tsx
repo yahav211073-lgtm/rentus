@@ -9,7 +9,7 @@ export function OwnerCta() {
     >
       <div>
         <h2 id="owner-cta" className="text-[1.375rem] leading-tight text-ink-900 lg:text-3xl">יש לכם חברה להשכרה?</h2>
-        <p className="mt-1.5 text-sm text-ink-600 lg:text-base">רישום פרופיל בסיסי חינם — הלקוחות כבר מחפשים אתכם.</p>
+        <p className="mt-1.5 text-sm text-ink-600 lg:text-base">רישום פרופיל בסיסי הוא חינם, וגולשים יכולים לפנות אליכם ישירות.</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <ButtonLink href="/business/register" variant="accent" size="lg">הצטרפות לחברות</ButtonLink>

@@ -75,7 +75,7 @@ export function OwnerBusinessCard({
             <Badge variant={status.variant}>{status.label}</Badge>
           </div>
           {business.status === "pending" && (
-            <p className="text-sm text-ink-500">ממתין לבדיקת מנהל — בדרך כלל תוך יום עסקים אחד.</p>
+            <p className="text-sm text-ink-500">ממתין לבדיקת מנהל.</p>
           )}
           {business.status === "rejected" && business.rejectionReason && (
             <p className="text-sm text-danger-500">סיבת הדחייה: {business.rejectionReason}</p>
@@ -127,7 +127,7 @@ export function OwnerBusinessCard({
       )}
 
       {saved && (
-        <p className="mb-4 flex items-center gap-1.5 text-sm font-semibold text-success-500">
+        <p className="mb-4 flex items-center gap-1.5 text-sm font-semibold text-success-700">
           <CheckCircle2 className="h-4 w-4" /> נשמר בהצלחה
         </p>
       )}
@@ -179,7 +179,7 @@ function LeadsSection({ leads }: { leads: OwnerBusiness["leads"] }) {
   const [open, setOpen] = useState(false);
 
   if (leads.length === 0) {
-    return <p className="text-sm text-ink-400">עדיין לא התקבלו פניות.</p>;
+    return <p className="text-sm text-ink-500">עדיין לא התקבלו פניות.</p>;
   }
 
   return (
@@ -198,7 +198,7 @@ function LeadsSection({ leads }: { leads: OwnerBusiness["leads"] }) {
             <li key={l.id} className="py-3 text-sm">
               <div className="mb-0.5 flex items-center justify-between">
                 <span className="font-bold text-ink-800">{l.name ?? "ללא שם"}</span>
-                <span className="text-2xs text-ink-400">{formatRelative(l.createdAt)}</span>
+                <span className="text-2xs text-ink-500">{formatRelative(l.createdAt)}</span>
               </div>
               {l.phone && <p className="text-ink-500">{l.phone}</p>}
               {l.message && <p className="mt-1 text-ink-600">{l.message}</p>}

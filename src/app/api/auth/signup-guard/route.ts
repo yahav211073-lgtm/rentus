@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { getVisitorHash } from "@/lib/visitor";
+import { getSourceKey, getVisitorHash, keyedHash } from "@/lib/visitor";
 
 /**
  * שער לפני הרשמה עם אימייל+סיסמה.
@@ -33,12 +33,13 @@ export async function POST(request: Request) {
   }
 
   const visitor = await getVisitorHash();
-  const [visitorOk, emailOk] = await Promise.all([
+  const [visitorOk, emailOk, sourceOk] = await Promise.all([
     checkRateLimit(`signup:v:${visitor}`, { max: 5, windowMinutes: 60 }),
-    checkRateLimit(`signup:e:${parsed.data.email}`, { max: 3, windowMinutes: 60 }),
+    checkRateLimit(`signup:e:${keyedHash(parsed.data.email.toLowerCase())}`, { max: 3, windowMinutes: 60 }),
+    checkRateLimit(`signup:s:${await getSourceKey()}`, { max: 20, windowMinutes: 60 }),
   ]);
 
-  if (!visitorOk || !emailOk) {
+  if (!visitorOk || !emailOk || !sourceOk) {
     return NextResponse.json({ error: "יותר מדי ניסיונות הרשמה. נסו שוב בעוד שעה." }, { status: 429 });
   }
 

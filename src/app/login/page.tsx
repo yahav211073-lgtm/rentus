@@ -7,6 +7,7 @@ import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/safe-redirect";
 import { AuthShell } from "@/components/auth/AuthShell";
 
 /**
@@ -17,7 +18,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/";
+  const next = safeNext(searchParams.get("next"));
 
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
@@ -64,7 +65,7 @@ function LoginPageContent() {
 
       <GoogleSignInButton next={next} />
 
-      <div className="my-5 flex items-center gap-3 text-xs text-ink-400">
+      <div className="my-5 flex items-center gap-3 text-xs text-ink-500">
         <span className="h-px flex-1 bg-ink-200" />
         או
         <span className="h-px flex-1 bg-ink-200" />

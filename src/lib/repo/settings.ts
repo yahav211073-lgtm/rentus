@@ -1,5 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import { currentCopy } from "@/lib/legacy-copy";
 
 export interface ContactDetails {
   phone: string;
@@ -8,7 +9,7 @@ export interface ContactDetails {
   whatsapp: string;
 }
 
-const FALLBACK_CONTACT: ContactDetails = { phone: "", email: "", address: "", whatsapp: "972500000000" };
+const FALLBACK_CONTACT: ContactDetails = { phone: "", email: "", address: "", whatsapp: "" };
 
 /** settings.contact.details — ציבורי (is_public=true), אותה טבלה שהאדמין יערוך בעתיד. */
 export async function getContactDetails(): Promise<ContactDetails> {
@@ -37,12 +38,12 @@ export interface AboutContent {
 }
 
 const FALLBACK_ABOUT: AboutContent = {
-  intro: "הוא המקום שבו מוצאים כל מה שצריך להשכיר — מציוד לאירועים ועד כלי עבודה ורכב — דרך עסקים מאומתים בכל הארץ. במקום לחפש בעשרים קבוצות ואתרים שונים, הכל נמצא כאן, במקום אחד.",
+  intro: "הוא המקום שבו מוצאים כל מה שצריך להשכיר — מציוד לאירועים ועד כלי עבודה ורכב — דרך חברות מכל הארץ. במקום לחפש בעשרים קבוצות ואתרים שונים, הכל נמצא כאן, במקום אחד.",
   points: [
-    { title: "עסקים מאומתים", body: "כל עסק חדש עובר בדיקה ואישור ידני לפני שהוא מתפרסם — לא כל מי שנרשם עולה אוטומטית." },
-    { title: "ביקורות אמיתיות בלבד", body: "ביקורות עוברות מודרציה לפני פרסום, כדי שהדירוג שאתם רואים יהיה אמין." },
+    { title: "פרטי קשר גלויים", body: "טלפון ווואטסאפ מופיעים בעמוד החברה. פונים אליה ישירות, בלי להשאיר פרטים אצלנו." },
+    { title: "ביקורות שנבדקות לפני פרסום", body: "ביקורת נכתבת מחשבון רשום ונבדקת לפני שהיא מתפרסמת. היא משקפת את דעת הכותב." },
     { title: "פריסה ארצית", body: "עסקים מכל אזורי הארץ — צפון, מרכז, דרום — במקום אחד." },
-    { title: "השוואה הוגנת", body: "עסקים מומלצים נבחרים לפי דירוג וביקורות, לא לפי מי ששילם הכי הרבה." },
+    { title: "קידום ממומן מסומן", body: "חברות יכולות לשלם על חשיפה. קידום בתשלום מסומן במילה ״ממומן״." },
   ],
 };
 
@@ -60,10 +61,10 @@ export async function getAboutContent(): Promise<AboutContent> {
   const v = data.value as Partial<AboutContent>;
   const points = Array.isArray(v.points) && v.points.length === 4 ? v.points : FALLBACK_ABOUT.points;
   return {
-    intro: v.intro?.trim() || FALLBACK_ABOUT.intro,
+    intro: currentCopy(v.intro?.trim()) || FALLBACK_ABOUT.intro,
     points: points.map((p, i) => ({
-      title: p?.title?.trim() || FALLBACK_ABOUT.points[i].title,
-      body: p?.body?.trim() || FALLBACK_ABOUT.points[i].body,
+      title: currentCopy(p?.title?.trim()) || FALLBACK_ABOUT.points[i].title,
+      body: currentCopy(p?.body?.trim()) || FALLBACK_ABOUT.points[i].body,
     })),
   };
 }
@@ -142,18 +143,18 @@ export const DEFAULT_GLOBAL_FAQ: FaqItem[] = [
   },
   {
     id: "20000000-0000-4000-8000-000000000008",
-    question: "מה המשמעות של חברה מאומתת?",
-    answer: "חברה מאומתת היא חברה שפרטיה נבדקו ידנית לפני הפרסום. הסימון עוזר לזהות פרופילים שעברו בדיקה, אך עדיין חשוב לוודא מול החברה את המחיר, הביטוח, הזמינות ותנאי ההשכרה הרלוונטיים לעסקה שלכם.",
+    question: "מה המשמעות של הסימון ״פרטי הקשר נבדקו״?",
+    answer: "הסימון מציין שצוות Rentus בדק את פרטי הקשר של החברה. הוא אינו בדיקה של רישיונות, ביטוח, איכות הציוד או השירות. לפני ההזמנה חשוב לוודא מול החברה את המחיר, הביטוח, הזמינות ותנאי ההשכרה.",
   },
   {
     id: "20000000-0000-4000-8000-000000000009",
     question: "איך אתם שומרים על אמינות הביקורות?",
-    answer: "כל ביקורת חדשה עוברת בדיקה לפני הפרסום. ביקורות מזויפות, פוגעניות או לא רלוונטיות אינן מאושרות, ובעל העסק יכול להגיב לביקורת אך אינו יכול לערוך או למחוק אותה בעצמו.",
+    answer: "ביקורת נכתבת רק מחשבון רשום ונבדקת לפני הפרסום. ביקורות שנראות מזויפות, פוגעניות או לא רלוונטיות אינן מאושרות. איננו מאמתים שהכותב אכן שכר מהחברה. חברה אינה יכולה לערוך או למחוק ביקורת, והיא יכולה לבקש מאיתנו לבדוק אותה או להגיב לה.",
   },
   {
     id: "20000000-0000-4000-8000-000000000010",
     question: "מצאתי מידע שגוי או ביקורת בעייתית. מה עושים?",
-    answer: "אפשר לפנות אלינו דרך עמוד צור קשר ולצרף את שם החברה והפרט שדורש בדיקה. הצוות יבדוק את הדיווח ויעדכן או יסיר תוכן שמפר את מדיניות האתר.",
+    answer: "אפשר לשלוח דיווח דרך עמוד צור קשר, עם שם החברה והפרט שדורש בדיקה. נבדוק את הדיווח, ונעדכן או נסיר תוכן שמפר את מדיניות האתר או את הדין.",
   },
   {
     id: "20000000-0000-4000-8000-000000000011",
@@ -163,7 +164,7 @@ export const DEFAULT_GLOBAL_FAQ: FaqItem[] = [
   {
     id: "20000000-0000-4000-8000-000000000012",
     question: "כמה עולה לפרסם חברה וכמה זמן לוקח האישור?",
-    answer: "פרופיל בסיסי הוא ללא עלות ומאפשר להציג את החברה ולקבל פניות. בקשות נבדקות בדרך כלל בתוך יום עסקים אחד. מסלול פרימיום בתשלום מוסיף נראות במקומות בולטים באתר, והפרטים המלאים זמינים בעמוד מסלולי הפרסום.",
+    answer: "פרופיל בסיסי הוא ללא עלות ומאפשר להציג את החברה ולקבל פניות. כל בקשה נבדקת לפני הפרסום. מסלול פרימיום בתשלום מוסיף חשיפה, שמסומנת במילה ״ממומן״. הפרטים מופיעים בעמוד מסלולי הפרסום.",
   },
 ];
 
@@ -188,5 +189,5 @@ export async function getGlobalFaq(): Promise<FaqItem[]> {
     .order("sort_order");
 
   if (error || !data?.length) return DEFAULT_GLOBAL_FAQ;
-  return data.map((f) => ({ id: f.id, question: f.question, answer: f.answer }));
+  return data.map((f) => ({ id: f.id, question: currentCopy(f.question), answer: currentCopy(f.answer) }));
 }

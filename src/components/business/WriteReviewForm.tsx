@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, LogIn, Send, Star } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { FormNotice } from "@/components/legal/FormNotice";
 
 interface Props {
   businessId: string;
@@ -33,8 +34,7 @@ export function WriteReviewForm({ businessId, businessName, currentUserName, ret
         <LogIn className="mx-auto mb-3 h-8 w-8 text-brand-600" aria-hidden="true" />
         <h2 className="mb-1.5 font-display text-lg text-ink-900">רוצים לכתוב ביקורת?</h2>
         <p className="mx-auto mb-5 max-w-sm text-sm leading-relaxed text-ink-600">
-          ביקורות נכתבות מחשבון מזוהה בלבד. זה מה ששומר על הדירוגים אמינים — ומונע ביקורות
-          מזויפות על חברות אמיתיות.
+          ביקורות נכתבות מחשבון מזוהה בלבד. זה עוזר לנו לצמצם ביקורות מזויפות.
         </p>
         <ButtonLink href={`/login?next=${encodeURIComponent(returnTo)}`} variant="primary" size="md">
           התחברות וכתיבת ביקורת
@@ -154,9 +154,10 @@ export function WriteReviewForm({ businessId, businessName, currentUserName, ret
 
         {error && <p role="alert" className="text-sm font-semibold text-danger-500">{error}</p>}
 
-        <p className="text-2xs text-ink-400">
-          בשליחה אתם מאשרים את <Link href="/review-policy" className="font-bold text-brand-700 hover:text-brand-500">מדיניות הביקורות</Link>.
+        <p className="text-xs text-ink-600">
+          בשליחה אתם מאשרים שהביקורת מבוססת על ניסיון שלכם ועומדת ב<Link href="/review-policy" className="font-bold text-brand-700 underline underline-offset-2">מדיניות הביקורות</Link>.
         </p>
+        <FormNotice purpose="לפרסם את הביקורת" shared="הדירוג, הטקסט והשם שבחרתם יוצגו לכולם." />
       </form>
     </section>
   );

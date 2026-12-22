@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Image from "next/image";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getContactDetails } from "@/lib/repo/settings";
@@ -9,10 +10,10 @@ import { toWhatsAppNumber } from "@/lib/utils";
 export const metadata: Metadata = { title: "צור קשר", alternates: { canonical: "/contact" } };
 
 const FAQ = [
-  { q: "כמה עולה לפרסם עסק?", a: "פרופיל בסיסי הוא חינם ללא הגבלת זמן. מסלולי הקידום מפורטים בעמוד המסלולים." },
-  { q: "תוך כמה זמן העסק מאושר?", a: "כל בקשה נבדקת ידנית, בדרך כלל תוך יום עסקים אחד." },
+  { q: "כמה עולה לפרסם עסק?", a: "פרופיל בסיסי הוא חינם. מסלולי הקידום מפורטים בעמוד המסלולים." },
+  { q: "תוך כמה זמן העסק מאושר?", a: "כל בקשה נבדקת לפני הפרסום, ותקבלו התראה באתר כשתתקבל החלטה." },
   { q: "אתם גובים עמלה מהעסקה?", a: "לא. הפנייה עוברת ישירות לעסק ואנחנו לא מעורבים בתשלום." },
-  { q: "אפשר להסיר ביקורת?", a: "ביקורת מוסרת רק אם היא מפרה את מדיניות הביקורות. תשובת בעל העסק זמינה תמיד." },
+  { q: "אפשר להסיר ביקורת?", a: "ביקורת מוסרת רק אם היא מפרה את מדיניות הביקורות. אפשר לדווח על ביקורת או לבקש להגיב לה בטופס." },
 ];
 
 export default async function ContactPage() {
@@ -113,7 +114,7 @@ export default async function ContactPage() {
                   <dd className="font-semibold text-ink-800">סגור</dd>
                 </div>
               </dl>
-              <p className="mt-3 border-t border-ink-100 pt-3 text-xs leading-relaxed text-ink-400">
+              <p className="mt-3 border-t border-ink-100 pt-3 text-xs leading-relaxed text-ink-500">
                 פניות שמגיעות מחוץ לשעות המענה נענות ביום העסקים הבא.
               </p>
             </div>
@@ -132,10 +133,7 @@ export default async function ContactPage() {
           </div>
 
           <div>
-            <ContactForm />
-            <p className="mt-4 text-center text-xs text-ink-400">
-              פרטי הקשר מנוהלים מפאנל הניהול של {brand.name} ומתעדכנים כאן אוטומטית.
-            </p>
+            <Suspense fallback={null}><ContactForm /></Suspense>
           </div>
         </div>
       </div>

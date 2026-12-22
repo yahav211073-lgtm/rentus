@@ -57,7 +57,7 @@ export function ServiceAreasEditor({
       </div>
 
       {areas.length === 0 && (
-        <p className="text-sm text-ink-400">לא הוגדרו אזורים במערכת.</p>
+        <p className="text-sm text-ink-500">לא הוגדרו אזורים במערכת.</p>
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -78,7 +78,7 @@ export function ServiceAreasEditor({
           שמירת אזורי שירות
         </Button>
         {saved && (
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-success-500">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-success-700">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> נשמר
           </span>
         )}

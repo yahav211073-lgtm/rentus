@@ -1,39 +1,56 @@
 import type { Metadata } from "next";
-import { getContactDetails } from "@/lib/repo/settings";
+import { LegalList, LegalPage, LegalSection } from "@/components/legal/LegalPage";
+import { OperatorDetails } from "@/components/legal/OperatorDetails";
 
-export const metadata: Metadata = { title: "הצהרת נגישות", alternates: { canonical: "/accessibility" } };
+export const metadata: Metadata = {
+  title: "הצהרת נגישות",
+  description: "התאמות הנגישות באתר, מה נבדק, המגבלות הידועות ואיך מדווחים על בעיה.",
+  alternates: { canonical: "/accessibility" },
+};
 
-export default async function AccessibilityPage() {
-  const contact = await getContactDetails();
-
+/**
+ * אין לכתוב כאן "עומד בתקן" בלי בדיקה של מורשה נגישות שירות. הטקסט
+ * מתאר רק מה שנבדק בפועל; אחרי בדיקה חדשה מעדכנים תאריך וממצאים.
+ */
+export default function AccessibilityPage() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-      <h1 className="mb-6 font-display text-3xl text-ink-900">הצהרת נגישות</h1>
+    <LegalPage title="הצהרת נגישות">
+      <p>
+        אנחנו פועלים כדי שכל אדם יוכל להשתמש באתר, ומכוונים לדרישות תקן ישראלי 5568 ברמה AA ולתקנות שוויון זכויות לאנשים
+        עם מוגבלות (התאמות נגישות לשירות), התשע״ג-2013. האתר עדיין לא נבדק על ידי מורשה נגישות, ולכן איננו מצהירים על עמידה
+        מלאה בתקן.
+      </p>
 
-      <div className="space-y-5 text-base leading-relaxed text-ink-600">
+      <LegalSection title="ההתאמות באתר">
+        <LegalList items={[
+          "תפריט נגישות: הגדלת טקסט, מצבי ניגודיות, גופן קריא, הדגשת קישורים ועצירת אנימציות.",
+          "ניווט במקלדת עם סימון ברור של המיקום, וקישור לדילוג ישר לתוכן.",
+          "כותרות, תוויות בטפסים ותיאורים שמתאימים לקוראי מסך.",
+          "התאמה לטלפון ולהגדלת תצוגה, וכיבוד הגדרת המכשיר להפחתת תנועה.",
+        ]} />
+      </LegalSection>
+
+      <LegalSection title="מה נבדק">
         <p>
-          אנחנו רואים חשיבות רבה במתן שירות שוויוני ונגיש לכלל הגולשים, כולל אנשים עם מוגבלות.
-          האתר תוכנן ונבנה מתוך מטרה לעמוד בדרישות תקנות שוויון זכויות לאנשים עם מוגבלות
-          (התאמות נגישות לשירות), התשע&quot;ג-2013, ותקן ישראלי ת&quot;י 5568 ברמה AA.
+          ב-22 בדצמבר 2026 בדקנו את סוגי העמודים הציבוריים בכלי אוטומטי (axe-core, לפי WCAG 2.1 ברמות A ו-AA), בתצוגת טלפון
+          ובתצוגת מחשב, ותיקנו את בעיות הניגודיות והתיאורים שנמצאו. בדקנו גם ניווט במקלדת בעמודים המרכזיים. בדיקה אוטומטית
+          מגלה רק חלק מהבעיות.
         </p>
+      </LegalSection>
 
-        <div>
-          <h2 className="mb-2 text-ink-900">מה עשינו</h2>
-          <ul className="list-inside list-disc space-y-1.5">
-            <li>סרגל נגישות צף עם שינוי גודל גופן, מצבי ניגודיות, ומצב ידידותי לדיסלקציה</li>
-            <li>ניווט מלא במקלדת עם טבעת פוקוס גלויה בכל האתר</li>
-            <li>תמיכה בהקטנת אנימציות (גם דרך הסרגל וגם דרך הגדרת המערכת)</li>
-            <li>טקסט חלופי לתמונות, ותגיות ARIA לרכיבים אינטראקטיביים</li>
-            <li>ניגודיות צבעים העומדת בדרישות WCAG 2.2 ברמה AA</li>
-          </ul>
-        </div>
+      <LegalSection title="מגבלות ידועות">
+        <LegalList items={[
+          "עדיין לא נערכה בדיקה עם אנשים עם מוגבלות או בדיקה מלאה עם קוראי מסך.",
+          "תמונות, לוגואים ומודעות שחברות העלו עשויים לכלול טקסט בתוך התמונה או תיאור חלקי.",
+          "המפה בעמוד חברה פחות נוחה לשימוש במקלדת. הכתובת מופיעה גם כטקסט.",
+          "אתרים שאנחנו מקשרים אליהם אינם באחריותנו.",
+        ]} />
+      </LegalSection>
 
-        <p>
-          אנו ממשיכים לעבוד על שיפור הנגישות באתר באופן שוטף. אם נתקלתם בבעיית נגישות
-          או שיש לכם הצעה לשיפור, נשמח שתפנו אלינו
-          {contact.email ? <> במייל <a href={`mailto:${contact.email}`} className="font-bold text-brand-700 hover:text-brand-500">{contact.email}</a></> : " דרך עמוד צור הקשר"}.
-        </p>
-      </div>
-    </div>
+      <LegalSection title="נתקלתם בבעיה?">
+        <p>כתבו לנו באיזה עמוד, מה ניסיתם לעשות ובאיזה דפדפן או טכנולוגיה מסייעת השתמשתם. אפשר גם לבקש מאיתנו את המידע בדרך אחרת.</p>
+        <OperatorDetails subject="accessibility" />
+      </LegalSection>
+    </LegalPage>
   );
 }

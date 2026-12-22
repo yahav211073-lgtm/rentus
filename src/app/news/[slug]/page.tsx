@@ -28,7 +28,7 @@ export default async function NewsArticlePage({ params }: Props) {
   const item = await getNewsBySlug(slug);
   if (!item) notFound();
 
-  const { body, source } = splitSource(item.content);
+  const { body, sources } = splitSource(item.content);
   const more = (await getNews()).filter((n) => n.slug !== item.slug).slice(0, 3);
   const schema = {
     "@context": "https://schema.org",
@@ -37,7 +37,9 @@ export default async function NewsArticlePage({ params }: Props) {
     description: item.excerpt ?? undefined,
     image: item.coverUrl ?? undefined,
     datePublished: item.publishedAt ?? undefined,
-    isBasedOn: source?.url,
+    dateModified: item.publishedAt ?? undefined,
+    author: { "@type": "Organization", name: "Rentus", url: env.siteUrl },
+    citation: sources.map((s) => s.url),
     mainEntityOfPage: `${env.siteUrl}/news/${item.slug}`,
   };
 
@@ -61,16 +63,29 @@ export default async function NewsArticlePage({ params }: Props) {
         <div className="space-y-4 text-base leading-relaxed text-ink-800 sm:text-lg">
           {body.map((p, i) => <p key={i}>{p}</p>)}
         </div>
-        {source && (
-          <a
-            href={source.url} target="_blank" rel="noopener noreferrer"
-            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-ink-100 px-4 text-sm font-semibold text-ink-800 hover:bg-ink-200"
-          >
-            לכתבת המקור: <bdi>{source.name}</bdi>
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">(נפתח בחלון חדש)</span>
-          </a>
+        {sources.length > 0 && (
+          <section aria-labelledby="sources" className="mt-6">
+            <h2 id="sources" className="mb-1 text-base text-ink-900">מקורות</h2>
+            <ul>
+              {sources.map((s) => (
+                <li key={s.url}>
+                  <a
+                    href={s.url} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-500"
+                  >
+                    <bdi>{s.name}</bdi>
+                    <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="sr-only">(נפתח בחלון חדש)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
+        <p className="mt-4 text-sm text-ink-600">
+          נכתב על ידי מערכת Rentus. מידע כללי, לא ייעוץ מקצועי.{" "}
+          <Link href="/contact?subject=content" className="font-semibold text-brand-700 underline underline-offset-4">דיווח על טעות</Link>
+        </p>
       </article>
 
       {more.length > 0 && (

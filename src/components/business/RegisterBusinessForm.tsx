@@ -10,6 +10,7 @@ import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { submitBusinessRequest } from "@/app/business/register/actions";
 import { HoursFieldset } from "@/components/business/HoursFieldset";
 import type { FlatCategory, SimpleCity } from "@/lib/repo/taxonomy";
+import { FormNotice } from "@/components/legal/FormNotice";
 
 interface Props {
   categories: FlatCategory[];
@@ -36,7 +37,7 @@ export function RegisterBusinessForm({ categories, cities }: Props) {
         <CheckCircle2 className="mx-auto mb-3 h-11 w-11 text-success-500" aria-hidden="true" />
         <h2 className="mb-1.5 font-display text-lg text-ink-900">הבקשה נשלחה</h2>
         <p className="mx-auto max-w-md text-sm leading-relaxed text-ink-600">
-          הבקשה נכנסה לתור האישור של הצוות, בדרך כלל תוך יום עסקים אחד. תקבלו התראה באתר
+          הבקשה נכנסה לתור האישור של הצוות. תקבלו התראה באתר
           ברגע שתתקבל החלטה, ותוכלו לעקוב אחרי הסטטוס מ־
           <Link href="/business/dashboard" className="font-bold text-brand-700 hover:text-brand-500">
             אזור בעלי החברות
@@ -122,7 +123,7 @@ export function RegisterBusinessForm({ categories, cities }: Props) {
         <Field id="reg-whatsapp" name="whatsapp" label="וואטסאפ" type="tel" inputMode="tel" placeholder="050-0000000" />
         <Field id="reg-email" name="email" label="אימייל" type="email" />
       </div>
-      <p className="-mt-3 text-2xs text-ink-400">צריך טלפון או וואטסאפ אחד לפחות כדי שנוכל לחזור אליכם.</p>
+      <p className="-mt-3 text-2xs text-ink-500">צריך טלפון או וואטסאפ אחד לפחות כדי שנוכל לחזור אליכם.</p>
 
       <HoursFieldset />
 
@@ -134,6 +135,15 @@ export function RegisterBusinessForm({ categories, cities }: Props) {
           placeholder="במה אתם עוסקים ומה מייחד אתכם"
         />
       </div>
+
+      <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ink-700">
+        <input type="checkbox" name="rights" value="1" required className="mt-1 h-5 w-5 shrink-0 accent-brand-700" />
+        <span>
+          אני מוסמך/ת לפעול בשם החברה, הפרטים נכונים, ויש לנו זכות להשתמש בלוגו ובתמונות. אני מאשר/ת לפרסם אותם באתר לפי{" "}
+          <Link href="/terms" className="font-bold text-brand-700 underline underline-offset-2">תנאי השימוש</Link>.
+        </span>
+      </label>
+      <FormNotice purpose="לבדוק את הבקשה ולפרסם את החברה" shared="אחרי האישור פרטי החברה יוצגו לכולם." />
 
       <Button
         type="submit" variant="accent" size="lg" fullWidth

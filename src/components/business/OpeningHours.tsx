@@ -86,7 +86,7 @@ export function OpeningHours({ hours }: { hours: BusinessHours[] }) {
               )}
             >
               <span>{DAYS[h.dayOfWeek]}</span>
-              <span className={cn("tabular-nums", h.isClosed && "text-ink-400")}>
+              <span className={cn("tabular-nums", h.isClosed && "text-ink-500")}>
                 {h.isClosed
                   ? (h.note ?? "סגור")
                   : `${formatTime(h.opensAt!)} – ${formatTime(h.closesAt!)}`}

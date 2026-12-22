@@ -24,7 +24,7 @@ export function CategoryGridSearch({ items }: { items: CarouselCategory[] }) {
   return (
     <div>
       <div className="relative mx-auto mb-8 max-w-md">
-        <Search className="pointer-events-none absolute top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-ink-400" style={{ insetInlineStart: "0.875rem" }} />
+        <Search className="pointer-events-none absolute top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-ink-500" style={{ insetInlineStart: "0.875rem" }} />
         <input
           type="search"
           value={query}

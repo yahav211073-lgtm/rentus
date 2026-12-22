@@ -1,16 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-
-const SUBJECTS = [
-  "שאלה כללית",
-  "בעיה טכנית באתר",
-  "רישום או עריכה של עסק",
-  "פרסום ושיתופי פעולה",
-  "תלונה על עסק",
-];
+import { FormNotice } from "@/components/legal/FormNotice";
+import { CONTACT_SUBJECTS } from "@/lib/legal";
 
 /**
  * טופס יצירת קשר.
@@ -25,8 +20,10 @@ const SUBJECTS = [
  * משלו הוא בדיוק המקום שבו אחד מהשניים נשאר מאחור.
  */
 export function ContactForm() {
+  const topicKey = useSearchParams().get("subject");
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [error, setError] = useState("");
+  const topic = CONTACT_SUBJECTS.find((s) => s.key === topicKey);
 
   if (state === "done") {
     return (
@@ -34,7 +31,7 @@ export function ContactForm() {
         <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-success-500" aria-hidden="true" />
         <h3 className="mb-1.5 text-lg text-ink-900">הפנייה נשלחה</h3>
         <p className="text-sm leading-relaxed text-ink-600">
-          קיבלנו את הפנייה ונחזור אליכם בדרך כלל תוך יום עסקים אחד.
+          קיבלנו את הפנייה ונחזור אליכם.
         </p>
       </div>
     );
@@ -88,10 +85,10 @@ export function ContactForm() {
         <div>
           <label htmlFor="c-subject" className="mb-1.5 block text-xs font-bold text-ink-600">נושא</label>
           <select
-            id="c-subject" name="subject"
+            id="c-subject" name="subject" defaultValue={topic?.label}
             className="h-11 w-full field-glass px-3.5 text-base"
           >
-            {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+            {CONTACT_SUBJECTS.map((s) => <option key={s.key} value={s.label}>{s.label}</option>)}
           </select>
         </div>
       </div>
@@ -120,6 +117,8 @@ export function ContactForm() {
         <label htmlFor="c-company">אל תמלאו שדה זה</label>
         <input id="c-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
+
+      <FormNotice purpose="לטפל בפנייה" />
 
       <Button
         type="submit" variant="accent" size="lg" fullWidth

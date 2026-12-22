@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: category.name,
     description:
       category.description ??
-      `כל החברות בתחום ${category.name} — פרטי קשר, דירוגים וביקורות אמיתיות, במקום אחד.`,
+      `כל החברות בתחום ${category.name} — פרטי קשר, דירוגים וביקורות, במקום אחד.`,
     alternates: { canonical: `/category/${category.slug}` },
     openGraph: { images: category.imageUrl ? [category.imageUrl] : undefined },
   };

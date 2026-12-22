@@ -29,7 +29,7 @@ export default function NotFound() {
         <ButtonLink href="/categories" variant="secondary" size="lg">כל הקטגוריות</ButtonLink>
       </div>
 
-      <p className="mt-6 text-xs text-ink-400">
+      <p className="mt-6 text-xs text-ink-500">
         או <Link href="/" className="font-bold text-brand-700 hover:text-brand-500">חזרה לעמוד הבית</Link>
       </p>
     </div>

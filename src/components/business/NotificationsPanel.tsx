@@ -74,7 +74,7 @@ export function NotificationsPanel({ notifications }: { notifications: OwnerNoti
             <>
               <span className="block font-bold text-ink-900">{n.title}</span>
               {n.body && <span className="block text-sm text-ink-600">{n.body}</span>}
-              <span className="mt-0.5 block text-2xs text-ink-400">{formatRelative(n.createdAt)}</span>
+              <span className="mt-0.5 block text-2xs text-ink-500">{formatRelative(n.createdAt)}</span>
             </>
           );
 

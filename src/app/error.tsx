@@ -47,12 +47,12 @@ export default function GlobalError({
       </div>
 
       {error.digest && (
-        <p className="mt-6 text-2xs text-ink-400">
+        <p className="mt-6 text-2xs text-ink-500">
           מזהה תקלה: <span dir="ltr" className="font-mono">{error.digest}</span>
         </p>
       )}
 
-      <p className="mt-2 text-xs text-ink-400">
+      <p className="mt-2 text-xs text-ink-500">
         <Link href="/contact" className="font-bold text-brand-700 hover:text-brand-500">
           יצירת קשר עם התמיכה
         </Link>

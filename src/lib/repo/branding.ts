@@ -13,7 +13,7 @@ const DEFAULTS: BrandSettings = {
   name: env.siteName,
   tagline: "כל מה שמשכירים, במקום אחד",
   logoUrl: null,
-  heroImageUrl: "/images/hero-stage.jpg",
+  heroImageUrl: "/images/hero-rental.webp",
   colors: { primary: "#0A4590", secondary: "#0D63D6", accent: "#F6741E", background: "#FFFFFF" },
 };
 

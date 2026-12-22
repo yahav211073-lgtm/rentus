@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import { createHmac } from "crypto";
+import { cookies, headers } from "next/headers";
 
 /**
  * מזהה מבקר אנונימי.
@@ -40,11 +41,18 @@ export async function getVisitorHash(): Promise<string> {
 }
 
 /**
- * כמו getVisitorHash, אבל לא יוצר עוגייה חדשה. למדידת חשיפות פרסום
- * בלי הסכמת מדידה: אם כבר יש מזהה (למשל ממגבלת קצב של טופס) משתמשים
- * בו, ואם אין — לא מנפיקים עוגייה רק בשביל ספירה.
+ * מפתח להגבלת קצב לפי מקור הבקשה.
+ *
+ * מגבלה שנשענת רק על עוגייה נעקפת במחיקתה. כתובת ה-IP עצמה לא נשמרת:
+ * נשמר HMAC קצוץ שלה, עם מפתח שמשלב את התאריך, כך שהערך מתחלף בכל יום
+ * ואי אפשר לקשר בעזרתו בין ימים. מתואר במדיניות הפרטיות.
  */
-export async function peekVisitorHash(): Promise<string | null> {
-  const store = await cookies();
-  return store.get(COOKIE)?.value ?? null;
+export async function getSourceKey(): Promise<string> {
+  const h = await headers();
+  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  return keyedHash(`${new Date().toISOString().slice(0, 10)}|${ip}`);
+}
+
+export function keyedHash(value: string): string {
+  return createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "dev").update(value).digest("hex").slice(0, 24);
 }

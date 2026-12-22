@@ -3,17 +3,18 @@ import { Check } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { getBrandSettings } from "@/lib/repo/branding";
 import { InteriorHero } from "@/components/layout/InteriorHero";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "מסלולי פרסום", alternates: { canonical: "/pricing" } };
 
 const PLANS = [
   {
     name: "חינם", price: "₪0", cta: "רישום חינם",
-    features: ["פרופיל עסק מלא", "עד 5 תמונות", "קבלת פניות מלקוחות", "אישור תוך יום עסקים אחד"],
+    features: ["פרופיל עסק מלא", "עד 5 תמונות", "קבלת פניות מלקוחות", "בדיקה לפני הפרסום"],
   },
   {
     name: "פרימיום", price: "לפי בקשה", highlight: true, cta: "דברו איתנו",
-    features: ["כל מה שיש בחינם", "בליטה בראש תוצאות החיפוש", "תג \"מומלץ\"", "גלריית תמונות מורחבת", "ליווי אישי"],
+    features: ["כל מה שיש בחינם", "קדימות בתוצאות החיפוש, עם סימון \"ממומן\"", "גלריית תמונות מורחבת", "ליווי אישי"],
   },
 ];
 
@@ -52,8 +53,8 @@ export default async function PricingPage() {
         ))}
       </div>
 
-      <p className="mt-8 text-center text-xs text-ink-400">
-        המחירים והמסלולים ב-{brand.name} מנוהלים ידנית ועשויים להשתנות. לפרטים מלאים דברו איתנו.
+      <p className="mt-8 text-center text-xs text-ink-600">
+        המחירים והמסלולים ב-{brand.name} נקבעים בהזמנה ישירה מולנו. לפני התקשרות תקבלו בכתב את המחיר, התקופה, מה כלול ותנאי הביטול. ראו <Link href="/terms" className="font-bold text-brand-700 underline underline-offset-2">תנאי השימוש</Link>.
       </p>
       </div>
     </div>

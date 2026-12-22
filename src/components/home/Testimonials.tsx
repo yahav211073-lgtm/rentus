@@ -57,13 +57,13 @@ export async function Testimonials() {
                 <figcaption className="flex items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-100 text-ink-400"
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-100 text-ink-500"
                   >
                     <UserRound className="h-5 w-5" strokeWidth={1.8} />
                   </span>
                   <span className="flex flex-col">
                     <span className="text-sm font-bold text-ink-800">{t.authorName}</span>
-                    {t.authorRole && <span className="text-xs text-ink-400">{t.authorRole}</span>}
+                    {t.authorRole && <span className="text-xs text-ink-500">{t.authorRole}</span>}
                   </span>
                 </figcaption>
               </figure>

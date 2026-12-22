@@ -104,7 +104,7 @@ export function ServicesEditor({ businessId, services }: { businessId: string; s
             type="button"
             onClick={() => removeRow(row.key)}
             aria-label="הסרת שירות"
-            className="grid h-9 w-9 place-items-center rounded-xs text-ink-400 transition-colors hover:bg-danger-50 hover:text-danger-500"
+            className="grid h-9 w-9 place-items-center rounded-xs text-ink-500 transition-colors hover:bg-danger-50 hover:text-danger-500"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -122,7 +122,7 @@ export function ServicesEditor({ businessId, services }: { businessId: string; s
       <div className="flex flex-wrap items-center gap-3 pt-2">
         <Button type="submit" variant="secondary" size="sm" loading={pending}>שמירת שירותים</Button>
         {saved && (
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-success-500">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-success-700">
             <CheckCircle2 className="h-4 w-4" /> נשמר
           </span>
         )}

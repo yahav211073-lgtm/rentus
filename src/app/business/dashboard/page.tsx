@@ -170,7 +170,7 @@ export default async function BusinessDashboardPage() {
           <Briefcase className="mx-auto mb-3 h-8 w-8 text-ink-300" aria-hidden="true" />
           <p className="mb-1 font-display text-lg font-bold text-ink-800">עדיין לא הגשתם בקשה</p>
           <p className="mb-5 text-sm text-ink-500">
-            מילוי הבקשה לוקח כמה דקות. הצוות בודק אותה ומאשר בדרך כלל תוך יום עסקים אחד.
+            מילוי הבקשה לוקח כמה דקות. הצוות בודק אותה לפני הפרסום.
           </p>
           <ButtonLink href="/business/register" variant="accent" size="md">
             הגשת בקשה להוספת חברה

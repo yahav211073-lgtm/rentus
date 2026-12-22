@@ -73,7 +73,7 @@ export default async function ArticlePage({ params }: Props) {
           <p className="mb-6 text-lg leading-relaxed text-ink-500">{article.excerpt}</p>
         )}
 
-        <div className="mb-8 flex flex-wrap items-center gap-3 border-b border-ink-100 pb-8 text-sm text-ink-400">
+        <div className="mb-8 flex flex-wrap items-center gap-3 border-b border-ink-100 pb-8 text-sm text-ink-500">
           {article.authorName && <span>{article.authorName}</span>}
           {article.publishedAt && (
             <time dateTime={article.publishedAt}>
@@ -99,6 +99,11 @@ export default async function ArticlePage({ params }: Props) {
         <div className="space-y-5 text-lg leading-relaxed text-ink-700">
           {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
         </div>
+
+        <p className="mt-8 border-t border-ink-100 pt-5 text-sm leading-relaxed text-ink-600">
+          המדריך הוא מידע כללי ואינו ייעוץ מקצועי, בטיחותי או משפטי. לפני שימוש בציוד פעלו לפי הוראות היצרן והדין.{" "}
+          <Link href="/contact?subject=content" className="font-semibold text-brand-700 underline underline-offset-4">דיווח על טעות</Link>
+        </p>
       </article>
 
       {related.length > 0 && (

@@ -11,7 +11,7 @@ import { toWhatsAppNumber } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "רישום חברה חינם",
-  description: "פרסמו את החברה שלכם ב-Rentus — פרופיל בסיסי ללא עלות, אישור תוך יום עסקים אחד.",
+  description: "פרסמו את החברה שלכם ב-Rentus — פרופיל בסיסי ללא עלות. הבקשה נבדקת לפני הפרסום.",
 };
 
 /**
@@ -41,11 +41,11 @@ export default async function BusinessRegisterPage() {
         <div className="mb-8 text-center">
           <h1 className="mb-2 font-display text-3xl text-ink-900">רישום החברה שלכם</h1>
           <p className="text-ink-500">
-            פרופיל בסיסי ללא עלות. הטופס נבדק ידנית ומאושר תוך יום עסקים אחד.
+            פרופיל בסיסי ללא עלות. הבקשה נבדקת לפני הפרסום.
           </p>
         </div>
 
-        <a
+        {contact.whatsapp && <a
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
@@ -60,8 +60,8 @@ export default async function BusinessRegisterPage() {
               <p className="text-sm text-ink-500">דברו איתנו בוואטסאפ ונרשום אתכם ידנית</p>
             </div>
           </div>
-          <span className="shrink-0 text-sm font-bold text-success-500">פתיחת צ׳אט ←</span>
-        </a>
+          <span className="shrink-0 text-sm font-bold text-success-700">פתיחת צ׳אט ←</span>
+        </a>}
 
         {user ? (
           <RegisterBusinessForm categories={categories} cities={cities} />
@@ -83,7 +83,7 @@ export default async function BusinessRegisterPage() {
           </div>
         )}
 
-        <p className="mt-6 text-center text-xs text-ink-400">
+        <p className="mt-6 text-center text-xs text-ink-500">
           בעל חברה קיימת? <Link href="/business/login" className="font-bold text-brand-700 hover:text-brand-500">כניסה לניהול החברה</Link>
         </p>
       </div>

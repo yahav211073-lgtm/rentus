@@ -51,7 +51,7 @@ export function CookieConsent() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-brand-900">עוגיות ומדידה</p>
                   <p className="mt-1 text-xs leading-relaxed text-ink-600 sm:text-sm">
-                    נשמח למדוד שימוש אנונימי באתר (כניסות, חיפושים ולחיצות) כדי לשפר אותו.
+                    נשמח למדוד את השימוש באתר (כניסות, חיפושים ולחיצות) עם מזהה אקראי, כדי לשפר אותו.
                     שום מדידה לא פועלת בלי אישורכם.{" "}
                     <Link href="/privacy#cookies" className="font-bold text-brand-700 underline underline-offset-2">
                       מדיניות הפרטיות
@@ -170,7 +170,7 @@ function PreferencesDialog({
                   />
                 </label>
                 <p id="consent-analytics-desc" className="mt-1.5 text-xs leading-relaxed text-ink-600">
-                  ספירה אנונימית של כניסות, מקורות תנועה, חיפושים, צפיות בספקים ולחיצות על טלפון,
+                  ספירה, עם מזהה אקראי, של כניסות, מקורות תנועה, חיפושים, צפיות בספקים ולחיצות על טלפון,
                   וואטסאפ ומודעות. בלי שם, טלפון, מייל או כתובת IP.
                 </p>
               </li>

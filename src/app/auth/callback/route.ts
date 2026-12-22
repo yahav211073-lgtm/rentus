@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { safeNext } from "@/lib/safe-redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -27,13 +28,6 @@ function publicOrigin(request: Request): string {
     return `${forwardedProto ?? "https"}://${forwardedHost}`;
   }
   return new URL(request.url).origin;
-}
-
-/** רק נתיב יחסי. כל דבר אחר מוחזר כשורש. */
-function safeNext(raw: string | null): string {
-  if (!raw) return "/";
-  if (!raw.startsWith("/") || raw.startsWith("//")) return "/";
-  return raw;
 }
 
 export async function GET(request: Request) {

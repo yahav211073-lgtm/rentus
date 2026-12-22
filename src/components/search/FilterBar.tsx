@@ -40,7 +40,7 @@ export function FilterBar({ category, withRail = false, className, ...options }:
       case "minRating": return `דירוג ${value}+`;
       case "price": return PRICE_OPTIONS.find((p) => String(p.value) === value)?.label;
       case "tags": return seedTags.find((t) => t.slug === value)?.name;
-      default: return "מאומתות בלבד";
+      default: return "פרטי הקשר נבדקו";
     }
   };
   const active = FILTER_KEYS

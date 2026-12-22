@@ -80,7 +80,7 @@ function ArticleCard({ article }: { article: Article }) {
           </span>
         )}
 
-        <span className="mt-auto flex items-center gap-2 pt-2 text-2xs text-ink-400">
+        <span className="mt-auto flex items-center gap-2 pt-2 text-2xs text-ink-500">
           {article.publishedAt && (
             <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
           )}

@@ -23,7 +23,7 @@ export type Role = (typeof ROLES)[number];
  *    אישור על שינוי שלא התרחש.
  */
 export async function updateUserRole(userId: string, role: string) {
-  const me = await requireStaff();
+  const me = await requireStaff("admin");
 
   if (!ROLES.includes(role as Role)) return { ok: false, error: "תפקיד לא מוכר." };
   if (userId === me.id && role !== me.role) {
@@ -55,7 +55,7 @@ export async function updateUserRole(userId: string, role: string) {
  * profiles נמחקת אוטומטית בעקבותיה (FK עם on delete cascade).
  */
 export async function deleteUserAccount(userId: string) {
-  const me = await requireStaff();
+  const me = await requireStaff("admin");
   if (userId === me.id) {
     return { ok: false, error: "אי אפשר למחוק את החשבון שאיתו אתם מחוברים." };
   }

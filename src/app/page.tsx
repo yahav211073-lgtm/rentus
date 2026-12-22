@@ -21,6 +21,7 @@ import { searchBusinesses } from "@/lib/repo/search";
 import { seedBusinesses } from "@/data/seed";
 import { formatNumber, jsonLd } from "@/lib/utils";
 import type { BusinessCard } from "@/types/domain";
+import { OPERATOR } from "@/lib/legal";
 
 /**
  * עמוד הבית — מסך של מרקטפלייס, לא דף שיווקי.
@@ -100,8 +101,8 @@ export default async function HomePage() {
         <div className="mt-7 space-y-3 lg:mt-12 lg:space-y-8">
           {recommended.length > 0 && (
             <section aria-labelledby="recommended">
-              <SectionHeader id="recommended" title="חברות מומלצות" href="/search" linkLabel="לכל החברות" />
-              <CompanyCarousel id="recommended" businesses={recommended} ariaLabel="חברות מומלצות" />
+              <SectionHeader id="recommended" title="חברות להכיר" href="/search" linkLabel="לכל החברות" />
+              <CompanyCarousel id="recommended" businesses={recommended} ariaLabel="חברות להכיר" />
             </section>
           )}
           {allBusinesses.length > 0 && (
@@ -161,7 +162,8 @@ function JsonLd({ brandName }: { brandName: string }) {
         "@id": `${env.siteUrl}/#organization`,
         name: brandName,
         url: env.siteUrl,
-        description: `${brandName} — מדריך ההשכרות המוביל בישראל`,
+        legalName: OPERATOR.name,
+        description: `${brandName} — מדריך חברות להשכרה בישראל`,
         areaServed: { "@type": "Country", name: "ישראל" },
       },
       {

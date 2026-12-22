@@ -51,7 +51,7 @@ export function HoursFieldset({ name = "hours" }: { name?: string }) {
       <legend className="px-1.5 text-xs font-bold text-ink-600">שעות פעילות</legend>
 
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-2xs text-ink-400">
+        <p className="text-2xs text-ink-500">
           סמנו את הימים שבהם אתם פתוחים. יום שלא סומן יוצג כ״סגור״.
         </p>
         <button
@@ -77,7 +77,7 @@ export function HoursFieldset({ name = "hours" }: { name?: string }) {
             </label>
 
             {r.isClosed ? (
-              <span className="text-xs text-ink-400">סגור</span>
+              <span className="text-xs text-ink-500">סגור</span>
             ) : (
               <span className="flex items-center gap-1.5">
                 <input
@@ -87,7 +87,7 @@ export function HoursFieldset({ name = "hours" }: { name?: string }) {
                   onChange={(e) => update(r.dayOfWeek, { opensAt: e.target.value })}
                   className="h-9 rounded-xs border border-ink-200 px-2 text-sm outline-none focus:border-brand-400"
                 />
-                <span className="text-xs text-ink-400">עד</span>
+                <span className="text-xs text-ink-500">עד</span>
                 <input
                   type="time"
                   value={r.closesAt}

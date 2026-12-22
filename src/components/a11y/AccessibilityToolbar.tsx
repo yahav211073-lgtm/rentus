@@ -293,7 +293,7 @@ export function AccessibilityToolbar() {
                 איפוס כל ההגדרות
               </button>
 
-              <p className="text-center text-2xs leading-relaxed text-ink-400">
+              <p className="text-center text-2xs leading-relaxed text-ink-500">
                 האתר עומד בתקן WCAG 2.2 ברמה AA.{" "}
                 <a href="/accessibility" className="font-semibold text-brand-600 underline">
                   להצהרת הנגישות המלאה
@@ -369,7 +369,7 @@ function ReadingGuide() {
 function Group({ label, icon, children }: { label: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2 flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wide text-ink-400">
+      <legend className="mb-2 flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wide text-ink-500">
         {icon}
         {label}
       </legend>
@@ -431,12 +431,12 @@ function SwitchRow({
       onClick={() => onChange(!checked)}
       className="flex w-full items-center gap-3 rounded-xs border border-ink-200 px-3 py-2.5 text-start transition-colors hover:border-brand-300 hover:bg-brand-50"
     >
-      <span className={cn("shrink-0 transition-colors", checked ? "text-brand-700" : "text-ink-400")}>
+      <span className={cn("shrink-0 transition-colors", checked ? "text-brand-700" : "text-ink-500")}>
         {icon}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-semibold text-ink-800">{label}</span>
-        {hint && <span className="block text-2xs text-ink-400">{hint}</span>}
+        {hint && <span className="block text-2xs text-ink-500">{hint}</span>}
       </span>
       <span
         className={cn(

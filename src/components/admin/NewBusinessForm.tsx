@@ -110,7 +110,7 @@ export function NewBusinessForm({
         </label>
         <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold text-ink-700">
           <input type="checkbox" name="isVerified" className="h-4 w-4 accent-brand-700" />
-          חברה מאומתת
+          פרטי הקשר נבדקו
           <span className="text-2xs font-normal text-ink-400">(תג אמון — לא חובה)</span>
         </label>
       </fieldset>

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
-import { getVisitorHash, peekVisitorHash } from "@/lib/visitor";
+import { getVisitorHash } from "@/lib/visitor";
 import { CONSENT_COOKIE, parseConsent } from "@/lib/analytics/consent-shared";
 
 /**
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     /* עוגיית מבקר חדשה נוצרת רק אחרי הסכמה למדידה. בלי הסכמה עדיין
        סופרים חשיפה/קליק (נדרש לדוחות המפרסם), אבל בלי מזהה קבוע. */
     const consent = parseConsent((await cookies()).get(CONSENT_COOKIE)?.value);
-    const visitorHash = consent === "granted" ? await getVisitorHash() : await peekVisitorHash();
+    const visitorHash = consent === "granted" ? await getVisitorHash() : null;
     const ua = request.headers.get("user-agent") ?? "";
     const device = /Mobile|Android|iPhone/i.test(ua)
       ? "mobile"

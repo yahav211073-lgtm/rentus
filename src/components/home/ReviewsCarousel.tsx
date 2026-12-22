@@ -113,7 +113,7 @@ function ReviewCard({ review: r }: { review: Testimonial }) {
         <span className="min-w-0 text-end">
           <span className="block truncate text-base font-bold text-ink-900">{r.authorName}</span>
           {r.authorRole && (
-            <span className="mt-0.5 block truncate text-xs text-ink-400">{r.authorRole}</span>
+            <span className="mt-0.5 block truncate text-xs text-ink-500">{r.authorRole}</span>
           )}
         </span>
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-700 text-sm font-bold text-white">
@@ -123,7 +123,7 @@ function ReviewCard({ review: r }: { review: Testimonial }) {
 
       <div className="mt-3 flex items-center justify-between gap-2">
         {r.rating != null && <Stars value={r.rating} />}
-        {r.createdAt && <span className="text-xs text-ink-400">{timeAgo(r.createdAt)}</span>}
+        {r.createdAt && <span className="text-xs text-ink-500">{timeAgo(r.createdAt)}</span>}
       </div>
 
       <p className="mt-3 line-clamp-4 flex-1 border-t border-ink-100 pt-3 text-sm leading-relaxed text-ink-600">

@@ -146,7 +146,7 @@ async function notifyOwner(
 }
 
 export async function approveBusiness(businessId: string) {
-  await requireStaff();
+  await requireStaff("businesses.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -171,7 +171,7 @@ export async function approveBusiness(businessId: string) {
 }
 
 export async function rejectBusiness(businessId: string, reason: string) {
-  await requireStaff();
+  await requireStaff("businesses.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -198,7 +198,7 @@ export async function rejectBusiness(businessId: string, reason: string) {
 }
 
 export async function setBusinessArchived(businessId: string, archived: boolean) {
-  await requireStaff();
+  await requireStaff("businesses.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -240,7 +240,7 @@ export interface BusinessAdminUpdate {
 }
 
 export async function updateBusinessAdmin(businessId: string, update: BusinessAdminUpdate) {
-  await requireStaff();
+  await requireStaff("businesses.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -299,7 +299,7 @@ export async function updateBusinessAdmin(businessId: string, update: BusinessAd
  * "פורסם" ובלי owner_id; כשבעל העסק יפתח חשבון, מקשרים אותו ידנית.
  */
 export async function createBusinessAdmin(formData: FormData) {
-  await requireStaff();
+  await requireStaff("businesses.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -397,7 +397,7 @@ export async function createBusinessAdmin(formData: FormData) {
  * admin client אחרי requireStaff().
  */
 export async function setBusinessFeatured(businessId: string, featured: boolean) {
-  await requireStaff();
+  await requireStaff("businesses.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -423,7 +423,7 @@ export async function setBusinessFeatured(businessId: string, featured: boolean)
  * להדביק על פרופיל ריק הוא תג חסר ערך.
  */
 export async function setBusinessVerified(businessId: string, verified: boolean) {
-  await requireStaff();
+  await requireStaff("businesses.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -461,7 +461,7 @@ export async function setBusinessVerified(businessId: string, verified: boolean)
  * הטופס לעבור ל-FormData בשביל שדה אחד.
  */
 export async function updateBusinessLogo(businessId: string, formData: FormData) {
-  await requireStaff();
+  await requireStaff("businesses.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -504,7 +504,7 @@ export async function updateBusinessLogo(businessId: string, formData: FormData)
  * זו אותה הפרדה שחסרה ב-deleteUserAccount ותוקנה שם.
  */
 export async function deleteBusinessAdmin(businessId: string, confirmName: string) {
-  const me = await requireStaff();
+  const me = await requireStaff("businesses.manage");
   if (me.role !== "admin") {
     return { ok: false as const, error: "מחיקת עסק שמורה למנהל ראשי בלבד." };
   }

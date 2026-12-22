@@ -18,7 +18,7 @@ function refresh() {
 }
 
 export async function moderateTestimonial(id: string, status: "approved" | "rejected" | "pending") {
-  const staff = await requireStaff();
+  const staff = await requireStaff("content.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -33,7 +33,7 @@ export async function moderateTestimonial(id: string, status: "approved" | "reje
 
 /** הסתרה זמנית בלי לשנות את תוצאת המודרציה. */
 export async function toggleTestimonialActive(id: string, isActive: boolean) {
-  await requireStaff();
+  await requireStaff("content.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -43,7 +43,7 @@ export async function toggleTestimonialActive(id: string, isActive: boolean) {
 }
 
 export async function deleteTestimonial(id: string) {
-  await requireStaff();
+  await requireStaff("content.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 

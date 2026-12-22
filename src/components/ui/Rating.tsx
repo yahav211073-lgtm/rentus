@@ -91,7 +91,7 @@ export function Rating({
         </span>
       )}
       {count != null && (
-        <span className={cn("text-ink-400 tabular-nums", s.text)}>
+        <span className={cn("text-ink-500 tabular-nums", s.text)}>
           ({formatCompact(count)})
         </span>
       )}

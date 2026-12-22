@@ -63,7 +63,7 @@ export function Newsletter() {
                   ניוזלטר
                 </span>
                 <h2 className="mb-3 font-display text-3xl text-white sm:text-4xl">
-                  החברות הכי מומלצות, פעם בשבוע
+                  חדשות ומדריכים על השכרת ציוד
                 </h2>
                 <p className="max-w-lg text-md leading-relaxed text-white/65">
                   מדריך אחד, שלוש חברות נבחרות ומבצע אחד שכדאי להכיר.

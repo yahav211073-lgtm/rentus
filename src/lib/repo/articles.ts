@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { NEWS_CATEGORY, NEWS_IMPORTED_KEY } from "@/lib/news";
+import { licensedImage } from "@/lib/licensed-images";
 import { starterNews } from "@/data/news";
 import type { Article } from "@/types/domain";
 
@@ -29,6 +30,20 @@ const SELECT = `
   author:profiles(full_name)
 `;
 
+/**
+ * תיקוני תצוגה לתוכן שכבר שמור במסד (LEGAL-AUDIT.md):
+ * שאריות של סימוני מקור שהודבקו מכלי כתיבה, וקביעה משפטית על תדרי
+ * קשר שלא נמצא לה מקור ישראלי רשמי. אחרי עריכה בניהול אין להם השפעה.
+ */
+function cleanCopy(text: string): string {
+  return text
+    .replace(/([.!?])[ \t]+(?:Genie|gov\.il)(?=\s*(?:\n|$))/g, "$1")
+    .replace(
+      "שבישראל ובאירופה מותר להפעיל ללא רישיון תדר. ההספק שלהם מוגבל לחצי וואט, ולכן",
+      "שנמכרים לשימוש בלי רישיון תדר. ודאו עם הספק שהדגם מותר לשימוש בישראל. ההספק שלהם נמוך, ולכן",
+    );
+}
+
 function toParagraphs(content: unknown): string[] {
   if (Array.isArray(content)) return content.map((p) => String(p)).filter(Boolean);
   if (typeof content === "string") return content.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -41,8 +56,8 @@ function mapArticle(row: Row): Article {
     slug: row.slug,
     title: row.title,
     excerpt: row.excerpt,
-    content: toParagraphs(row.content),
-    coverUrl: row.cover_url,
+    content: toParagraphs(row.content).map(cleanCopy),
+    coverUrl: licensedImage(row.cover_url),
     coverAlt: row.cover_alt ?? row.title,
     categoryName: row.category?.name ?? null,
     isNews: row.category?.slug === NEWS_CATEGORY.slug,

@@ -134,7 +134,7 @@ export function FilterBottomSheet({
         <FilterGroup title="מאפיינים">
           <div className="flex flex-wrap gap-2">
             <Chip active={get("verified") === "1"} onClick={() => toggle("verified", "1")}>
-              <BadgeCheck className="h-4 w-4" aria-hidden="true" />חברות מאומתות
+              <BadgeCheck className="h-4 w-4" aria-hidden="true" />פרטי קשר נבדקו
             </Chip>
             {seedTags.map((t) => (
               <Chip key={t.slug} active={list("tags").includes(t.slug)} onClick={() => toggleList("tags", t.slug)}>{t.name}</Chip>

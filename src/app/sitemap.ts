@@ -1,84 +1,69 @@
 import type { MetadataRoute } from "next";
-import { seedArticles, seedBusinesses, seedCategories, seedCities } from "@/data/seed";
-import { getNews } from "@/lib/repo/articles";
-import { env } from "@/lib/env";
+import { env, isSupabaseConfigured } from "@/lib/env";
+import { getArticles, getNews } from "@/lib/repo/articles";
+import { getCategoriesWithCounts } from "@/lib/repo/categories";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 
 /**
  * מפת אתר.
  *
- * priority ו-changeFrequency נקבעים לפי הערך האמיתי של העמוד ולא
- * "1.0 לכל דבר" — סימון אחיד פשוט מתעלמים ממנו.
+ * כל הכתובות נקראות מהמסד. בעבר הן נבנו מנתוני ההדגמה (seed.ts),
+ * ורוב הכתובות שנשלחו לגוגל החזירו 404.
  *
- * מה שלא נכנס לכאן במכוון:
- *   · /search על כל צירופי המסננים — תוכן דק, וממילא noindex
- *   · עמודי אדמין ולוח בקרה של עסק
- *   · עסקים שאינם published
- *
- * כשמספר העסקים יעבור 50,000 (המגבלה של גוגל לקובץ יחיד) צריך
- * לפצל לאינדקס מפות אתר. הפיצול הטבעי הוא לפי קטגוריה ראשית.
+ * מה שלא נכנס לכאן במכוון: ‎/search‎ (noindex), ניהול, אזור אישי,
+ * ועסקים שאינם published.
  */
 export const revalidate = 3600;
 
+const STATIC: [path: string, frequency: "daily" | "weekly" | "monthly" | "yearly", priority: number][] = [
+  ["", "daily", 1],
+  ["/categories", "weekly", 0.9],
+  ["/blog", "daily", 0.8],
+  ["/pricing", "monthly", 0.7],
+  ["/news", "weekly", 0.5],
+  ["/business/register", "monthly", 0.5],
+  ["/about", "yearly", 0.4],
+  ["/faq", "monthly", 0.4],
+  ["/contact", "yearly", 0.4],
+  ["/accessibility", "yearly", 0.3],
+  ["/terms", "yearly", 0.2],
+  ["/privacy", "yearly", 0.2],
+  ["/review-policy", "yearly", 0.2],
+];
+
+async function getPublishedBusinesses(): Promise<{ slug: string; updated_at: string | null }[]> {
+  const supabase = isSupabaseConfigured ? createSupabasePublicClient() : null;
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from("businesses").select("slug, updated_at").eq("status", "published").limit(5000);
+  return data ?? [];
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = env.siteUrl;
-  const now = new Date();
+  const [categories, businesses, articles, news] = await Promise.all([
+    getCategoriesWithCounts(), getPublishedBusinesses(), getArticles(1000), getNews(),
+  ]);
+  const at = (path: string) => `${env.siteUrl}${path}`;
+  const date = (iso?: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? new Date(iso) : undefined);
 
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: base,                    lastModified: now, changeFrequency: "daily",   priority: 1 },
-    { url: `${base}/categories`,    lastModified: now, changeFrequency: "weekly",  priority: 0.9 },
-    { url: `${base}/blog`,          lastModified: now, changeFrequency: "daily",   priority: 0.8 },
-    { url: `${base}/pricing`,       lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${base}/news`,          lastModified: now, changeFrequency: "weekly",  priority: 0.5 },
-    { url: `${base}/about`,         lastModified: now, changeFrequency: "yearly",  priority: 0.4 },
-    { url: `${base}/accessibility`, lastModified: now, changeFrequency: "yearly",  priority: 0.3 },
-    { url: `${base}/terms`,         lastModified: now, changeFrequency: "yearly",  priority: 0.2 },
-    { url: `${base}/privacy`,       lastModified: now, changeFrequency: "yearly",  priority: 0.2 },
-  ];
-
-  // קטגוריות ראשיות ותתי-קטגוריות
-  const categories: MetadataRoute.Sitemap = seedCategories
-    .flatMap((c) => [c, ...(c.children ?? [])])
-    .map((c) => ({
-      url: `${base}/category/${c.slug}`,
-      lastModified: now,
+  return [
+    ...STATIC.map(([path, changeFrequency, priority]) => ({ url: at(path), changeFrequency, priority })),
+    ...categories.flatMap((c) => [c, ...(c.children ?? [])]).map((c) => ({
+      url: at(`/category/${encodeURIComponent(c.slug)}`),
       changeFrequency: "weekly" as const,
-      // קטגוריית-על שווה יותר מתת-קטגוריה
       priority: c.parentId ? 0.6 : 0.8,
-    }));
-
-  // צירופי קטגוריה × עיר פופולרית — עמודי הנחיתה החזקים באינדקס עסקים
-  const cityLandings: MetadataRoute.Sitemap = seedCities
-    .filter((city) => city.isPopular)
-    .flatMap((city) =>
-      seedCategories.slice(0, 8).map((cat) => ({
-        url: `${base}/category/${cat.slug}/${city.slug}`,
-        lastModified: now,
-        changeFrequency: "weekly" as const,
-        priority: 0.7,
-      })),
-    );
-
-  const businesses: MetadataRoute.Sitemap = seedBusinesses.map((b) => ({
-    url: `${base}/business/${b.slug}`,
-    lastModified: now,
-    changeFrequency: "weekly" as const,
-    // עסק מדורג היטב עם הרבה ביקורות ראוי לתדירות סריקה גבוהה יותר
-    priority: b.reviewCount > 300 ? 0.8 : 0.6,
-  }));
-
-  const articles: MetadataRoute.Sitemap = seedArticles.map((a) => ({
-    url: `${base}/blog/${a.slug}`,
-    lastModified: a.publishedAt ? new Date(a.publishedAt) : now,
-    changeFrequency: "monthly" as const,
-    priority: 0.5,
-  }));
-
-  const news: MetadataRoute.Sitemap = (await getNews()).map((n) => ({
-    url: `${base}/news/${encodeURIComponent(n.slug)}`,
-    lastModified: n.publishedAt ? new Date(n.publishedAt) : now,
-    changeFrequency: "yearly" as const,
-    priority: 0.5,
-  }));
-
-  return [...staticPages, ...categories, ...cityLandings, ...businesses, ...articles, ...news];
+    })),
+    ...businesses.map((b) => ({
+      url: at(`/business/${encodeURIComponent(b.slug)}`),
+      lastModified: date(b.updated_at), changeFrequency: "weekly" as const, priority: 0.6,
+    })),
+    ...articles.map((a) => ({
+      url: at(`/blog/${encodeURIComponent(a.slug)}`),
+      lastModified: date(a.publishedAt), changeFrequency: "monthly" as const, priority: 0.5,
+    })),
+    ...news.map((n) => ({
+      url: at(`/news/${encodeURIComponent(n.slug)}`),
+      lastModified: date(n.publishedAt), changeFrequency: "yearly" as const, priority: 0.5,
+    })),
+  ];
 }

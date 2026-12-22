@@ -1,6 +1,6 @@
 /**
  * חדשות ההשכרה נשמרות בטבלת articles תחת קטגוריית "חדשות הענף", כך
- * שאין צורך בטבלה נפרדת. המקור נשמר כפסקה האחרונה בגוף, בתבנית קבועה.
+ * שאין צורך בטבלה נפרדת. כל מקור נשמר כפסקה בסוף הגוף, בתבנית קבועה.
  */
 export const NEWS_CATEGORY = { slug: "hadashot", name: "חדשות הענף", sort_order: 40 };
 /** קיים = כתבות הפתיחה הועברו למסד, ומעכשיו רק הוא קובע מה מוצג. */
@@ -10,11 +10,14 @@ export interface NewsSource { name: string; url: string }
 
 const SOURCE = /^מקור: (.+?) \| (https?:\/\/\S+)$/;
 
-export function splitSource(content: string[] = []): { body: string[]; source: NewsSource | null } {
-  const match = content.at(-1)?.match(SOURCE);
-  return match
-    ? { body: content.slice(0, -1), source: { name: match[1], url: match[2] } }
-    : { body: content, source: null };
+/** מפריד את שורות המקור שבסוף הגוף. `source` הוא הראשי, הראשון ברשימה. */
+export function splitSource(content: string[] = []): { body: string[]; source: NewsSource | null; sources: NewsSource[] } {
+  const sources: NewsSource[] = [];
+  let end = content.length;
+  for (let match; end > 0 && (match = content[end - 1].match(SOURCE)); end--) {
+    sources.unshift({ name: match[1], url: match[2] });
+  }
+  return { body: content.slice(0, end), source: sources[0] ?? null, sources };
 }
 
 export const sourceLine = (s: NewsSource) => `מקור: ${s.name.replace(/[|\n]/g, " ").trim()} | ${s.url}`;

@@ -119,7 +119,7 @@ export function CategoryCarousel({ items }: { items: CarouselCategory[] }) {
         >
           <ArrowRight className="h-5 w-5" />
         </button>
-        <span className="text-xs font-semibold text-ink-400 tabular-nums">
+        <span className="text-xs font-semibold text-ink-500 tabular-nums">
           {start + 1} / {items.length}
         </span>
         <button

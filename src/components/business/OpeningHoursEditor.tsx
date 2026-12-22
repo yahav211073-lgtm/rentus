@@ -86,7 +86,7 @@ export function OpeningHoursEditor({ businessId, hours }: { businessId: string; 
                 className="h-9 rounded-xs border border-ink-200 px-2 text-sm outline-none focus:border-brand-400"
                 aria-label={`שעת פתיחה, ${DAYS[row.dayOfWeek]}`}
               />
-              <span className="text-ink-400">–</span>
+              <span className="text-ink-500">–</span>
               <input
                 type="time"
                 value={row.closesAt}
@@ -102,7 +102,7 @@ export function OpeningHoursEditor({ businessId, hours }: { businessId: string; 
       <div className="flex flex-wrap items-center gap-3 pt-2">
         <Button type="submit" variant="secondary" size="sm" loading={pending}>שמירת שעות</Button>
         {saved && (
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-success-500">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-success-700">
             <CheckCircle2 className="h-4 w-4" /> נשמר
           </span>
         )}

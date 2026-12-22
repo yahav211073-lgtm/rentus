@@ -20,7 +20,7 @@ interface InteriorHeroProps {
  * שכבת כחול כהה מתחת לטקסט שומרת על ניגודיות AA בכל תמונה.
  */
 export function InteriorHero({
-  title, description, imageUrl = "/images/hero-stage.jpg", eyebrow, action, compact = false,
+  title, description, imageUrl = "/images/hero-rental.webp", eyebrow, action, compact = false,
 }: InteriorHeroProps) {
   return (
     /* רצועה נייבי שממשיכה את הסרגל העליון בלי תפר, והתוכן נכנס מתחתיה

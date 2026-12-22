@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { seedCategories } from "@/data/seed";
+import { licensedImage } from "@/lib/licensed-images";
 import type { Category } from "@/types/domain";
 
 /**
@@ -50,7 +51,7 @@ export const getCategoriesWithCounts = cache(async (): Promise<Category[]> => {
     name: c.name,
     description: c.description,
     icon: c.icon,
-    imageUrl: c.image_url,
+    imageUrl: licensedImage(c.image_url),
     accentColor: c.accent_color,
     isFeatured: c.is_featured,
     businessCount: count,

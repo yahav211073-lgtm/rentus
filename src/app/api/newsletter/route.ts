@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { getVisitorHash } from "@/lib/visitor";
+import { getSourceKey, getVisitorHash } from "@/lib/visitor";
 import { isSupabaseConfigured } from "@/lib/env";
 
 /**
@@ -43,7 +43,11 @@ export async function POST(request: Request) {
   }
 
   const visitor = await getVisitorHash();
-  const allowed = await checkRateLimit(`newsletter:${visitor}`, { max: 5, windowMinutes: 60 });
+  const [visitorOk, sourceOk] = await Promise.all([
+    checkRateLimit(`newsletter:${visitor}`, { max: 5, windowMinutes: 60 }),
+    checkRateLimit(`newsletter:s:${await getSourceKey()}`, { max: 20, windowMinutes: 60 }),
+  ]);
+  const allowed = visitorOk && sourceOk;
   if (!allowed) {
     return NextResponse.json(
       { error: "יותר מדי בקשות. נסו שוב בעוד שעה." },

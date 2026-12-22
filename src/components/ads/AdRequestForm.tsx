@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, Megaphone, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { FormNotice } from "@/components/legal/FormNotice";
 
 /**
  * בקשה לפרסם באתר.
@@ -68,14 +69,10 @@ export function AdRequestForm({ defaultPlacement, initiallyOpen = false }: { def
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        /* businessName ו-placement אינם שדות בטבלת leads. קודם הם
-           נשלחו כמפתחות עצמאיים ו-zod פשוט השמיט אותם בשקט — כלומר
-           המנהל קיבל פנייה בלי לדעת על איזה מיקום מדובר. עכשיו הם
-           נכנסים ל-subject ול-message, שני שדות אמיתיים שנשמרים. */
         body: JSON.stringify({
           kind: "ad_request",
-          subject: [form.get("businessName"), form.get("placement")]
-            .filter(Boolean).join(" · ") || "בקשה לפרסום באתר",
+          businessName: form.get("businessName") || undefined,
+          placement: form.get("placement") || undefined,
           name: form.get("name"),
           phone: form.get("phone"),
           email: form.get("email") || undefined,
@@ -144,6 +141,8 @@ export function AdRequestForm({ defaultPlacement, initiallyOpen = false }: { def
       {error && (
         <p role="alert" className="rounded-[0.95rem] bg-danger-50 px-3.5 py-2.5 text-sm font-semibold text-danger-700">{error}</p>
       )}
+
+      <FormNotice purpose="לטפל בבקשה" />
 
       <div className="flex flex-wrap gap-2.5 pt-1">
         <Button

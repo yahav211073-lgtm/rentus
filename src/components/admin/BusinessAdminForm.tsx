@@ -228,10 +228,10 @@ export function BusinessAdminForm({
         <div className="mt-4 flex flex-wrap gap-5">
           <Checkbox name="isFeatured" label="מומלץ" defaultChecked={business.isFeatured} />
           <Checkbox name="isSponsored" label="ממומן" defaultChecked={business.isSponsored} />
-          <Checkbox name="isVerified" label="מאומת" defaultChecked={business.isVerified} />
+          <Checkbox name="isVerified" label="פרטי הקשר נבדקו" defaultChecked={business.isVerified} />
         </div>
         <p className="mt-3 text-2xs leading-relaxed text-ink-500">
-          &quot;פורסם&quot; קובע אם החברה מופיעה באתר. &quot;מאומת&quot; הוא תג אמון בלבד —
+          &quot;פורסם&quot; קובע אם החברה מופיעה באתר. &quot;פרטי הקשר נבדקו&quot; הוא תג אמון בלבד —
           חברה מפורסמת מופיעה גם בלעדיו.
         </p>
       </section>

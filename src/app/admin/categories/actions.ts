@@ -60,7 +60,7 @@ async function validateParent(
 }
 
 export async function createCategory(formData: FormData) {
-  await requireStaff();
+  await requireStaff("taxonomy.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -89,7 +89,7 @@ export async function createCategory(formData: FormData) {
 
 /** שינוי שם ותמונה לקטגוריה קיימת. */
 export async function updateCategory(id: string, formData: FormData) {
-  await requireStaff();
+  await requireStaff("taxonomy.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -123,7 +123,7 @@ export async function updateCategory(id: string, formData: FormData) {
 }
 
 export async function toggleCategoryActive(id: string, isActive: boolean) {
-  await requireStaff();
+  await requireStaff("taxonomy.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -133,7 +133,7 @@ export async function toggleCategoryActive(id: string, isActive: boolean) {
 }
 
 export async function deleteCategory(id: string) {
-  await requireStaff();
+  await requireStaff("taxonomy.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -170,7 +170,7 @@ export async function deleteCategory(id: string) {
 }
 
 export async function createCity(formData: FormData) {
-  await requireStaff();
+  await requireStaff("taxonomy.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -187,7 +187,7 @@ export async function createCity(formData: FormData) {
 }
 
 export async function deleteCity(id: string) {
-  await requireStaff();
+  await requireStaff("taxonomy.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 

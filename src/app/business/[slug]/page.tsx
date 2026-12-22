@@ -31,6 +31,7 @@ import { decodeParam, formatNumber, toWhatsAppNumber, wazeLink, jsonLd } from "@
 import { BusinessMap } from "@/components/business/BusinessMapLazy";
 import { BottomInset } from "@/components/layout/BottomInset";
 import { TrackEvent } from "@/components/analytics/TrackEvent";
+import { VERIFIED_EXPLANATION, VERIFIED_LABEL } from "@/lib/legal";
 
 /**
  * עמוד פרופיל עסק.
@@ -117,7 +118,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         {/* --- פירורי לחם --- */}
         <nav aria-label="פירורי לחם" className="hidden py-4 lg:block">
-          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-ink-400">
+          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
             <li><Link href="/" className="transition-colors hover:text-brand-600">דף הבית</Link></li>
             <li aria-hidden="true">›</li>
             {b.primaryCategory && (
@@ -149,7 +150,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
               {b.isVerified && (
                 <span className="pointer-events-none absolute start-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-brand-800">
                   <BadgeCheck className="h-4 w-4 text-brand-600" aria-hidden="true" />
-                  חברה מאומתת
+                  {VERIFIED_LABEL}
                 </span>
               )}
             </div>
@@ -294,7 +295,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
                 <ContactRow icon={<MapPin className="h-4 w-4" />} label="כתובת">
                   <span className="font-semibold text-ink-700">{b.address}</span>
                   {b.addressNote && (
-                    <span className="mt-0.5 block text-xs font-normal text-ink-400">{b.addressNote}</span>
+                    <span className="mt-0.5 block text-xs font-normal text-ink-500">{b.addressNote}</span>
                   )}
                 </ContactRow>
               )}
@@ -336,11 +337,11 @@ export default async function BusinessPage({ params }: { params: Params }) {
                               ₪{formatNumber(s.price)}
                             </span>
                             {s.priceUnit && (
-                              <span className="text-2xs text-ink-400">{s.priceUnit}</span>
+                              <span className="text-2xs text-ink-500">{s.priceUnit}</span>
                             )}
                           </>
                         ) : (
-                          <span className="text-sm text-ink-400">{s.priceUnit ?? "לפי הצעה"}</span>
+                          <span className="text-sm text-ink-500">{s.priceUnit ?? "לפי הצעה"}</span>
                         )}
                       </div>
                     </li>
@@ -443,6 +444,12 @@ export default async function BusinessPage({ params }: { params: Params }) {
           </section>
         )}
 
+        <p className="mt-9 text-xs leading-relaxed text-ink-600 lg:mt-12">
+          פרטי החברה, המחירים והתמונות נמסרו על ידי החברה ובאחריותה. {b.isVerified && VERIFIED_EXPLANATION}{" "}
+          מצאתם טעות או תוכן שמפר זכויות?{" "}
+          <Link href="/contact?subject=content" className="font-bold text-brand-700 underline underline-offset-2">דווחו לנו</Link>.
+        </p>
+
         <div className="mt-6 lg:mt-10"><OwnerCta /></div>
       </div>
 
@@ -514,7 +521,7 @@ function buildStats(b: Business): { Icon: Icon; value: string; label: string }[]
     stats.push({
       Icon: BadgeCheck,
       value: formatNumber(b.reviewCount),
-      label: b.reviewCount === 1 ? "ביקורת מאומתת" : "ביקורות מאומתות",
+      label: b.reviewCount === 1 ? "ביקורת" : "ביקורות",
     });
   }
   if (b.foundedYear) {
@@ -606,7 +613,7 @@ function ContactRow({
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-2xs text-ink-400">{label}</span>
+        <span className="block text-2xs text-ink-500">{label}</span>
         {children}
       </span>
     </li>

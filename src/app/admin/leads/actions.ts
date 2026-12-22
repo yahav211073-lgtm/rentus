@@ -14,7 +14,7 @@ import { STATUSES, type LeadStatus } from "@/lib/lead-status";
  */
   
 export async function updateLeadStatus(leadId: string, status: string) {
-  await requireStaff();
+  await requireStaff("leads.view");
   if (!STATUSES.includes(status as LeadStatus)) {
     return { ok: false, error: "סטטוס לא מוכר." };
   }
@@ -35,7 +35,7 @@ export async function updateLeadStatus(leadId: string, status: string) {
 }
 
 export async function updateLeadNote(leadId: string, note: string) {
-  await requireStaff();
+  await requireStaff("leads.view");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -49,7 +49,7 @@ export async function updateLeadNote(leadId: string, note: string) {
 }
 
 export async function deleteLead(leadId: string) {
-  await requireStaff();
+  await requireStaff("leads.view");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 

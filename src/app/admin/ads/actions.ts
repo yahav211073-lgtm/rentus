@@ -23,7 +23,7 @@ function refreshAdViews() {
 }
 
 export async function createBanner(formData: FormData) {
-  await requireStaff();
+  await requireStaff("ads.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -57,7 +57,7 @@ export async function createBanner(formData: FormData) {
 }
 
 export async function updateBanner(id: string, formData: FormData) {
-  await requireStaff();
+  await requireStaff("ads.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -90,7 +90,7 @@ export async function updateBanner(id: string, formData: FormData) {
 }
 
 export async function toggleBannerActive(id: string, isActive: boolean) {
-  await requireStaff();
+  await requireStaff("ads.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -107,7 +107,7 @@ export async function toggleBannerActive(id: string, isActive: boolean) {
 }
 
 export async function deleteBanner(id: string) {
-  await requireStaff();
+  await requireStaff("ads.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -117,7 +117,7 @@ export async function deleteBanner(id: string) {
 }
 
 export async function createPopup(formData: FormData) {
-  await requireStaff();
+  await requireStaff("ads.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -150,7 +150,7 @@ export async function createPopup(formData: FormData) {
 }
 
 export async function togglePopupActive(id: string, isActive: boolean) {
-  await requireStaff();
+  await requireStaff("ads.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -160,7 +160,7 @@ export async function togglePopupActive(id: string, isActive: boolean) {
 }
 
 export async function deletePopup(id: string) {
-  await requireStaff();
+  await requireStaff("ads.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 

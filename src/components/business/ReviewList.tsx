@@ -38,7 +38,7 @@ export function ReviewList({ reviews, businessName, ratingAvg, reviewCount }: Pr
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-lg text-ink-900">
           מה הלקוחות אומרים
-          {reviewCount > 0 && <span className="ms-2 text-ink-400">({reviewCount})</span>}
+          {reviewCount > 0 && <span className="ms-2 text-ink-500">({reviewCount})</span>}
         </h2>
         <ButtonLink href="#write-review" variant="secondary" size="sm">
           כתיבת ביקורת
@@ -65,7 +65,7 @@ export function ReviewList({ reviews, businessName, ratingAvg, reviewCount }: Pr
               {ratingAvg.toFixed(1)}
             </p>
             <Rating value={ratingAvg} size="md" showValue={false} variant="stars" className="mt-2.5 justify-center" />
-            <p className="mt-2 text-xs text-ink-400">
+            <p className="mt-2 text-xs text-ink-500">
               {reviewCount === 1 ? "ביקורת אחת" : `${reviewCount} ביקורות`}
             </p>
 
@@ -81,7 +81,7 @@ export function ReviewList({ reviews, businessName, ratingAvg, reviewCount }: Pr
                       style={{ width: `${pct}%` }}
                     />
                   </span>
-                  <span className="w-5 shrink-0 text-end text-xs tabular-nums text-ink-400">
+                  <span className="w-5 shrink-0 text-end text-xs tabular-nums text-ink-500">
                     {count}
                   </span>
                 </li>
@@ -97,7 +97,7 @@ export function ReviewList({ reviews, businessName, ratingAvg, reviewCount }: Pr
                   <header className="mb-2.5 flex items-start gap-3">
                     <span
                       aria-hidden="true"
-                      className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-100 text-ink-400"
+                      className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-100 text-ink-500"
                     >
                       <UserRound className="h-5 w-5" strokeWidth={1.8} />
                     </span>
@@ -105,7 +105,7 @@ export function ReviewList({ reviews, businessName, ratingAvg, reviewCount }: Pr
                       <p className="font-bold text-ink-800">{r.authorName}</p>
                       <div className="flex flex-wrap items-center gap-2">
                         <Rating value={r.rating} size="sm" showValue={false} variant="stars" />
-                        <time dateTime={r.createdAt} className="text-xs text-ink-400">
+                        <time dateTime={r.createdAt} className="text-xs text-ink-500">
                           {formatRelative(r.createdAt)}
                         </time>
                       </div>
@@ -130,7 +130,7 @@ export function ReviewList({ reviews, businessName, ratingAvg, reviewCount }: Pr
                   )}
 
                   {r.helpfulCount > 0 && (
-                    <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-ink-400">
+                    <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-ink-500">
                       <ThumbsUp className="h-3.5 w-3.5" />
                       {r.helpfulCount} מצאו את הביקורת מועילה
                     </p>

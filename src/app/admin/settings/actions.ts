@@ -22,7 +22,7 @@ function refresh() {
 }
 
 async function write(key: string, value: Record<string, unknown>) {
-  const user = await requireStaff();
+  const user = await requireStaff("settings.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false as const, error: "אין חיבור למסד הנתונים." };
 
@@ -50,9 +50,9 @@ export async function updateSetting(key: string, value: Record<string, unknown>)
  * במסד אבל היה תמונה שבורה בכל דפדפן אחר.
  */
 export async function updateBrandIdentity(formData: FormData) {
+  await requireStaff("settings.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
-  await requireStaff();
 
   const logo = await resolveImageField(formData, {
     fileKey: "logo", urlKey: "__none__", clearKey: "logoClear", folder: "brand",
@@ -86,7 +86,7 @@ export async function updateBrandIdentity(formData: FormData) {
  * ולהפוך לקישור שבור בפוטר.
  */
 export async function updateSocialLinks(formData: FormData) {
-  await requireStaff();
+  await requireStaff("settings.manage");
   const keys = ["facebook", "instagram", "linkedin", "tiktok", "youtube"];
   const value: Record<string, string> = {};
 

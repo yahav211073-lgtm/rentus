@@ -59,7 +59,7 @@ export default async function BlogIndexPage() {
                 </h2>
                 {a.excerpt && <p className="line-clamp-2 text-xs leading-relaxed text-ink-500 sm:text-sm">{a.excerpt}</p>}
                 {a.readingMin && (
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-xs text-ink-400">
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-xs text-ink-500">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     {a.readingMin} דקות קריאה
                   </span>

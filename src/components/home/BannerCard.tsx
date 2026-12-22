@@ -107,7 +107,7 @@ export function BannerCard({
           target={banner.href.startsWith("http") ? "_blank" : undefined}
           rel="noopener noreferrer sponsored"
           onClick={trackClick}
-          aria-label={`${banner.alt || banner.title} (מודעה ממומנת)`}
+          aria-label={`ממומן: ${banner.alt || banner.title}`}
           className="block h-full rounded-[1.25rem] transition-transform duration-200 active:scale-[0.99]"
         >
           {content}

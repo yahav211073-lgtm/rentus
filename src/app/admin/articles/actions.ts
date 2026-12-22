@@ -43,7 +43,7 @@ async function newsCategoryId(supabase: Admin): Promise<string | null> {
 
 /** מעביר את כתבות הפתיחה למסד. בטוח להרצה חוזרת: slug קיים לא נדרס. */
 export async function importStarterNews(): Promise<{ ok: boolean; error?: string }> {
-  const user = await requireStaff();
+  const user = await requireStaff("content.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
   const categoryId = await newsCategoryId(supabase);
@@ -123,7 +123,7 @@ async function buildPayload(supabase: Admin, formData: FormData) {
 }
 
 export async function createArticle(formData: FormData) {
-  await requireStaff();
+  await requireStaff("content.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -145,7 +145,7 @@ export async function createArticle(formData: FormData) {
 }
 
 export async function updateArticle(id: string, formData: FormData) {
-  await requireStaff();
+  await requireStaff("content.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -168,7 +168,7 @@ export async function updateArticle(id: string, formData: FormData) {
 }
 
 export async function setArticleStatus(id: string, status: "draft" | "published" | "archived") {
-  await requireStaff();
+  await requireStaff("content.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -187,7 +187,7 @@ export async function setArticleStatus(id: string, status: "draft" | "published"
 }
 
 export async function deleteArticle(id: string) {
-  await requireStaff();
+  await requireStaff("content.manage");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 

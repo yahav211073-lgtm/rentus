@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { getVisitorHash } from "@/lib/visitor";
+import { getSourceKey, getVisitorHash } from "@/lib/visitor";
 import { isSupabaseConfigured } from "@/lib/env";
 
 /**
@@ -36,6 +36,7 @@ const Schema = z.object({
   businessName: z.string().max(120).optional(),
   /** המיקום המבוקש באתר, כפי שנבחר בטופס */
   placement: z.string().max(120).optional(),
+  subject: z.string().max(200).optional(),
   message: z.string().max(2000).optional(),
   sourcePage: z.string().max(512).optional(),
   company: z.string().max(0).optional(),   // שדה דבש — חייב להיות ריק
@@ -57,10 +58,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const { kind, name, phone, email, businessName, placement, message, sourcePage } = parsed.data;
+  const { kind, name, phone, email, businessName, placement, subject: topic, message, sourcePage } = parsed.data;
 
   const visitor = await getVisitorHash();
-  const allowed = await checkRateLimit(`lead:v:${visitor}`, { max: 5, windowMinutes: 60 });
+  const [visitorOk, sourceOk] = await Promise.all([
+    checkRateLimit(`lead:v:${visitor}`, { max: 5, windowMinutes: 60 }),
+    checkRateLimit(`lead:s:${await getSourceKey()}`, { max: 20, windowMinutes: 60 }),
+  ]);
+  const allowed = visitorOk && sourceOk;
   if (!allowed) {
     return NextResponse.json(
       { error: "יותר מדי פניות. נסו שוב בעוד שעה." },
@@ -82,8 +87,8 @@ export async function POST(request: Request) {
      קריאה במבט אחד, בלי לפתוח כל שורה כדי להבין במה מדובר. */
   const subject =
     kind === "ad_request"
-      ? [businessName || name, placement].filter(Boolean).join(" — ")
-      : "פנייה כללית";
+      ? ([businessName, placement].filter(Boolean).join(" — ") || topic || name)
+      : (topic || "פנייה כללית");
 
   const { error } = await supabase.from("leads").insert({
     business_id: null,

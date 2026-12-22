@@ -54,7 +54,7 @@ export function Pagination({
       {list.map((p, i) => (
         <span key={p} className="flex items-center gap-1.5">
           {i > 0 && list[i - 1] !== p - 1 && (
-            <span className="px-1 text-ink-400" aria-hidden="true">…</span>
+            <span className="px-1 text-ink-500" aria-hidden="true">…</span>
           )}
           <Link
             href={href(p)}

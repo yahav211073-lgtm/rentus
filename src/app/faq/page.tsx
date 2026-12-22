@@ -96,7 +96,7 @@ export default async function FaqPage() {
         <div className="mt-8 flex flex-col items-center gap-3 rounded-xl bg-brand-900 px-6 py-8 text-center">
           <h2 className="text-xl text-white">לא מצאתם תשובה?</h2>
           <p className="max-w-[46ch] text-sm leading-relaxed text-white/75">
-            שלחו לנו הודעה ונחזור אליכם בדרך כלל תוך יום עסקים אחד.
+            שלחו לנו הודעה ונחזור אליכם.
           </p>
           <ButtonLink href="/contact" variant="accent" size="md" className="mt-1">
             לפנייה אלינו

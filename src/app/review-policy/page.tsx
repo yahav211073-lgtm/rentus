@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getBrandSettings } from "@/lib/repo/branding";
+import { LegalLink, LegalList, LegalPage, LegalSection } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = { title: "מדיניות ביקורות", alternates: { canonical: "/review-policy" } };
 
@@ -7,24 +8,29 @@ export default async function ReviewPolicyPage() {
   const brand = await getBrandSettings();
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-      <h1 className="mb-6 font-display text-3xl text-ink-900">מדיניות ביקורות</h1>
-      <div className="space-y-5 text-base leading-relaxed text-ink-600">
-        <p>הדירוגים והביקורות ב-{brand.name} הם הבסיס לאמון בין גולשים לעסקים, ולכן אנחנו נוקטים במדיניות מודרציה ברורה.</p>
-        <div>
-          <h2 className="mb-2 text-ink-900">איך זה עובד</h2>
-          <ul className="list-inside list-disc space-y-1.5">
-            <li>כל ביקורת חדשה עוברת בדיקה ידנית לפני שהיא מתפרסמת</li>
-            <li>ביקורת שנראית מזויפת, פוגענית או לא רלוונטית לא תאושר</li>
-            <li>בעל עסק רשאי להגיב לביקורת, אך לא לערוך או למחוק אותה</li>
-            <li>עסק לא יכול לשלם כדי להסיר ביקורת שלילית אמיתית</li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="mb-2 text-ink-900">דיווח על ביקורת</h2>
-          <p>אם אתם חושבים שביקורת מפרה את המדיניות הזו, ניתן לדווח עליה ואנחנו נבדוק אותה.</p>
-        </div>
-      </div>
-    </div>
+    <LegalPage title="מדיניות ביקורות">
+      <p>כך נכתבות, נבדקות ומוסרות ביקורות ב-{brand.name}.</p>
+      <LegalSection title="איך זה עובד">
+        <LegalList items={[
+          "רק מי שמחובר לחשבון יכול לכתוב ביקורת, וביקורת אחת לכל חברה.",
+          "כל ביקורת נבדקת לפני הפרסום. ביקורת שנראית מזויפת, פוגענית, מפרה פרטיות או לא רלוונטית לא תאושר.",
+          "איננו מאמתים שהכותב אכן שכר מהחברה. הביקורת היא דעתו של הכותב.",
+          "הדירוג הממוצע מחושב מהביקורות שאושרו בלבד.",
+          "חברה אינה יכולה לערוך או למחוק ביקורת, ואינה יכולה לשלם לנו כדי להסיר אותה.",
+        ]} />
+      </LegalSection>
+      <LegalSection title="מה אסור">
+        <p>
+          אסור לכתוב ביקורת על חברה שלכם או של מתחרה בלי לגלות זאת, לכתוב תמורת תשלום או הטבה, להתחזות לאדם אחר או לפרסם
+          פרטים אישיים, איומים או האשמות שאינכם יודעים שהן נכונות.
+        </p>
+      </LegalSection>
+      <LegalSection title="דיווח ותגובה">
+        <p>
+          חשבתם שביקורת מפרה את המדיניות, או שאתם בעלי החברה ורוצים להגיב? <LegalLink href="/contact?subject=review">שלחו לנו דיווח</LegalLink>
+          {" "}עם שם החברה ותוכן הביקורת. נבדוק, ונסיר ביקורת רק אם היא מפרה את המדיניות או את הדין.
+        </p>
+      </LegalSection>
+    </LegalPage>
   );
 }

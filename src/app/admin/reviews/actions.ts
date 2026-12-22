@@ -13,7 +13,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
  * שסוגר את הלולאה.
  */
 export async function moderateReview(reviewId: string, status: "approved" | "rejected" | "pending") {
-  const staff = await requireStaff();
+  const staff = await requireStaff("reviews.moderate");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 
@@ -38,7 +38,7 @@ export async function moderateReview(reviewId: string, status: "approved" | "rej
 }
 
 export async function deleteReview(reviewId: string) {
-  await requireStaff();
+  await requireStaff("reviews.moderate");
   const supabase = createSupabaseAdminClient();
   if (!supabase) return { ok: false, error: "אין חיבור למסד הנתונים." };
 

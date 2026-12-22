@@ -8,6 +8,7 @@ import { getContactDetails, getSocialLinks } from "@/lib/repo/settings";
 import { getCities } from "@/lib/repo/taxonomy";
 import { toWhatsAppNumber } from "@/lib/utils";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
+import { OPERATOR } from "@/lib/legal";
 
 /**
  * פוטר.
@@ -84,8 +85,8 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
             </Link>
 
             <p className="mb-4 max-w-sm text-sm leading-relaxed text-white/60 sm:mb-6">
-              {brandName} — מדריך ההשכרות המוביל בישראל. אנחנו מחברים בין אנשים שצריכים
-              לשכור לבין חברות מאומתות — עם ביקורות אמיתיות, מידע מלא והשוואה הוגנת.
+              {brandName} — מדריך חברות להשכרה בישראל. מחפשים ציוד או שירות,
+              משווים בין חברות ופונים אליהן ישירות.
             </p>
 
             <ul className="space-y-2.5 text-sm">
@@ -169,7 +170,7 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
 
         <div className="mt-7 flex flex-col gap-3 border-t border-white/10 pt-5 lg:mt-12 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:pt-6">
           <p className="ps-14 text-xs text-white/45 lg:ps-0">
-            © {new Date().getFullYear()} {brandName}. כל הזכויות שמורות.
+            © {new Date().getFullYear()} {brandName}. האתר מופעל על ידי {OPERATOR.name}, ח.פ. {OPERATOR.companyId}.
           </p>
           <ul className="hidden flex-wrap gap-x-5 gap-y-2 text-xs lg:flex">
             {LEGAL_LINKS.map((l) => (

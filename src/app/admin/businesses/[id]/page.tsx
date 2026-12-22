@@ -140,7 +140,7 @@ export default async function AdminBusinessEditPage({
           של המנהל במסך הזה, והיא צריכה להיות הדבר הראשון שהוא רואה. */}
       {missing.length > 0 && (
         <div className="mb-5 rounded-lg border border-warning-500/35 bg-warning-50 p-4">
-          <p className="text-sm font-bold text-ink-900">העסק אינו מאומת</p>
+          <p className="text-sm font-bold text-ink-900">העסק לא סומן ״פרטי הקשר נבדקו״</p>
           <p className="mt-0.5 text-sm text-ink-700">
             חסר כדי לאמת: {missing.join(", ")}. זה לא מונע פרסום — חברה מפורסמת
             מופיעה באתר גם בלי תג אימות.

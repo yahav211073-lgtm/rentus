@@ -175,9 +175,9 @@ export function FilterRail({ facets, categories, cities, areas }: Props) {
         </div>
       </FilterGroup>
 
-      <FilterGroup title="אמון">
+      <FilterGroup title="בדיקת פרטים">
         <CheckRow
-          label="חברות מאומתות בלבד"
+          label="פרטי הקשר נבדקו"
           icon={<BadgeCheck className="h-4 w-4 text-brand-600" />}
           checked={verifiedOnly}
           onToggle={() => setParam("verified", verifiedOnly ? null : "1")}

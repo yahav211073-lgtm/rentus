@@ -1,61 +1,116 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { getContactDetails } from "@/lib/repo/settings";
+import { getBrandSettings } from "@/lib/repo/branding";
+import { OPERATOR } from "@/lib/legal";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
+import { LegalLink, LegalList, LegalPage, LegalSection } from "@/components/legal/LegalPage";
+import { OperatorDetails } from "@/components/legal/OperatorDetails";
 
-export const metadata: Metadata = { title: "מדיניות פרטיות", alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = {
+  title: "מדיניות פרטיות",
+  description: "איזה מידע אישי נאסף באתר, למה הוא משמש, מי מקבל אותו ואיך מבקשים לעיין בו, לתקן או למחוק אותו.",
+  alternates: { canonical: "/privacy" },
+};
 
+/**
+ * הטקסט מתאר את מה שהקוד עושה בפועל. שינוי באיסוף, בעוגיות או בספקים
+ * (טפסים, /api/*, src/lib/analytics, src/lib/visitor.ts) מחייב עדכון כאן.
+ */
 export default async function PrivacyPage() {
-  const contact = await getContactDetails();
+  const brand = await getBrandSettings();
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-      <h1 className="mb-6 font-display text-3xl text-ink-900">מדיניות פרטיות</h1>
-      <div className="space-y-5 text-base leading-relaxed text-ink-600">
-        <p>אנחנו אוספים רק את המידע הדרוש כדי להפעיל את השירות: פרטי חשבון, פרטי עסק שנרשמים, ופניות שאתם שולחים לעסקים.</p>
-        <div>
-          <h2 className="mb-2 text-ink-900">מה נשמר</h2>
-          <ul className="list-inside list-disc space-y-1.5">
-            <li>פרטי חשבון (שם, אימייל) שנוצרים בהרשמה</li>
-            <li>פרטי עסק שבעל עסק בוחר לפרסם</li>
-            <li>פניות (שם, טלפון, הודעה) שגולש שולח דרך טופס יצירת קשר לעסק</li>
-            <li>נתוני שימוש אנונימיים לצורך שיפור החיפוש והשירות — רק אם אישרתם עוגיות מדידה (ראו למטה)</li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="mb-2 text-ink-900">שיתוף מידע</h2>
-          <p>פרטי פנייה שאתם שולחים לעסק מועברים לאותו עסק בלבד, לצורך יצירת קשר. איננו מוכרים מידע אישי לצד שלישי.</p>
-        </div>
-        <section id="cookies" className="surface-card scroll-mt-[calc(var(--spacing-header)+16px)] p-5 sm:p-6">
-          <h2 className="mb-2 text-ink-900">עוגיות ומדידה</h2>
-          <p className="mb-3">
-            האתר משתמש בעוגיות חיוניות בלבד כברירת מחדל: התחברות לחשבון, אבטחה, הגבלת שליחת טפסים,
-            העדפות נגישות ושמירת הבחירה שלכם לגבי עוגיות.
-          </p>
-          <p className="mb-3">
-            מדידת שימוש פועלת <strong className="text-ink-900">רק אחרי שאישרתם אותה</strong>. כשהיא מאושרת נאספים באופן
-            אנונימי: כניסות לעמודים ומקור התנועה (שם האתר המפנה ופרמטרי קמפיין), חיפושים וחיפושים ללא תוצאות,
-            צפיות בעמודי ספקים, לחיצות על טלפון ווואטסאפ של ספקים, לחיצות על מודעות והשלמת הרשמה.
-            המדידה מתבצעת במערכת של האתר עצמו, לא אצל צד שלישי, ונשמר בה מזהה אקראי בלבד — ללא שם, טלפון,
-            מייל או כתובת IP.
-          </p>
-          <p className="mb-4">
-            הבחירה נשמרת לחצי שנה. ביטול ההסכמה מפסיק את המדידה ומוחק את המזהה האקראי מהדפדפן.
-          </p>
-          <CookiePreferencesButton className="cta inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold" />
-        </section>
-        <div>
-          <h2 className="mb-2 text-ink-900">זכויותיכם</h2>
-          <p>
-            אתם רשאים לבקש לעיין, לתקן או למחוק את המידע האישי שלכם
-            {contact.email ? <> בפנייה למייל <a href={`mailto:${contact.email}`} className="font-bold text-brand-700 hover:text-brand-500">{contact.email}</a></> : " דרך עמוד צור הקשר"}.
-          </p>
-        </div>
-        <p className="text-sm">
-          ראו גם <Link href="/terms" className="font-bold text-brand-700 hover:text-brand-500">תנאי השימוש</Link>{" "}
-          ו<Link href="/accessibility" className="font-bold text-brand-700 hover:text-brand-500">הצהרת הנגישות</Link>.
+    <LegalPage title="מדיניות פרטיות">
+      <p>
+        המסמך מסביר איזה מידע אישי נאסף באתר {brand.name}, למה הוא משמש, מי מקבל אותו ואילו זכויות יש לכם.
+        מפעילת האתר והאחראית למידע היא {OPERATOR.name}, ח.פ. {OPERATOR.companyId}.
+      </p>
+
+      <LegalSection title="האם חייבים למסור מידע">
+        <p>
+          לא. אין חובה חוקית למסור לנו מידע, ואפשר לחפש חברות ולפנות אליהן בלי להירשם. שדות חובה בטופס מסומנים
+          בכוכבית, ובלעדיהם לא נוכל לטפל באותה פנייה, הרשמה או ביקורת.
         </p>
-      </div>
-    </div>
+      </LegalSection>
+
+      <LegalSection title="איזה מידע נאסף ולמה">
+        <LegalList items={[
+          <><strong className="text-ink-900">חשבון משתמש:</strong> שם, כתובת מייל, תפקיד במערכת ומועדי כניסה. בכניסה עם Google מתקבלים מ-Google השם, המייל ותמונת הפרופיל. משמש להתחברות ולניהול החשבון. סיסמאות נשמרות מוצפנות אצל ספק ההזדהות ואינן גלויות לנו.</>,
+          <><strong className="text-ink-900">רישום חברה:</strong> שם, תיאור, כתובת, טלפון, וואטסאפ, מייל, שעות פעילות, לוגו ותמונות. משמש לבדיקת הבקשה ולפרסום עמוד החברה. אחרי האישור הפרטים האלה גלויים לכל.</>,
+          <><strong className="text-ink-900">פנייה אלינו או בקשה לפרסם:</strong> שם, טלפון, מייל, נושא, תוכן הפנייה והעמוד שממנו נשלחה. משמש לטיפול בפנייה.</>,
+          <><strong className="text-ink-900">ביקורת:</strong> דירוג, תוכן והשם שבחרתם להציג, שמתפרסמים אחרי אישור. בנוסף נשמרים, ולא מתפרסמים, המייל של החשבון ומזהה הדפדפן, כדי לאתר ביקורות מזויפות.</>,
+          <><strong className="text-ink-900">מועדפים והתראות:</strong> החברות ששמרתם וההודעות שקיבלתם באתר.</>,
+          <><strong className="text-ink-900">מניעת הצפה של טפסים:</strong> בשליחת טופס נשמרים מונה ומזהה אקראי של הדפדפן, וגם קוד שמופק מכתובת ה-IP. הקוד מתחלף בכל יום, וכתובת ה-IP עצמה לא נשמרת במסד הנתונים שלנו.</>,
+          <><strong className="text-ink-900">מודעות באתר:</strong> נספרות הצגות ולחיצות, עם סוג המכשיר והעמוד. מזהה הדפדפן מצורף רק אם אישרתם מדידה.</>,
+          <><strong className="text-ink-900">מדידת שימוש:</strong> רק אם אישרתם. הפירוט מופיע בהמשך.</>,
+        ]} />
+      </LegalSection>
+
+      <LegalSection title="למי המידע מועבר">
+        <LegalList items={[
+          <><strong className="text-ink-900">חברות שמופיעות באתר:</strong> פנייה בטופס של האתר מגיעה אלינו בלבד. כשאתם מתקשרים או שולחים וואטסאפ לחברה, אתם פונים אליה ישירות והיא אחראית למידע שקיבלה.</>,
+          <><strong className="text-ink-900">ספקים שמפעילים את האתר עבורנו:</strong> Supabase (מסד נתונים, הזדהות ואחסון תמונות) ו-Vercel (אירוח האתר). בתפעול הרגיל הם מקבלים גם את כתובת ה-IP שלכם. ייתכן שהמידע נשמר או מעובד בשרתים מחוץ לישראל.</>,
+          <><strong className="text-ink-900">Google:</strong> רק אם בחרתם להתחבר עם חשבון Google.</>,
+          <><strong className="text-ink-900">OpenStreetMap:</strong> בעמוד חברה שמוצגת בו מפה, הדפדפן טוען את תמונות המפה משרתי OpenStreetMap, והם מקבלים את כתובת ה-IP שלכם.</>,
+          <><strong className="text-ink-900">רשויות:</strong> כשהדין מחייב אותנו.</>,
+        ]} />
+        <p>איננו מוכרים מידע אישי ואיננו מעבירים אותו למפרסמים. קישורים לאתרים אחרים, כמו וואטסאפ, Waze ורשתות חברתיות, כפופים למדיניות שלהם.</p>
+      </LegalSection>
+
+      <LegalSection title="עוגיות ומדידה" id="cookies">
+        <p>אלה העוגיות וערכי האחסון שהאתר שומר בדפדפן:</p>
+        <LegalList items={[
+          "עוגיות התחברות: נוצרות רק כשנכנסים לחשבון.",
+          <>עוגיית הבחירה שלכם לגבי מדידה (<bdi>rentus_consent</bdi>): נשמרת 180 יום.</>,
+          <>מזהה דפדפן אקראי (<bdi>index_vid</bdi>): נוצר בשליחת טופס, כדי להגביל שליחות חוזרות, או כשמוצגת מודעה אחרי שאישרתם מדידה. נשמר שנה.</>,
+          "העדפות הנגישות שבחרתם.",
+          "מזהי מדידה אקראיים: נוצרים רק אחרי אישור.",
+        ]} />
+        <p>
+          <strong className="text-ink-900">מדידת שימוש פועלת רק אחרי שאישרתם אותה.</strong> היא כוללת כניסות לעמודים, האתר
+          המפנה ופרמטרי קמפיין, חיפושים, צפיות בעמודי חברות, לחיצות על טלפון, וואטסאפ ומודעות, והשלמת הרשמה.
+          המדידה נשמרת במערכת של האתר עם מזהה אקראי, בלי שם, טלפון, מייל או כתובת IP. המזהה מאפשר לזהות
+          ביקורים חוזרים מאותו דפדפן, ולכן המידע אינו אנונימי לחלוטין.
+        </p>
+        <p>ביטול ההסכמה מפסיק את המדידה ומוחק את מזהה המדידה מהדפדפן. נתונים שכבר נאספו יימחקו לפי בקשה, אם נוכל לשייך אותם אליכם.</p>
+        <CookiePreferencesButton className="cta inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold" />
+      </LegalSection>
+
+      <LegalSection title="כמה זמן המידע נשמר">
+        <p>
+          פרטי חשבון, חברה וביקורות נשמרים כל עוד החשבון או הפרסום פעילים. פניות נשמרות כל עוד הן נחוצות לטיפול
+          ולהתגוננות מפני תביעות. אפשר לבקש מחיקה בכל שלב, ונמחק את המידע אלא אם הדין מחייב או מתיר לנו לשמור אותו.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="דיוור ופרסומות">
+        <p>
+          כיום איננו שולחים דיוור שיווקי. אם נתחיל, נשלח רק למי שהסכים לכך מראש, ובכל הודעה תהיה אפשרות פשוטה להסרה.
+          מסירת פרטים בטופס אינה הסכמה לקבל פרסומות.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="אבטחת מידע">
+        <p>
+          התקשורת עם האתר מוצפנת, הגישה למידע מוגבלת לפי תפקיד, וטפסים מוגנים מפני שליחה אוטומטית. אין מערכת חסינה
+          לחלוטין. אם מצאתם חולשת אבטחה, נודה לכם אם תדווחו לנו.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="הזכויות שלכם">
+        <p>
+          לפי חוק הגנת הפרטיות, התשמ״א-1981, אתם רשאים לעיין במידע שנשמר עליכם, לבקש לתקן אותו או למחוק אותו אם אינו
+          נכון, שלם, ברור או מעודכן, ולבטל הסכמה שנתתם. ייתכן שנבקש פרט שיאמת שהמידע שייך לכם. אפשר גם לפנות
+          לרשות להגנת הפרטיות.
+        </p>
+        <OperatorDetails subject="privacy" />
+      </LegalSection>
+
+      <LegalSection title="שינויים במדיניות">
+        <p>
+          נעדכן את התאריך בראש העמוד בכל שינוי. על שינוי מהותי בשימוש במידע נודיע באתר, ואם הדין דורש זאת נבקש הסכמה מחדש.
+          ראו גם <LegalLink href="/terms">תנאי השימוש</LegalLink>.
+        </p>
+      </LegalSection>
+    </LegalPage>
   );
 }

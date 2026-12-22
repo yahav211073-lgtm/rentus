@@ -8,7 +8,9 @@ import { UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/safe-redirect";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { FormNotice } from "@/components/legal/FormNotice";
 
 /**
  * הרשמה — Google או אימייל+סיסמה.
@@ -26,7 +28,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 function SignupPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/";
+  const next = safeNext(searchParams.get("next"));
 
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
@@ -100,7 +102,7 @@ function SignupPageContent() {
 
       <GoogleSignInButton next={next} />
 
-      <div className="my-5 flex items-center gap-3 text-xs text-ink-400">
+      <div className="my-5 flex items-center gap-3 text-xs text-ink-500">
         <span className="h-px flex-1 bg-ink-200" />
         או
         <span className="h-px flex-1 bg-ink-200" />
@@ -134,9 +136,11 @@ function SignupPageContent() {
         )}
       </form>
 
-      <p className="mt-5 text-2xs leading-relaxed text-ink-400">
-        בהרשמה אתם מאשרים את תנאי השימוש ומדיניות הפרטיות.
+      <p className="mb-2 mt-5 text-xs leading-relaxed text-ink-600">
+        בהרשמה, גם דרך Google, אתם מאשרים את{" "}
+        <Link href="/terms" className="font-bold text-brand-700 underline underline-offset-2">תנאי השימוש</Link>.
       </p>
+      <FormNotice purpose="לפתוח לכם חשבון" />
     </AuthShell>
   );
 }

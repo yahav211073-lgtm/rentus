@@ -144,7 +144,7 @@ export function FeatureVerifyToggles({
           }`}
         >
           <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          מאומת
+          פרטים נבדקו
         </button>
       </div>
 
