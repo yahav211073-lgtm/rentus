@@ -42,6 +42,7 @@ const NAV_LINKS = [
   { label: "כל הקטגוריות", href: "/categories" },
   { label: "חיפוש חברות", href: "/search" },
   { label: "מדריכים", href: "/blog" },
+  { label: "חדשות ההשכרה", href: "/news" },
   { label: "אודות", href: "/about" },
   { label: "צור קשר", href: "/contact" },
 ];
@@ -302,7 +303,7 @@ function NavPill({ href, active, children }: { href: string; active: boolean; ch
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative inline-flex h-10 items-center rounded-full px-4 text-base font-semibold transition-colors",
+        "relative inline-flex h-10 items-center rounded-full whitespace-nowrap px-2.5 text-sm xl:px-4 xl:text-base font-semibold transition-colors",
         active ? "text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
       )}
     >
