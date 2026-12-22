@@ -26,14 +26,14 @@ export function HouseAd({
         href="/advertise" data-house-ad="compact"
         className={cn("group surface-card flex h-[5.625rem] items-center gap-3.5 rounded-[var(--radius-banner)] px-3.5 text-start transition-transform active:scale-[0.99]", className)}
       >
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent-50 text-accent-600">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-field text-accent-600">
           <Megaphone className="h-6 w-6" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[0.9375rem] font-bold text-ink-900">יש לכם מודעה לפרסם?</span>
           <span className="mt-0.5 block text-[0.8125rem] text-ink-600">השטח הזה יכול להיות שלכם</span>
         </span>
-        <span className="cta grid h-11 w-11 shrink-0 place-items-center rounded-full">
+        <span className="grid bg-ink-100 text-ink-900 h-11 w-11 shrink-0 place-items-center rounded-full">
           <ArrowLeft className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
         </span>
       </Link>
@@ -49,7 +49,7 @@ export function HouseAd({
         className,
       )}
     >
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-50 text-accent-600">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-field text-accent-600">
         <Megaphone className="h-6 w-6" aria-hidden="true" />
       </span>
       <span>

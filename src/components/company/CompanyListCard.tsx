@@ -51,7 +51,7 @@ export function CompanyListCard({ business: b }: { business: BusinessCard }) {
               <a
                 href={`tel:${b.phone}`}
                 aria-label={`חיוג אל ${b.name}`}
-                className="relative z-10 inline-flex h-11 items-center gap-1.5 rounded-full bg-accent-50 px-3.5 text-[0.8125rem] font-bold text-accent-700 transition-transform active:scale-95"
+                className="relative z-10 inline-flex h-11 items-center gap-1.5 rounded-full bg-field px-3.5 text-[0.8125rem] font-bold text-ink-900 transition-transform active:scale-95"
               >
                 <Phone className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                 חיוג

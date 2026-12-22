@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BusinessLogo } from "@/components/business/BusinessLogo";
@@ -139,6 +140,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
         {/* ================= כרטיס הזהות ================= */}
         <section className="surface-card overflow-hidden max-lg:-mx-4 max-lg:rounded-t-none max-lg:sm:-mx-6">
           <div className="grid lg:grid-cols-[minmax(0,54%)_minmax(0,46%)]">
+            <ViewTransition name={`company-${b.slug}`} share="company-morph" default="none">
             <div className="relative aspect-[4/3] max-h-[58vh] w-full bg-ink-100 sm:aspect-[2/1] lg:aspect-auto lg:h-full lg:max-h-none lg:min-h-[26rem]">
               {images.length > 0
                 ? <CompanyGallery images={images} businessName={b.name} />
@@ -151,6 +153,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
                 </span>
               )}
             </div>
+            </ViewTransition>
 
             <div className="flex flex-col gap-4 p-4 sm:p-6 lg:p-8">
               <div className="flex items-start gap-3.5">
@@ -183,7 +186,7 @@ export default async function BusinessPage({ params }: { params: Params }) {
                   .sort((x, y) => Number(y.id === b.primaryCategory?.id) - Number(x.id === b.primaryCategory?.id))
                   .map((c) => (
                     <li key={c.slug}>
-                      <Link href={`/category/${c.slug}`} className="inline-flex h-9 items-center rounded-full bg-accent-50 px-3.5 text-[0.8125rem] font-bold text-accent-700 transition-colors hover:bg-accent-100">
+                      <Link href={`/category/${c.slug}`} className="inline-flex h-9 items-center rounded-full bg-field px-3.5 text-[0.8125rem] font-bold text-ink-900 transition-colors hover:bg-ink-200">
                         {c.name}
                       </Link>
                     </li>

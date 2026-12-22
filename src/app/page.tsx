@@ -1,6 +1,5 @@
-import { Fragment } from "react";
 import type { Metadata } from "next";
-import { CategoryCompanySection } from "@/components/home/CategoryCompanySection";
+import { BrowseByCategory } from "@/components/home/BrowseByCategory";
 import { CategoryRail } from "@/components/home/CategoryRail";
 import { GuidesStrip } from "@/components/home/GuidesStrip";
 import { OwnerCta } from "@/components/home/OwnerCta";
@@ -10,10 +9,8 @@ import { SectionHeader } from "@/components/home/SectionHeader";
 import { AdSlot } from "@/components/home/AdSlot";
 import { CompactAdStrip } from "@/components/ads/CompactAdStrip";
 import { CompanyCarousel } from "@/components/company/CompanyCarousel";
-import { CompanyListCard } from "@/components/company/CompanyListCard";
 import { GlobalSearch } from "@/components/search/GlobalSearch";
 import { ScrollMemory } from "@/components/search/ScrollMemory";
-import { ButtonLink } from "@/components/ui/Button";
 import { env } from "@/lib/env";
 import { getCategorySections, getHomeBusinessSlices } from "@/lib/repo/businesses";
 import { getBrandSettings } from "@/lib/repo/branding";
@@ -28,11 +25,11 @@ import type { BusinessCard } from "@/types/domain";
 /**
  * עמוד הבית — מסך של מרקטפלייס, לא דף שיווקי.
  *
- * חיפוש → קטגוריות → באנר ומודעה → חברות מומלצות → שתי קטגוריות
- * (ומודעות אמיתיות ביניהן) → כל החברות → ביקורות ומדריכים → הצטרפות.
+ * חיפוש → פס קטגוריות → באנר → חברות מומלצות → כל החברות → מודעה →
+ * חיפוש לפי קטגוריה → ביקורות ומדריכים → הצטרפות.
  *
  * סקשן בלי תוכן אמיתי לא מרונדר. משבצות הפרסום נשלטות מהניהול לפי
- * placementKey: home_sidebar מתחת לבאנר, home_cta ו-side_* בין הקרוסלות.
+ * placementKey: home_sidebar אחרי שתי שורות החברות, home_cta ו-side_* אחרי הקטגוריות.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrandSettings();
@@ -44,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [{ topRated, featured }, brand, categories, flat, cities, areas, ads, all] = await Promise.all([
+  const [{ topRated, featured }, brand, categories, flat, cities, areas, ads, all, more] = await Promise.all([
     getHomeBusinessSlices(),
     getBrandSettings(),
     getCategoriesWithCounts(),
@@ -53,8 +50,9 @@ export default async function HomePage() {
     getAreas(),
     getActiveAds(),
     searchBusinesses({ page: 1, sort: "rating" }),
+    searchBusinesses({ page: 2, sort: "rating" }),
   ]);
-  const sections = await getCategorySections(categories, 2, 8);
+  const sections = await getCategorySections(categories, 10, 8);
 
   /* "מומלצות" = מקודמות ידנית, ואחריהן המדורגות גבוה, בלי כפילויות. */
   const liveRecommended = [...featured, ...topRated]
@@ -68,23 +66,16 @@ export default async function HomePage() {
     ? fillUp(liveRecommended, all.items)
     : seedBusinesses.filter((b) => b.isFeatured).slice(0, 12);
   const total = hasLive ? all.total : seedBusinesses.length;
-  const allBusinesses = (hasLive ? all.items : seedBusinesses).slice(0, 12);
+  /* שתי השורות לא חוזרות על עצמן: "כל החברות" פותחת במי שלא הופיע
+     בשורת המומלצות. */
+  const pool = hasLive ? [...all.items, ...more.items] : seedBusinesses;
+  const isRecommended = (b: BusinessCard) => recommended.some((r) => r.id === b.id);
+  const allBusinesses = [...pool.filter((b) => !isRecommended(b)), ...pool.filter(isRecommended)].slice(0, 16);
 
   const ad = (key: string) => ads.banners.find((b) => b.placementKey === key && b.isActive && b.assetUrl);
   const adSidebar = ad("home_sidebar");
   const adCta = ad("home_cta");
   const sideAds = [ad("side_start"), ad("side_end")].filter((b) => b != null);
-
-  /* רק מודעות אמיתיות מהניהול נכנסות בין הקרוסלות. */
-  const between = [
-    adCta && <CompactAdStrip key="cta" banner={adCta} />,
-    sideAds.length > 0 && (
-      /* מ-1840px אותן מודעות מוצגות בשולי המסך (SideBanner). */
-      <div key="side" className="grid gap-3 sm:grid-cols-2 [@media(min-width:1840px)]:hidden">
-        {sideAds.map((b) => <CompactAdStrip key={b.id} banner={b} />)}
-      </div>
-    ),
-  ].filter(Boolean);
 
   return (
     <>
@@ -96,7 +87,7 @@ export default async function HomePage() {
 
         <div className="mt-3 lg:mt-5"><CategoryRail categories={categories} /></div>
 
-        <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-4">
+        <div className="mt-4 lg:mt-6">
           <PromotionalBanner
             heading
             title={<>מוצאים את<br />מי שמשכיר</>}
@@ -104,40 +95,39 @@ export default async function HomePage() {
             href="/categories"
             actionLabel="מוצאים את מי שמשכיר — לכל הקטגוריות"
           />
-          <AdSlot banner={adSidebar} mobileCompact />
         </div>
 
-        <div className="mt-7 space-y-3 lg:mt-10 lg:space-y-7">
+        <div className="mt-7 space-y-3 lg:mt-12 lg:space-y-8">
           {recommended.length > 0 && (
             <section aria-labelledby="recommended">
               <SectionHeader id="recommended" title="חברות מומלצות" href="/search" linkLabel="לכל החברות" />
               <CompanyCarousel id="recommended" businesses={recommended} ariaLabel="חברות מומלצות" />
             </section>
           )}
-
-          {sections.map((section, i) => (
-            <Fragment key={section.category.id}>
-              <CategoryCompanySection section={section} />
-              {between[i] && <div className="pb-4">{between[i]}</div>}
-            </Fragment>
-          ))}
-          {between.slice(sections.length).map((node, i) => <div key={i} className="pb-4">{node}</div>)}
-        </div>
-
-        <div className="mt-3 space-y-9 lg:mt-8 lg:space-y-14">
           {allBusinesses.length > 0 && (
             <section aria-labelledby="all-companies">
-              <SectionHeader id="all-companies" title="כל החברות" href="/search?sort=rating" linkLabel={`${formatNumber(total)} חברות`} />
-              <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 lg:gap-4">
-                {allBusinesses.map((b) => <li key={b.id}><CompanyListCard business={b} /></li>)}
-              </ul>
-              {total > allBusinesses.length && (
-                <div className="mt-4 text-center">
-                  <ButtonLink href="/search?sort=rating&page=2" variant="primary" size="md">לעוד חברות</ButtonLink>
-                </div>
-              )}
+              <SectionHeader id="all-companies" title="כל החברות" href="/search?sort=rating" linkLabel={`לכל ${formatNumber(total)} החברות`} />
+              <CompanyCarousel id="all" businesses={allBusinesses} ariaLabel="כל החברות" />
             </section>
           )}
+        </div>
+
+        {/* המודעה מתחת לשתי השורות: רצועה במובייל, ובדסקטופ הקריאייטיב
+            המלא לצד החיפוש לפי קטגוריה. */}
+        <div className="mt-2 grid gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="lg:order-2"><AdSlot banner={adSidebar} mobileCompact /></div>
+          <div className="min-w-0 lg:order-1"><BrowseByCategory sections={sections} /></div>
+        </div>
+
+        {(adCta || sideAds.length > 0) && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {adCta && <CompactAdStrip banner={adCta} />}
+            {/* מ-1840px אותן מודעות מוצגות בשולי המסך (SideBanner). */}
+            {sideAds.map((b) => <CompactAdStrip key={b.id} banner={b} className="[@media(min-width:1840px)]:hidden" />)}
+          </div>
+        )}
+
+        <div className="mt-6 space-y-9 lg:mt-12 lg:space-y-14">
           <ReviewsSection />
           <GuidesStrip />
           <OwnerCta />

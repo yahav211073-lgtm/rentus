@@ -31,14 +31,14 @@
   /* --- מבטא ---------------------------------------------------------------
      כתום — כפתור הפעולה הראשי ("הצטרפות לחברות", "שליחת בקשה") בדיוק
      כמו ברפרנס. שמור לפעולה הראשית בלבד, לא לתגיות משניות.                    */
-  --color-accent-50:  #FFF3EB;
-  --color-accent-100: #FFE1CC;
-  --color-accent-200: #FFC299;
-  --color-accent-300: #FF9D5C;
-  --color-accent-400: #F6741E;
-  --color-accent-500: #E85D0A;
-  --color-accent-600: #C24A05;
-  --color-accent-700: #963A06;
+  --color-accent-50:  #FFF1EC;
+  --color-accent-100: #FFE0D6;
+  --color-accent-200: #FFBDA8;
+  --color-accent-300: #FF8F6B;
+  --color-accent-400: #FF6A38;
+  --color-accent-500: #FF5114;
+  --color-accent-600: #DB3B05;
+  --color-accent-700: #B02E03;
 
   /* --- טורקיז (Liquid Glass) ----------------------------------------------
      צבע הפעולה הראשי בשפה החדשה: כפתורי "חיפוש", "התקשרות", "הצגת
@@ -612,11 +612,10 @@ html[data-cursor="big"], html[data-cursor="big"] * {
      החיפוש. הכתום מעט עמוק מהמבטא עצמו כדי שטקסט לבן יעמוד ב-AA
      (המבטא נבחר באדמין, ולכן הערבוב ולא ערך קבוע). */
   .cta {
-    /* 28% בלבד מצבע הניהול: גם כשנבחר שם זהוב בהיר (#F2BA40) הטקסט
-       הלבן נשאר מעל 4.5:1. */
-    background: color-mix(in srgb, var(--color-accent-400) 28%, #A83200);
+    /* כתום חי ושטוח. 600 הוא הגוון הבהיר ביותר שטקסט לבן עליו עובר 4.5:1;
+       500 שמור לאייקונים, קווים וסימון פעיל. */
+    background: var(--color-accent-600);
     color: #fff;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 18px -10px rgb(194 74 5 / 0.6);
   }
   .cta:hover { filter: brightness(1.05); }
   /* מסגרת כתומה על לבן — "יש לכם מודעה לפרסם?" */
@@ -930,4 +929,34 @@ html[data-modal="open"] [data-floating-ui] {
     inset 0 1px 0 rgb(255 255 255),
     inset 0 0 0 1px rgb(255 255 255 / 0.6),
     0 40px 90px -30px rgb(0 0 0 / 0.7);
+}
+
+/* --- תנועה ---------------------------------------------------------------
+   כניסת כרטיסים: הקרוסלה מסמנת data-reveal רק אם היא מתחת לקו המסך, ולכן
+   מה שנראה בטעינה הראשונה לא מהבהב, ובלי JavaScript הכול גלוי. */
+[data-reveal="wait"] > li { opacity: 0; }
+[data-reveal="in"] > li {
+  animation: card-in 520ms var(--ease-out-quint) both;
+  animation-delay: calc(min(var(--i, 0), 5) * 70ms);
+}
+@keyframes card-in { from { opacity: 0; transform: translateY(22px) scale(0.97); } }
+
+/* לחיצה על לב: קפיצה קצרה */
+.heart-pop { animation: heart-pop 380ms var(--ease-out-quint); }
+@keyframes heart-pop { 0% { transform: scale(0.6); } 55% { transform: scale(1.28); } 100% { transform: scale(1); } }
+
+/* תמונת הכרטיס גדלה לתמונה הראשית בעמוד החברה */
+/* React מכווץ את שכבת המעבר ל-0×0. ב-RTL היא נצמדת אז לקצה הימני, וכל
+   התמונות זזות אל מחוץ למסך; העיגון לשמאל מחזיר אותן למקום. */
+::view-transition { left: 0; right: auto; }
+::view-transition-group(.company-morph) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(.company-morph), ::view-transition-new(.company-morph) { height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] > li { opacity: 1; animation: none; }
+  .heart-pop { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

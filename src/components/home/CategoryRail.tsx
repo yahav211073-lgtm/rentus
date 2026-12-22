@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { LayoutGrid } from "lucide-react";
+import { RailArrows } from "@/components/ui/RailArrows";
 import { cn } from "@/lib/utils";
 import type { Category } from "@/types/domain";
 
@@ -42,8 +43,8 @@ export function CategoryRail({
   ];
 
   return (
-    <nav aria-label="קטגוריות">
-      <ul ref={listRef} className="no-scrollbar -mx-4 flex gap-2 border-b border-ink-200 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:justify-center lg:gap-x-1 lg:gap-y-2 lg:overflow-visible lg:px-0">
+    <nav aria-label="קטגוריות" className="relative">
+      <ul ref={listRef} className="no-scrollbar -mx-4 flex gap-2 border-b border-ink-200 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:gap-1 lg:px-0">
         {items.map((item) => {
           const active = item.key === current;
           return (
@@ -56,7 +57,7 @@ export function CategoryRail({
               >
                 <span className={cn(
                   "relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-[0.875rem] transition-colors duration-200",
-                  active ? "bg-accent-50 text-accent-600" : "bg-field text-brand-800 group-hover:bg-ink-200",
+                  active ? "bg-field text-accent-600" : "bg-field text-brand-800 group-hover:bg-ink-200",
                 )}>
                   {item.imageUrl ? (
                     <Image src={item.imageUrl} alt="" fill sizes="92px" className="object-cover" />
@@ -85,6 +86,7 @@ export function CategoryRail({
           );
         })}
       </ul>
+      <RailArrows target={listRef} labels={["לקטגוריות הקודמות", "לקטגוריות הבאות"]} />
     </nav>
   );
 }

@@ -134,12 +134,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   // צבעי מותג מ-settings דורסים את הטוקנים בדף עצמו — זו הדרך
   // שבה שינוי צבע באדמין משתקף באתר בלי דיפלוי (ראו globals.css
-  // לתיעוד המנגנון: --color-brand-800/600 ו---color-accent-400
-  // הם בדיוק הגוונים שרוב הרכיבים משתמשים בהם בפועל).
+  // לתיעוד המנגנון: --color-brand-800/600). צבע ההדגשה (כתום) קבוע
+  // ב-globals.css: סולם שלם שנבדק לניגודיות, שגוון יחיד לא יכול להחליף.
   const brandStyle = {
     "--color-brand-800": brand.colors.primary,
     "--color-brand-600": brand.colors.secondary,
-    "--color-accent-400": brand.colors.accent,
     /* --page-bg לא נדרס מהאדמין: הרקע הלבן הוא חלק מהשפה העיצובית
        (Liquid Glass על לבן), ורקע צבעוני שנשמר במסד היה מעלים את
        הזכוכית. כחול ונגיעת המבטא נשארים בשליטת האדמין. */

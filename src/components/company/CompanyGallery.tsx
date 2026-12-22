@@ -70,7 +70,7 @@ export function CompanyGallery({
                 className="block h-full w-full cursor-zoom-in"
               >
                 <CoverImage
-                  src={image.url} alt={image.alt || `תמונה של ${businessName}`} preload={index === 0} minVisible={0.88}
+                  src={image.url} alt={image.alt || `תמונה של ${businessName}`} preload={index === 0}
                   sizes="(max-width: 1024px) 100vw, 720px"
                 />
               </button>

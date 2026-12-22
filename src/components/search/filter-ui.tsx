@@ -30,7 +30,7 @@ export function Chip({
       className={cn(
         "relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[0.8125rem] font-semibold transition-colors after:absolute after:-inset-y-0.5 after:inset-x-0 after:content-['']",
         active
-          ? "border-accent-500 bg-accent-50 text-accent-700"
+          ? "border-accent-600 bg-white text-accent-600"
           : "border-ink-200 bg-white text-ink-700 hover:border-ink-300",
         className,
       )}

@@ -24,7 +24,7 @@ export async function ReviewsSection() {
             <Star className="h-5 w-5 fill-gold-400 text-gold-400" aria-hidden="true" />
           </span>
         ) : (
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent-50 text-accent-600">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-field text-accent-600">
             <PenLine className="h-5 w-5" aria-hidden="true" />
           </span>
         )}

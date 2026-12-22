@@ -238,7 +238,7 @@ function RadioRow({
       aria-pressed={checked}
       className={cn(
         "flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3.5 py-2 text-start text-sm transition-colors",
-        checked ? "bg-accent-50 font-bold text-accent-700" : "text-ink-600 hover:bg-brand-50/60",
+        checked ? "bg-field font-bold text-accent-700" : "text-ink-600 hover:bg-brand-50/60",
       )}
     >
       <span className="truncate">{label}</span>

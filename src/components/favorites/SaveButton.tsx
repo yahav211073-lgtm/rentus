@@ -26,7 +26,7 @@ export function SaveButton({
         overlay ? "bg-white/85 text-brand-900 shadow-sm backdrop-blur-md" : "text-ink-500 group-hover/save:bg-ink-100",
       )}>
         <Heart
-          className={cn("h-[1.15rem] w-[1.15rem] transition-colors", saved && "fill-accent-500 text-accent-500")}
+          className={cn("h-[1.15rem] w-[1.15rem] transition-colors", saved && "heart-pop fill-accent-500 text-accent-500")}
           strokeWidth={2}
           aria-hidden="true"
         />

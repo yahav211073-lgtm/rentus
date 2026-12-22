@@ -53,7 +53,7 @@ export function CompactAdStrip({ banner, className }: { banner: Banner; classNam
           <span className="line-clamp-2 block text-[0.9375rem] font-bold leading-snug text-ink-900">{label}</span>
           <span className="mt-1 block text-xs text-ink-600">ממומן</span>
         </span>
-        <span className="cta grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform group-hover:-translate-x-0.5">
+        <span className="grid bg-ink-100 text-ink-900 h-11 w-11 shrink-0 place-items-center rounded-full transition-transform group-hover:-translate-x-0.5">
           <ArrowLeft className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
           <span className="sr-only">לצפייה במודעה</span>
         </span>
