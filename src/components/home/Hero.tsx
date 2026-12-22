@@ -41,82 +41,61 @@ export function Hero({
   adEnd?: Banner;
 }) {
   return (
-    <section className="sm:pt-5">
-      <div className="mx-auto max-w-[1480px] sm:px-6 lg:px-8">
-        {/* המשבצות נכנסות לרשת רק מ-xl. מתחת לזה אין שוליים אמיתיים,
-            ודחיסת באנר 160px לצד הבמה גונבת רוחב מהתוכן העיקרי. */}
+    <section className="pt-3 sm:pt-6">
+      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-4 xl:grid-cols-[160px_minmax(0,1fr)_160px]">
           <AdSlot banner={adStart} className="hidden xl:block" />
 
-          {/* ---------- הבמה ---------- */}
-          {/* במובייל הבמה מקצה לקצה וצמודה לסרגל הנייבי, כמו בהדמיות;
-              מ-sm היא במה מעוגלת עם שוליים. */}
-          <div className="relative isolate overflow-hidden bg-brand-950 sm:rounded-[1.75rem] sm:shadow-[0_24px_60px_-30px_rgb(12_29_64/0.55)]">
-            <Image
-              src={imageUrl}
-              alt=""
-              fill
-              priority
-              sizes="(max-width: 1280px) 100vw, 1140px"
-              /* חיתוך לפי מסך: באייפון התמונה צרה וגבוהה, והמרכז
-                 (הבמה) נשמר; בדסקטופ היא רחבה, והמיקוד עולה מעט כדי
-                 שקו הרקיע יישאר מאחורי הכותרת. */
-              className="object-cover object-[50%_60%] sm:object-[50%_45%]"
-            />
+          {/* הבמה: בהירה וטיפוגרפית (בהשראת ההירו של Yelp/Houzz) — כותרת
+              גדולה, חיפוש גדול, ותמונה בצורת קשת בצד בדסקטופ. */}
+          <div className="relative isolate overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_70px_-40px_rgb(12_29_64/0.35)] ring-1 ring-white">
+            <div aria-hidden="true" className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full bg-brand-100/70 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 start-10 h-64 w-64 rounded-full bg-accent-100/60 blur-3xl" />
 
-            {/* שתי שכבות ולא אחת: הראשונה מכהה מלמטה כדי שכרטיס
-                החיפוש הלבן יישב על רקע יציב, השנייה מוסיפה הילה
-                כחולה מאחורי הכותרת. גרדיאנט אחד לא עושה את שניהם
-                בלי להשטיח את התמונה לגמרי. */}
-            <div
-              className="pointer-events-none absolute inset-0"
-              aria-hidden="true"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(8,19,44,0.90) 0%, rgba(12,29,64,0.45) 42%, rgba(12,29,64,0.25) 70%, rgba(8,19,44,0.65) 100%)",
-              }}
-            />
+            <div className="relative grid items-center gap-8 px-5 pb-6 pt-8 sm:px-10 sm:pb-10 sm:pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 lg:px-14 lg:py-14">
+              <div>
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700">
+                  <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+                  האינדקס המוביל להשכרות בישראל
+                </p>
+                <h1 className="font-display text-[2.6rem] leading-[1.05] tracking-tight text-ink-900 sm:text-6xl lg:text-7xl">
+                  מוצאים את
+                  <br />
+                  <span className="text-brand-600">מי שמשכיר</span>
+                  <br />
+                  בדיוק מה שצריך
+                </h1>
+                <p className="mt-4 max-w-md text-base text-ink-500 sm:text-lg">
+                  השוואה בין חברות, דירוגים אמיתיים ופנייה ישירה — בלי עמלות ובלי להשאיר פרטים.
+                </p>
 
-            {/* הריפוד התחתון מפנה מקום לכרטיס החיפוש הצף שמעליו.
-                גובה הכרטיס במובייל הוא 108px (שורת חיפוש 44 + שני
-                מסננים 40 + ריפוד), ועוד 16 מרווח מתחתיו — ולכן 136.
-                פחות מזה והכרטיס מכסה את שורת נקודות האמון. */}
-            <div className="relative px-5 pb-[9.5rem] pt-8 text-start sm:px-10 sm:pb-32 sm:pt-16 lg:px-16">
-              <h1 className="font-display leading-[1.15] text-white drop-shadow-[0_2px_20px_rgba(5,12,28,0.7)] text-4xl lg:text-5xl">
-                כל מה שצריך
-                <br />
-                להשכרה
-              </h1>
-              {/* הקו הכתום מתחת לכותרת — נקודת הצבע היחידה בבמה */}
-              <span className="mt-3 block h-1.5 w-16 rounded-full bg-accent-400 sm:mt-4 sm:w-20" aria-hidden="true" />
+                <div className="mt-6 sm:mt-8">
+                  <SearchBar variant="hero" categories={categories} cities={cities} />
+                </div>
 
-              {/* רשת שתי עמודות במובייל ולא flex-wrap: ה-wrap פיזר את
-                  ארבעת הפריטים ל-3+1 עם רווחים לא שווים, שנקרא כתקלה.
-                  שתי עמודות מיושרות = אותו מידע, גובה קבוע, ובלי שורה
-                  יתומה. מ-sm חוזרים לשורה אחת כמו בדסקטופ. */}
-              <ul className="mt-6 hidden sm:flex sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-3">
-                {TRUST.map(({ Icon, label }) => (
-                  <li key={label} className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 sm:gap-2 sm:text-sm">
-                    <Icon className="h-4 w-4 shrink-0 text-accent-300 sm:h-4.5 sm:w-4.5" strokeWidth={2} aria-hidden="true" />
-                    {label}
-                  </li>
-                ))}
-              </ul>
-            </div>
+                <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+                  {TRUST.map(({ Icon, label }) => (
+                    <li key={label} className="inline-flex items-center gap-2 text-sm font-semibold text-ink-600">
+                      <Icon className="h-4 w-4 shrink-0 text-brand-600" strokeWidth={2} aria-hidden="true" />
+                      {label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-            {/* כרטיס החיפוש מרחף וחופף את שולי הבמה התחתונים — הנקודה
-                שממנה העין ממשיכה ישר לרצועת הקטגוריות. */}
-            <div className="absolute inset-x-3 bottom-4 xs:inset-x-4 sm:inset-x-10 sm:bottom-8 lg:inset-x-24">
-              <SearchBar variant="hero" categories={categories} cities={cities} />
+              {/* תמונה בצורת קשת — דסקטופ בלבד, כדי שהמובייל יישאר מהיר */}
+              <div className="relative hidden lg:block">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[2rem] shadow-[0_30px_60px_-30px_rgb(12_29_64/0.5)]">
+                  <Image src={imageUrl} alt="" fill priority sizes="480px" className="object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-950/40 to-transparent" aria-hidden="true" />
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* "יש לכם מודעה לפרסם?" — גלולה לבנה עם מסגרת כתומה מתחת
-              לחיפוש, כמו בהדמיות. מובייל בלבד: בדסקטופ המשבצות בצדי
-              הבמה כבר מזמינות לפרסם. */}
           <Link
             href="/advertise"
-            className="cta-outline mx-4 -mt-1 flex min-h-12 items-center gap-3 rounded-2xl px-4 text-base font-bold text-brand-900 sm:hidden"
+            className="cta-outline -mt-1 flex min-h-12 items-center gap-3 rounded-2xl px-4 text-base font-bold text-brand-900 sm:hidden"
           >
             <Megaphone className="h-5 w-5 shrink-0 text-accent-600" strokeWidth={2.2} aria-hidden="true" />
             <span className="flex-1">יש לכם מודעה לפרסם?</span>
