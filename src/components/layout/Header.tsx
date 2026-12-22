@@ -443,6 +443,21 @@ function MobileMenu({
             </div>
 
             <nav className="flex-1 overflow-y-auto overscroll-contain p-4" aria-label="ניווט נייד">
+              <ul className="grid grid-cols-2 gap-2">
+                {NAV_LINKS.map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href}
+                      className="flex min-h-11 items-center justify-center rounded-full bg-white px-3 text-center text-sm font-bold text-ink-800 shadow-[0_6px_16px_-10px_rgb(12_29_64/0.4)] transition-colors hover:bg-brand-50"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="my-4 h-px bg-ink-100" />
+
               <p className="mb-2 text-2xs font-bold tracking-wide text-ink-400">קטגוריות</p>
               <ul className="space-y-1">
                 {categories.map((cat) => (
@@ -465,21 +480,6 @@ function MobileMenu({
                         <span className="truncate text-base font-bold text-ink-800">{cat.name}</span>
                         <span className="text-xs text-ink-400">{businessCountLabel(cat.businessCount ?? 0)}</span>
                       </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="my-4 h-px bg-ink-100" />
-
-              <ul className="space-y-1">
-                {NAV_LINKS.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="block rounded-sm p-3 text-base font-semibold text-ink-700 transition-colors hover:bg-ink-50"
-                    >
-                      {l.label}
                     </Link>
                   </li>
                 ))}
