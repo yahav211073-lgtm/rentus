@@ -13,6 +13,12 @@ export async function proxy(request: NextRequest) {
 
   if (!isSupabaseConfigured) return response;
 
+  /* טעינה מוקדמת של קישור לעמוד ציבורי: הדפדפן שולח עשרות כאלה, וכל
+     אחת הייתה ממתינה לאימות מול Supabase. הסשן מתרענן בניווט עצמו. */
+  const path = request.nextUrl.pathname;
+  const isProtected = path.startsWith("/admin") || path.startsWith("/business/dashboard");
+  if (!isProtected && request.headers.has("next-router-prefetch")) return response;
+
   const supabase = createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
     cookies: {
       getAll() {

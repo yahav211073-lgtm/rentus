@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshPublicContent } from "@/lib/public-cache";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -17,6 +18,7 @@ import { slugify } from "@/lib/utils";
  * הפסקאות כטקסט, ולכן אין דרך להזריק סקריפט דרך עורך התוכן.
  */
 function refresh(slug?: string) {
+  refreshPublicContent();
   revalidatePath("/admin/articles");
   revalidatePath("/admin");
   revalidatePath("/blog");

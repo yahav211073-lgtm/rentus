@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -58,7 +59,7 @@ export default async function NewsArticlePage({ params }: Props) {
         {item.excerpt && <p className="mb-6 text-lg leading-relaxed text-ink-600">{item.excerpt}</p>}
         {item.coverUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.coverUrl} alt={item.coverAlt ?? ""} className="mb-6 aspect-[16/9] w-full rounded-2xl object-cover" />
+          <img src={imageUrl(item.coverUrl, 1200)} alt={item.coverAlt ?? ""} className="mb-6 aspect-[16/9] w-full rounded-2xl object-cover" />
         )}
         <div className="space-y-4 text-base leading-relaxed text-ink-800 sm:text-lg">
           {body.map((p, i) => <p key={i}>{p}</p>)}

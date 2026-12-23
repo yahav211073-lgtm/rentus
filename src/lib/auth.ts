@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { UserRole } from "@/types/domain";
 
@@ -8,8 +9,8 @@ export interface CurrentUser {
   role: UserRole;
 }
 
-/** המשתמש המחובר + הפרופיל שלו, או null אם אין סשן / Supabase לא מוגדר. */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+/** המשתמש המחובר + הפרופיל שלו, או null אם אין סשן / Supabase לא מוגדר. cache(): גם ה-layout וגם העמוד קוראים. */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
@@ -28,7 +29,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     fullName: profile?.full_name ?? null,
     role: (profile?.role as UserRole) ?? "user",
   };
-}
+});
 
 const STAFF_ROLES: UserRole[] = ["admin", "moderator", "editor"];
 

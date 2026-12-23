@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -39,7 +40,7 @@ export default async function NewsPage() {
                   </div>
                   {n.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={n.coverUrl} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-xl object-cover sm:h-24 sm:w-36" />
+                    <img src={imageUrl(n.coverUrl, 384)} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-xl object-cover sm:h-24 sm:w-36" />
                   ) : (
                     <ChevronLeft className="h-5 w-5 shrink-0 text-ink-500 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
                   )}

@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshPublicContent } from "@/lib/public-cache";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -17,6 +18,7 @@ import { checkWebUrl, resolveImageField } from "@/lib/uploads";
  * אותם.
  */
 function refresh() {
+  refreshPublicContent();
   revalidatePath("/admin/settings");
   revalidatePath("/", "layout");
 }

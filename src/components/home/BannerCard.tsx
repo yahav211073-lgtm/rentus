@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/image-url";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Banner } from "@/types/domain";
 import { cn } from "@/lib/utils";
@@ -77,10 +78,10 @@ export function BannerCard({
       style={ratio ? { aspectRatio: String(ratio) } : undefined}
     >
       <picture>
-        {banner.assetUrlMobile && <source media="(max-width: 639px)" srcSet={banner.assetUrlMobile} />}
+        {banner.assetUrlMobile && <source media="(max-width: 639px)" srcSet={imageUrl(banner.assetUrlMobile, 828)} />}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={banner.assetUrl ?? ""}
+          src={imageUrl(banner.assetUrl ?? "", 1200)}
           alt={banner.alt}
           loading="lazy"
           decoding="async"

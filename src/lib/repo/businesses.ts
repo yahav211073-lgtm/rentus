@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabasePublicClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { seedBusinesses, seedBusinessDetail, seedReviews } from "@/data/seed";
 import type { Business, BusinessCard, Category, Review } from "@/types/domain";
@@ -168,14 +168,18 @@ export const getBusinessBySlug = cache(async (slug: string): Promise<Business | 
     return slug === seedBusinessDetail.slug ? seedBusinessDetail : null;
   }
 
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return null;
+  const read = (client: NonNullable<ReturnType<typeof createSupabasePublicClient>>) =>
+    client.from("businesses").select(DETAIL_SELECT).eq("slug", slug).maybeSingle();
 
-  const { data, error } = await supabase
-    .from("businesses")
-    .select(DETAIL_SELECT)
-    .eq("slug", slug)
-    .maybeSingle();
+  const publicClient = createSupabasePublicClient();
+  if (!publicClient) return null;
+  let { data, error } = await read(publicClient);
+
+  // עסק שעוד לא פורסם גלוי רק לבעליו ולצוות, ולכן נשאל שוב עם הסשן שלהם.
+  if (!data && !error) {
+    const session = await createSupabaseServerClient();
+    if (session) ({ data, error } = await read(session));
+  }
 
   if (error) {
     // בלי הלוג הזה כשל בשאילתה נראה כמו "העמוד לא קיים" — ככה נראתה תקלת
@@ -199,7 +203,7 @@ export const getBusinessBySlug = cache(async (slug: string): Promise<Business | 
  * אמור להיות מסוגל להפיל את העמוד.
  */
 async function getServiceAreas(businessId: string) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -222,7 +226,7 @@ export async function getRelatedBusinesses(business: Business, limit = 4): Promi
   }
   if (!business.primaryCategory) return [];
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   /* ‎!inner‎ הוא לא קישוט. בלעדיו התנאי על business_categories מסנן רק
@@ -246,7 +250,7 @@ export async function getApprovedReviews(businessId: string): Promise<Review[]> 
     return seedReviews.filter((r) => r.businessId === businessId);
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data } = await supabase
@@ -297,7 +301,7 @@ export async function getHomeBusinessSlices(): Promise<HomeBusinessSlices> {
     };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return { topRated: [], featured: [], popular: [], sponsored: [], latest: [] };
 
   const base = () => supabase.from("businesses").select(CARD_SELECT).eq("status", "published");
@@ -357,7 +361,7 @@ export async function getCategorySections(
       .filter((s) => s.businesses.length >= 2);
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const sections = await Promise.all(active.map(async (category) => {

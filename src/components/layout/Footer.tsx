@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import Link from "next/link";
 import { ChevronDown, Mail, MapPin, Phone, Store } from "lucide-react";
 import {
@@ -72,7 +73,7 @@ export async function Footer({ brandName, logoUrl }: { brandName: string; logoUr
             <Link href="/" className="mb-5 inline-flex items-center gap-2.5">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={logoUrl} alt={brandName} className="h-16 w-auto max-w-[190px] rounded-2xl bg-white object-contain p-1" />
+                <img src={imageUrl(logoUrl, 384)} loading="lazy" alt={brandName} className="h-16 w-auto max-w-[190px] rounded-2xl bg-white object-contain p-1" />
               ) : (
                 <>
                   <span className="relative grid h-10 w-10 place-items-center rounded-sm bg-gradient-to-br from-brand-500 to-brand-700">

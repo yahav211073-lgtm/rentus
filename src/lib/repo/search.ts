@@ -1,7 +1,7 @@
 import type { BusinessCard, SearchFilters, SearchResult, SortOption } from "@/types/domain";
 import { seedBusinesses, seedCategories, seedCities, seedTags } from "@/data/seed";
 import { isSupabaseConfigured } from "@/lib/env";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 
 /**
  * שכבת החיפוש.
@@ -229,7 +229,8 @@ const EMPTY_FACETS = { categories: [], cities: [], tags: [] };
  */
 async function searchBusinessesSupabase(filters: SearchFilters): Promise<SearchResult> {
   const page = Math.max(1, filters.page ?? 1);
-  const supabase = await createSupabaseServerClient();
+  // חיפוש חופשי לא נשמר: אינסוף ערכים שכמעט לא חוזרים, וטקסט שהגולש הקליד.
+  const supabase = createSupabasePublicClient({ cached: !filters.q });
   if (!supabase) {
     return { items: [], total: 0, page, pageSize: PAGE_SIZE, facets: EMPTY_FACETS };
   }
@@ -304,7 +305,7 @@ const SORT_COLUMN: Record<SortOption, string | null> = {
  * המיגרציה המסלול הזה לא נקרא.
  */
 async function searchBusinessesLegacy(
-  supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
+  supabase: NonNullable<ReturnType<typeof createSupabasePublicClient>>,
   filters: SearchFilters,
   page: number,
 ): Promise<SearchResult> {
@@ -379,7 +380,7 @@ async function searchBusinessesLegacy(
 /** כרטיסים לפי מזהים, בסדר שבו המזהים הגיעו. רק חברות מפורסמות. */
 export async function getBusinessCardsByIds(ids: string[]): Promise<BusinessCard[]> {
   if (ids.length === 0) return [];
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return [];
   const { data } = await supabase.from("businesses").select(CARD_SELECT).in("id", ids).eq("status", "published");
   const byId = new Map((data ?? []).map((row: Row) => [row.id as string, mapCard(row)]));
@@ -409,7 +410,7 @@ export async function suggestBusinesses(q: string, limit = 5): Promise<BusinessS
     return seedBusinesses.filter((b) => norm(b.name).includes(norm(q))).slice(0, limit).map(toSuggestion);
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient({ cached: false });
   if (!supabase) return [];
   // % ו-_ הם תווים כלליים ב-LIKE; בלי ההברחה חיפוש של "%" מחזיר הכול
   const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;

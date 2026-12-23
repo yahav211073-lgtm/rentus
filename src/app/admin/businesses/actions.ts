@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshPublicContent } from "@/lib/public-cache";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -99,6 +100,7 @@ async function resolveCity(
   const city = await findOrCreateCity(supabase, name);
   if (!city.ok) return { ok: false, error: `עיר: ${city.error}` };
   if (city.created) {
+    refreshPublicContent();
     revalidatePath("/admin/categories");
     revalidatePath("/", "layout");
   }
@@ -107,6 +109,7 @@ async function resolveCity(
 
 /** רענון כל מה שמושפע משינוי סטטוס של עסק — כולל העמוד הציבורי שלו. */
 function refreshBusiness(slug?: string | null) {
+  refreshPublicContent();
   revalidatePath("/admin/businesses");
   revalidatePath("/admin");
   revalidatePath("/");

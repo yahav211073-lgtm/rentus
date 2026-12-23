@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshPublicContent } from "@/lib/public-cache";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
@@ -72,6 +73,7 @@ export async function updateBusiness(businessId: string, formData: FormData) {
 
   if (error) return { ok: false, error: "השמירה נכשלה. נסו שוב." };
 
+  refreshPublicContent();
   revalidatePath("/business/dashboard");
   return { ok: true };
 }
@@ -106,6 +108,7 @@ export async function updateBusinessHours(
     if (error) return { ok: false, error: "השמירה נכשלה. נסו שוב." };
   }
 
+  refreshPublicContent();
   revalidatePath("/business/dashboard");
   return { ok: true };
 }
@@ -140,6 +143,7 @@ export async function updateBusinessServices(
     if (error) return { ok: false, error: "השמירה נכשלה. נסו שוב." };
   }
 
+  refreshPublicContent();
   revalidatePath("/business/dashboard");
   return { ok: true };
 }
@@ -163,6 +167,7 @@ export async function markNotificationsRead(ids: string[]) {
     .in("id", ids)
     .is("read_at", null);
 
+  refreshPublicContent();
   revalidatePath("/business/dashboard");
   return error ? { ok: false, error: error.message } : { ok: true };
 }
@@ -187,6 +192,7 @@ export async function updateServiceAreas(businessId: string, areaIds: string[]) 
     if (error) return { ok: false, error: "השמירה נכשלה. נסו שוב." };
   }
 
+  refreshPublicContent();
   revalidatePath("/business/dashboard");
   revalidatePath(`/admin/businesses/${businessId}`);
   return { ok: true };

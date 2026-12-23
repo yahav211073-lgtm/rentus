@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { currentCopy } from "@/lib/legacy-copy";
 
@@ -15,7 +15,7 @@ const FALLBACK_CONTACT: ContactDetails = { phone: "", email: "", address: "", wh
 export async function getContactDetails(): Promise<ContactDetails> {
   if (!isSupabaseConfigured) return FALLBACK_CONTACT;
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return FALLBACK_CONTACT;
 
   const { data } = await supabase
@@ -51,7 +51,7 @@ const FALLBACK_ABOUT: AboutContent = {
 export async function getAboutContent(): Promise<AboutContent> {
   if (!isSupabaseConfigured) return FALLBACK_ABOUT;
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return FALLBACK_ABOUT;
 
   const { data } = await supabase
@@ -78,7 +78,7 @@ export async function getAboutContent(): Promise<AboutContent> {
 export async function getSocialLinks(): Promise<Record<string, string>> {
   if (!isSupabaseConfigured) return {};
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return {};
 
   const { data } = await supabase
@@ -178,7 +178,7 @@ export const DEFAULT_GLOBAL_FAQ: FaqItem[] = [
 export async function getGlobalFaq(): Promise<FaqItem[]> {
   if (!isSupabaseConfigured) return DEFAULT_GLOBAL_FAQ;
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return DEFAULT_GLOBAL_FAQ;
 
   const { data, error } = await supabase

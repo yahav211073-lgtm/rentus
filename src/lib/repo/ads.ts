@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { seedPopups } from "@/data/seed";
 import type { AdTargeting, Banner, PopupBanner } from "@/types/domain";
@@ -19,7 +19,7 @@ export async function getActiveAds(): Promise<AdsData> {
     return { banners: [], popups: seedPopups };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return { banners: [], popups: [] };
 
   const [{ data: bannerRows }, { data: popupRows }] = await Promise.all([

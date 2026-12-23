@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/image-url";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -150,7 +151,7 @@ function Logo({ logoUrl, brandName }: Pick<HeaderProps, "logoUrl" | "brandName">
     <Link href="/" className="flex h-11 min-w-0 shrink items-center" aria-label="לעמוד הבית">
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt={brandName} className="h-11 w-auto max-w-[116px] object-contain lg:h-14 lg:max-w-[190px]" />
+        <img src={imageUrl(logoUrl, 384)} fetchPriority="high" alt={brandName} className="h-11 w-auto max-w-[116px] object-contain lg:h-14 lg:max-w-[190px]" />
       ) : (
         <span className="truncate text-xl font-extrabold tracking-tight text-brand-900 sm:text-2xl">{brandName.toUpperCase()}</span>
       )}
@@ -225,7 +226,7 @@ function MegaMenu({ categories }: { categories: Category[] }) {
                 {cat.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={cat.imageUrl}
+                    src={imageUrl(cat.imageUrl, 128)}
                     alt=""
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

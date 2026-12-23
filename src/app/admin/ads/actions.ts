@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshPublicContent } from "@/lib/public-cache";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -18,6 +19,7 @@ import { checkWebUrl, resolveImageField } from "@/lib/uploads";
  *    "פעיל" שאין לו מה להציג הוא מצב שמבלבל את מי שמנהל אותו.
  */
 function refreshAdViews() {
+  refreshPublicContent();
   revalidatePath("/admin/ads");
   revalidatePath("/", "layout");
 }

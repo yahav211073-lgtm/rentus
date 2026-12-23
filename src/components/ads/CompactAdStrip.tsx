@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/image-url";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, X } from "lucide-react";
@@ -44,9 +45,9 @@ export function CompactAdStrip({ banner, className }: { banner: Banner; classNam
              יחס ממלא את המשבצת בלי לאבד טקסט. */
           <span className="relative h-full w-[7.5rem] shrink-0 overflow-hidden bg-ink-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={thumb} alt="" loading="lazy" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-lg" />
+            <img src={imageUrl(thumb, 384)} alt="" loading="lazy" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-lg" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={thumb} alt="" loading="lazy" className="relative h-full w-full object-contain" />
+            <img src={imageUrl(thumb, 384)} alt="" loading="lazy" className="relative h-full w-full object-contain" />
           </span>
         )}
         <span className="min-w-0 flex-1 ps-1">

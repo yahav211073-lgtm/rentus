@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { env, isSupabaseConfigured } from "@/lib/env";
+import { PUBLIC_TAG } from "@/lib/public-cache";
 
 /**
  * לקוח Supabase לצד השרת.
@@ -57,6 +58,14 @@ export function createSupabaseAdminClient() {
 }
 
 /**
+ * תשובות המסד נשמרות ב-Data Cache ומשותפות לכל הגולשים. אחרי חמש דקות
+ * הגולש הבא עדיין מקבל תשובה מיידית, והרענון קורה ברקע. שמירה בניהול
+ * מרעננת מיד (refreshPublicContent). תשובות שגיאה לא נשמרות.
+ */
+const cachedFetch: typeof fetch = (input, init) =>
+  fetch(input, { ...init, next: { revalidate: 300, tags: [PUBLIC_TAG] } });
+
+/**
  * לקוח לקריאת תוכן ציבורי — בלי עוגיות.
  *
  * זו הנקודה שקובעת אם דף יכול להיות מקושש. כל קריאה ל-cookies()
@@ -69,9 +78,10 @@ export function createSupabaseAdminClient() {
  * אך ורק לתוכן ציבורי — טקסונומיה, מאמרים, הגדרות מותג. כל דבר
  * שתלוי במי מחובר חייב להישאר על createSupabaseServerClient.
  */
-export function createSupabasePublicClient() {
+export function createSupabasePublicClient({ cached = true } = {}) {
   if (!isSupabaseConfigured) return null;
   return createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
     cookies: { getAll: () => [], setAll: () => {} },
+    global: cached ? { fetch: cachedFetch } : undefined,
   });
 }

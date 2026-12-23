@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/image-url";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -315,7 +316,7 @@ function PopupView({
             {!isBar && p.assetUrl && (
               <div className="relative aspect-[2/1] w-full overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.assetUrl} alt={p.alt ?? ""} className="h-full w-full object-cover" />
+                <img src={imageUrl(p.assetUrl, 1200)} alt={p.alt ?? ""} className="h-full w-full object-cover" />
               </div>
             )}
 

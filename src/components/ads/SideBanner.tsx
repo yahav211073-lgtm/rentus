@@ -1,5 +1,6 @@
 "use client";
 
+import { imageUrl } from "@/lib/image-url";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
@@ -136,7 +137,7 @@ export function SideBanner({
       />
     ) : (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={banner.assetUrl} alt={banner.alt} className="h-full w-full object-cover" loading="lazy" />
+      <img src={imageUrl(banner.assetUrl, 384)} alt={banner.alt} className="h-full w-full object-cover" loading="lazy" />
     );
 
   return (

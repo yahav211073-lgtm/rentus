@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshPublicContent } from "@/lib/public-cache";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -31,6 +32,7 @@ export async function moderateReview(reviewId: string, status: "approved" | "rej
   if (error) return { ok: false, error: error.message };
 
   const slug = (data?.business as unknown as { slug: string } | null)?.slug;
+  refreshPublicContent();
   revalidatePath("/admin/reviews");
   revalidatePath("/admin");
   if (slug) revalidatePath(`/business/${slug}`);
@@ -49,6 +51,7 @@ export async function deleteReview(reviewId: string) {
   if (error) return { ok: false, error: error.message };
 
   const slug = (data?.business as unknown as { slug: string } | null)?.slug;
+  refreshPublicContent();
   revalidatePath("/admin/reviews");
   if (slug) revalidatePath(`/business/${slug}`);
   return { ok: true };

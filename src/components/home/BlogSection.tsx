@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CoverArt } from "@/components/ui/CoverArt";
@@ -114,7 +115,7 @@ export function ArticleCover({ article, compact }: { article: Article; compact?:
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={article.coverUrl}
+        src={imageUrl(article.coverUrl, compact ? 640 : 1200)}
         alt={article.coverAlt ?? ""}
         loading="lazy"
         className="h-full w-full object-cover"

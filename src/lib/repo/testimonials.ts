@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { Testimonial } from "@/types/domain";
 
@@ -43,7 +43,7 @@ function mapTestimonial(row: Row): Testimonial {
 
 export async function getApprovedTestimonials(limit = 9): Promise<Testimonial[]> {
   if (!isSupabaseConfigured) return [];
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -73,7 +73,7 @@ export async function getApprovedTestimonials(limit = 9): Promise<Testimonial[]>
 /** ממוצע ומספר הביקורות המאושרות — לרצועת האמון בעמוד הבית. */
 export async function getTestimonialStats(): Promise<{ avg: number; count: number }> {
   if (!isSupabaseConfigured) return { avg: 0, count: 0 };
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return { avg: 0, count: 0 };
 
   const { data } = await supabase

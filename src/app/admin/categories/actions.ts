@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshPublicContent } from "@/lib/public-cache";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -18,6 +19,7 @@ import { cleanCityName, findOrCreateCity } from "@/lib/cities";
  * השורשי (לתפריט העליון) — רענון של עמוד בודד לא היה מעדכן אותן.
  */
 function refreshCategoryViews() {
+  refreshPublicContent();
   revalidatePath("/admin/categories");
   revalidatePath("/", "layout");
   revalidatePath("/categories");
@@ -181,6 +183,7 @@ export async function createCity(formData: FormData) {
   const city = await findOrCreateCity(supabase, name);
   if (!city.ok) return { ok: false, error: city.error };
 
+  refreshPublicContent();
   revalidatePath("/admin/categories");
   revalidatePath("/", "layout");
   return city.created ? { ok: true } : { ok: false, error: `העיר «${name}» כבר קיימת ברשימה.` };
@@ -201,6 +204,7 @@ export async function deleteCity(id: string) {
   }
 
   const { error } = await supabase.from("cities").delete().eq("id", id);
+  refreshPublicContent();
   revalidatePath("/admin/categories");
   revalidatePath("/", "layout");
   return error ? { ok: false, error: error.message } : { ok: true };

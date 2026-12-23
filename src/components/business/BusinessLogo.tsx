@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import { DEFAULT_BUSINESS_LOGO } from "@/lib/brand-assets";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +25,7 @@ export function BusinessLogo({
     <span className={cn("relative block overflow-hidden bg-white", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src || DEFAULT_BUSINESS_LOGO}
+        src={src ? imageUrl(src, 384) : DEFAULT_BUSINESS_LOGO}
         alt={isDefault ? "" : `הלוגו של ${name}`}
         loading="lazy"
         decoding="async"

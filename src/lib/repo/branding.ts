@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, env } from "@/lib/env";
 
 export interface BrandSettings {
@@ -25,7 +25,7 @@ const DEFAULTS: BrandSettings = {
 export async function getBrandSettings(): Promise<BrandSettings> {
   if (!isSupabaseConfigured) return DEFAULTS;
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return DEFAULTS;
 
   const { data } = await supabase

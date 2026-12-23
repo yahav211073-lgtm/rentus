@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshPublicContent } from "@/lib/public-cache";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -12,6 +13,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
  * כי שם הביקורות מוצגות.
  */
 function refresh() {
+  refreshPublicContent();
   revalidatePath("/admin/testimonials");
   revalidatePath("/admin");
   revalidatePath("/");
