@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { LiquidGlassBottomNav } from "@/components/layout/LiquidGlassBottomNav";
 import { FavoritesProvider } from "@/components/favorites/FavoritesProvider";
 import { AccessibilityToolbar } from "@/components/a11y/AccessibilityToolbar";
+import { HelpBot } from "@/components/help/HelpBot";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { PopupManager } from "@/components/ads/PopupManager";
 import { SideBanner } from "@/components/ads/SideBanner";
@@ -17,7 +18,7 @@ import { getBrandSettings } from "@/lib/repo/branding";
 import { getCategoriesWithCounts } from "@/lib/repo/categories";
 import { getFavoriteIds } from "@/lib/repo/favorites";
 import { getAreas, getCities } from "@/lib/repo/taxonomy";
-import { getContactDetails } from "@/lib/repo/settings";
+import { getContactDetails, getGlobalFaq } from "@/lib/repo/settings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import "./globals.css";
 
@@ -124,9 +125,9 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [user, ads, brand, categories, contact, areas, cities] = await Promise.all([
+  const [user, ads, brand, categories, contact, areas, cities, faq] = await Promise.all([
     getCurrentUser(), getActiveAds(), getBrandSettings(), getCategoriesWithCounts(), getContactDetails(),
-    getAreas(), getCities(),
+    getAreas(), getCities(), getGlobalFaq(),
   ]);
   const [isBusinessOwner, unread, favoriteIds] = await Promise.all([
     checkIsBusinessOwner(user?.id),
@@ -222,6 +223,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <LiquidGlassBottomNav userRole={user?.role} />
 
         <AccessibilityToolbar />
+        <HelpBot faq={faq} phone={contact.phone} />
         <CookieConsent />
         <AnalyticsProvider />
         <ServiceWorkerRegister />
