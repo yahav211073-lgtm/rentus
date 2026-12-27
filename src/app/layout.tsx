@@ -200,6 +200,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           דילוג לתוכן הראשי
         </a>
 
+        {/* לפני שאר העמוד, כדי שיופיע כבר כשתחילת ה-HTML מגיעה */}
+        <RentusLoader brandName={brand.name} logoUrl={brand.logoUrl} />
+
         <Header
           user={user}
           brandName={brand.name}
@@ -222,7 +225,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <LiquidGlassBottomNav userRole={user?.role} />
 
-        <RentusLoader brandName={brand.name} logoUrl={brand.logoUrl} />
         <AccessibilityToolbar />
         <CookieConsent />
         <AnalyticsProvider />
