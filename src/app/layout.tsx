@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Heebo, Inter } from "next/font/google";
 import { Header } from "@/components/layout/Header";
+import { RentusLoader } from "@/components/layout/RentusLoader";
 import { Footer } from "@/components/layout/Footer";
 import { LiquidGlassBottomNav } from "@/components/layout/LiquidGlassBottomNav";
 import { FavoritesProvider } from "@/components/favorites/FavoritesProvider";
@@ -221,6 +222,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <LiquidGlassBottomNav userRole={user?.role} />
 
+        <RentusLoader brandName={brand.name} logoUrl={brand.logoUrl} />
         <AccessibilityToolbar />
         <CookieConsent />
         <AnalyticsProvider />
